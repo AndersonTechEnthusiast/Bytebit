@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NEXVAULT — Usuário Não Encontrado</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700;800&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;1,9..40,300&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #080808; --bg2: #0e0e0e; --bg3: #141414;
+    --border: rgba(255,255,255,0.07);
+    --accent: #c8a96e; --accent2: rgba(200,169,110,0.12); --accent3: rgba(200,169,110,0.06);
+    --text: #f0ece4; --muted: rgba(240,236,228,0.4);
+    --warn: #c8a96e; --warn2: rgba(200,169,110,0.12); --warn3: rgba(200,169,110,0.05);
+  }
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background: var(--bg); color: var(--text); font-family: 'DM Sans', sans-serif;
+    min-height: 100vh; display: flex; flex-direction: column; align-items: center; justify-content: center; overflow-x: hidden;
+  }
+  .cursor { width: 6px; height: 6px; background: var(--warn); border-radius: 50%; position: fixed; pointer-events: none; z-index: 9999; transform: translate(-50%,-50%); }
+  .cursor-ring { width: 28px; height: 28px; border: 1px solid rgba(200,169,110,0.5); border-radius: 50%; position: fixed; pointer-events: none; z-index: 9998; transform: translate(-50%,-50%); transition: transform .15s ease; }
+  body::before {
+    content: ''; position: fixed; inset: 0;
+    background-image: linear-gradient(rgba(255,255,255,0.018) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,0.018) 1px, transparent 1px);
+    background-size: 48px 48px; pointer-events: none; z-index: 0;
+  }
+  .topbar {
+    position: fixed; top: 0; left: 0; right: 0; height: 56px;
+    border-bottom: 1px solid var(--border); background: rgba(8,8,8,0.9);
+    backdrop-filter: blur(12px); display: flex; align-items: center;
+    justify-content: space-between; padding: 0 32px; z-index: 100;
+  }
+  .topbar-logo { font-family: 'Syne', sans-serif; font-weight: 800; font-size: 16px; letter-spacing: .12em; color: var(--text); text-decoration: none; }
+  .topbar-logo span { color: var(--accent); }
+  .topbar-breadcrumb { font-family: 'Syne', sans-serif; font-size: 11px; letter-spacing: .1em; color: var(--muted); text-transform: uppercase; }
+  .topbar-breadcrumb span { color: var(--warn); }
+  .container {
+    position: relative; z-index: 1; width: 100%; max-width: 460px;
+    padding: 24px; margin-top: 56px; animation: fadeUp .5s ease both;
+  }
+  @keyframes fadeUp { from{opacity:0;transform:translateY(18px)} to{opacity:1;transform:translateY(0)} }
+
+  .card { background: var(--bg2); border: 1px solid var(--border); border-radius: 18px; overflow: hidden; }
+
+  .status-hero {
+    padding: 48px 28px 36px; display: flex; flex-direction: column; align-items: center; gap: 0; text-align: center;
+    background: var(--warn3); border-bottom: 1px solid rgba(200,169,110,0.1);
+  }
+  .icon-ring-outer {
+    width: 80px; height: 80px; border-radius: 50%;
+    border: 1px solid rgba(200,169,110,0.2); display: flex; align-items: center; justify-content: center;
+    animation: ringPulse 2.5s ease infinite;
+  }
+  @keyframes ringPulse { 0%,100%{box-shadow:0 0 0 0 rgba(200,169,110,0.15)} 50%{box-shadow:0 0 0 14px rgba(200,169,110,0)} }
+  .icon-ring-inner {
+    width: 60px; height: 60px; border-radius: 50%;
+    background: var(--warn2); border: 1px solid rgba(200,169,110,0.3);
+    display: flex; align-items: center; justify-content: center;
+  }
+  .icon-ring-inner svg { stroke: var(--warn); }
+
+  .status-eyebrow { font-family: 'Syne', sans-serif; font-size: 10px; letter-spacing: .2em; text-transform: uppercase; color: var(--warn); margin-top: 22px; opacity: .8; }
+  .status-title { font-family: 'Syne', sans-serif; font-size: 22px; font-weight: 800; margin-top: 6px; }
+  .status-title em { font-style: italic; color: var(--warn); }
+  .status-sub { font-size: 12.5px; color: var(--muted); margin-top: 8px; font-weight: 300; line-height: 1.6; max-width: 300px; }
+
+  /* Código 404 decorativo */
+  .code-block {
+    padding: 22px 28px; border-bottom: 1px solid var(--border);
+  }
+  .code-inner {
+    background: var(--bg3); border: 1px solid rgba(200,169,110,0.15); border-radius: 10px;
+    padding: 20px 22px; display: flex; align-items: center; justify-content: space-between;
+  }
+  .code-left { }
+  .code-number {
+    font-family: 'Syne', sans-serif; font-size: 48px; font-weight: 800;
+    color: rgba(200,169,110,0.15); line-height: 1; letter-spacing: -.03em;
+  }
+  .code-label { font-family: 'Syne', sans-serif; font-size: 10px; letter-spacing: .18em; text-transform: uppercase; color: var(--muted); margin-top: 4px; }
+  .code-right { text-align: right; }
+  .code-desc { font-size: 12px; color: var(--muted); font-weight: 300; line-height: 1.7; max-width: 180px; }
+  .code-desc strong { color: var(--warn); font-weight: 500; }
+
+  /* Info chips */
+  .info-chips { padding: 22px 28px; display: flex; flex-direction: column; gap: 10px; border-bottom: 1px solid var(--border); }
+  .chip { display: flex; align-items: center; gap: 12px; background: var(--bg3); border: 1px solid var(--border); border-radius: 10px; padding: 12px 16px; }
+  .chip-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--warn); flex-shrink: 0; opacity: .7; }
+  .chip-label { font-family: 'Syne', sans-serif; font-size: 10px; letter-spacing: .14em; text-transform: uppercase; color: var(--muted); min-width: 90px; }
+  .chip-value { font-size: 12.5px; font-weight: 500; color: var(--text); }
+
+  .card-actions { padding: 22px 28px; }
+  .btn-back {
+    width: 100%; display: flex; align-items: center; justify-content: center; gap: 8px;
+    background: transparent; border: 1px solid var(--border); border-radius: 10px;
+    padding: 13px 20px; color: var(--muted); font-size: 13px; font-family: 'DM Sans', sans-serif;
+    cursor: pointer; text-decoration: none; transition: all .2s;
+  }
+  .btn-back:hover { color: var(--text); border-color: rgba(255,255,255,0.15); background: rgba(255,255,255,0.03); }
+
+  .divider { height: 1px; background: var(--border); margin: 0 28px; }
+  .card-footer { padding: 14px 28px; display: flex; align-items: center; justify-content: space-between; }
+  .card-footer-text { font-family: 'Syne', sans-serif; font-size: 10px; letter-spacing: .1em; text-transform: uppercase; color: rgba(255,255,255,0.12); }
+  .card-footer-text span { color: rgba(200,169,110,0.3); }
+  ::-webkit-scrollbar{width:4px}::-webkit-scrollbar-track{background:transparent}::-webkit-scrollbar-thumb{background:rgba(200,169,110,0.2);border-radius:2px}
+</style>
+</head>
+<body>
+<div class="cursor" id="cursor"></div>
+<div class="cursor-ring" id="cursorRing"></div>
+
+<header class="topbar">
+  <a th:href="@{../Admin/users}" class="topbar-logo">NEX<span>VAULT</span></a>
+  <div class="topbar-breadcrumb">Painel / Usuários / <span>Não encontrado</span></div>
+</header>
+
+<div class="container">
+  <div class="card">
+
+    <div class="status-hero">
+      <div class="icon-ring-outer">
+        <div class="icon-ring-inner">
+          <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="11" cy="11" r="8"/>
+            <line x1="21" y1="21" x2="16.65" y2="16.65"/>
+            <line x1="11" y1="8" x2="11" y2="11"/>
+            <line x1="11" y1="14" x2="11.01" y2="14"/>
+          </svg>
+        </div>
+      </div>
+      <div class="status-eyebrow">Registro inexistente</div>
+      <h1 class="status-title">Usuário não <em>encontrado</em></h1>
+      <p class="status-sub">O ID informado não corresponde a nenhum usuário cadastrado na plataforma.</p>
+    </div>
+
+    <!-- Bloco 404 decorativo -->
+    <div class="code-block">
+      <div class="code-inner">
+        <div class="code-left">
+          <div class="code-number">404</div>
+          <div class="code-label">Not Found</div>
+        </div>
+        <div class="code-right">
+          <div class="code-desc">
+            O repositório retornou <strong>Optional.empty()</strong> — nenhum registro foi localizado para o ID solicitado.
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="info-chips">
+      <div class="chip">
+        <div class="chip-dot"></div>
+        <span class="chip-label">Status</span>
+        <span class="chip-value">Usuário não localizado</span>
+      </div>
+      <div class="chip">
+        <div class="chip-dot"></div>
+        <span class="chip-label">Ação</span>
+        <span class="chip-value">Nenhuma alteração no banco</span>
+      </div>
+      <div class="chip">
+        <div class="chip-dot"></div>
+        <span class="chip-label">Causa</span>
+        <span class="chip-value">ID inválido ou já removido</span>
+      </div>
+    </div>
+
+    <div class="card-actions">
+      <a th:href="@{../Admin/users}" class="btn-back">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/>
+        </svg>
+        Voltar para Usuários
+      </a>
+    </div>
+
+    <div class="divider"></div>
+    <div class="card-footer">
+      <div class="card-footer-text">NEX<span>VAULT</span> — Painel Administrativo</div>
+      <div class="card-footer-text" style="color:rgba(200,169,110,0.3)">ERR 404</div>
+    </div>
+  </div>
+</div>
+
+<script>
+  const cur = document.getElementById('cursor'), ring = document.getElementById('cursorRing');
+  document.addEventListener('mousemove', e => {
+    cur.style.left = e.clientX+'px'; cur.style.top = e.clientY+'px';
+    setTimeout(()=>{ ring.style.left = e.clientX+'px'; ring.style.top = e.clientY+'px'; },60);
+  });
+</script>
+</body>
+</html>

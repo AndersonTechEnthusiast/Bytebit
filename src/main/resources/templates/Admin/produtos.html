@@ -1,0 +1,714 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NEXVAULT — Produtos</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700;800&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;1,9..40,300&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg:#080808; --bg2:#0e0e0e; --bg3:#141414;
+    --border:rgba(255,255,255,0.07);
+    --accent:#c8a96e; --accent2:rgba(200,169,110,0.12); --accent3:rgba(200,169,110,0.06);
+    --text:#f0ece4; --muted:rgba(240,236,228,0.4);
+    --danger:#e05c5c; --danger2:rgba(224,92,92,0.1);
+    --success:#5ce07a; --blue:#6ea8c8; --purple:#9b8ec8;
+  }
+  *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+  body{background:var(--bg);color:var(--text);font-family:'DM Sans',sans-serif;min-height:100vh;display:flex;overflow-x:hidden}
+
+  .cursor{width:6px;height:6px;background:var(--accent);border-radius:50%;position:fixed;pointer-events:none;z-index:9999;transform:translate(-50%,-50%)}
+  .cursor-ring{width:28px;height:28px;border:1px solid rgba(200,169,110,0.5);border-radius:50%;position:fixed;pointer-events:none;z-index:9998;transform:translate(-50%,-50%);transition:transform .15s ease}
+
+  /* SIDEBAR */
+  .sidebar{width:240px;min-height:100vh;background:var(--bg2);border-right:1px solid var(--border);display:flex;flex-direction:column;position:fixed;top:0;left:0;bottom:0;z-index:100;padding:32px 0 24px}
+  .sidebar-logo{font-family:'Syne',sans-serif;font-weight:800;font-size:18px;letter-spacing:.12em;color:var(--text);padding:0 28px 32px;border-bottom:1px solid var(--border);text-decoration:none;display:block}
+  .sidebar-logo span{color:var(--accent)}
+  .sidebar-section{padding:24px 20px 8px;font-size:10px;letter-spacing:.18em;color:var(--muted);text-transform:uppercase;font-family:'Syne',sans-serif}
+  .sidebar-nav{flex:1;padding-top:8px}
+  .nav-item{display:flex;align-items:center;gap:12px;padding:11px 28px;color:var(--muted);text-decoration:none;font-size:13.5px;transition:color .2s,background .2s;border:none;background:none;width:100%;text-align:left;position:relative;cursor:pointer}
+  .nav-item svg{opacity:.7;flex-shrink:0}
+  .nav-item:hover{color:var(--text);background:rgba(255,255,255,0.03)}
+  .nav-item.active{color:var(--accent);background:var(--accent3)}
+  .nav-item.active::before{content:'';position:absolute;left:0;top:0;bottom:0;width:2px;background:var(--accent)}
+  .nav-item.active svg{opacity:1}
+  .sidebar-footer{padding:20px 28px 0;border-top:1px solid var(--border);display:flex;align-items:center;gap:12px}
+  .admin-avatar-sm{width:34px;height:34px;background:var(--accent2);border:1px solid rgba(200,169,110,0.3);border-radius:50%;display:flex;align-items:center;justify-content:center;font-family:'Syne',sans-serif;font-size:12px;color:var(--accent);flex-shrink:0;overflow:hidden}
+  .admin-avatar-sm img{width:100%;height:100%;object-fit:cover}
+  .admin-name{font-size:12.5px;font-weight:500}
+  .admin-role{font-size:10.5px;color:var(--accent);letter-spacing:.06em;font-family:'Syne',sans-serif}
+  
+  .main{margin-left:240px;flex:1;display:flex;flex-direction:column;min-height:100vh}
+  .topbar{height:64px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;padding:0 40px;background:var(--bg);position:sticky;top:0;z-index:50}
+  .topbar-title{font-family:'Syne',sans-serif;font-size:13px;letter-spacing:.1em;color:var(--muted);text-transform:uppercase}
+  .topbar-title span{color:var(--accent)}
+  .badge-live{display:flex;align-items:center;gap:6px;background:rgba(92,224,122,0.1);border:1px solid rgba(92,224,122,0.2);border-radius:20px;padding:4px 10px;font-size:11px;color:var(--success);font-family:'Syne',sans-serif;letter-spacing:.06em}
+  .badge-live::before{content:'';width:6px;height:6px;background:var(--success);border-radius:50%;animation:pulse 2s infinite}
+  @keyframes pulse{0%,100%{opacity:1}50%{opacity:.4}}
+
+  .content{padding:40px;flex:1}
+  .page-eyebrow{font-size:10px;letter-spacing:.2em;text-transform:uppercase;color:var(--accent);font-family:'Syne',sans-serif;margin-bottom:6px}
+  .page-title{font-family:'Syne',sans-serif;font-size:26px;font-weight:700;letter-spacing:-.01em;margin-bottom:5px}
+  .page-title em{font-style:italic;color:var(--accent)}
+  .page-sub{font-size:12.5px;color:var(--muted);font-weight:300;margin-bottom:36px}
+
+  /* STAT STRIP */
+  .stat-strip{display:grid;grid-template-columns:repeat(6,1fr);gap:12px;margin-bottom:40px}
+  .stat-chip{background:var(--bg2);border:1px solid var(--border);border-radius:12px;padding:16px 18px;position:relative;overflow:hidden;transition:border-color .25s,transform .25s;animation:fadeUp .5s ease both}
+  .stat-chip:hover{border-color:rgba(200,169,110,0.22);transform:translateY(-2px)}
+  .stat-chip::before{content:'';position:absolute;top:0;left:0;right:0;height:2px}
+  .stat-chip.ssd::before{background:linear-gradient(90deg,var(--accent),transparent)}
+  .stat-chip.hd::before{background:linear-gradient(90deg,var(--blue),transparent)}
+  .stat-chip.pen::before{background:linear-gradient(90deg,var(--purple),transparent)}
+  .stat-chip.cabo::before{background:linear-gradient(90deg,var(--success),transparent)}
+  .stat-chip.nas::before{background:linear-gradient(90deg,var(--danger),transparent)}
+  .stat-chip.outro::before{background:linear-gradient(90deg,var(--muted),transparent)}
+  .stat-cat{font-family:'Syne',sans-serif;font-size:9px;letter-spacing:.18em;text-transform:uppercase;color:var(--muted);margin-bottom:8px}
+  .stat-val{font-family:'Syne',sans-serif;font-size:20px;font-weight:800;line-height:1}
+  .stat-val.ssd{color:var(--accent)} .stat-val.hd{color:var(--blue)} .stat-val.pen{color:var(--purple)}
+  .stat-val.cabo{color:var(--success)} .stat-val.nas{color:var(--danger)} .stat-val.outro{color:var(--muted)}
+  .stat-media{font-size:10.5px;color:var(--muted);margin-top:4px}
+
+  /* CATEGORIA SECTION */
+  .cat-section{margin-bottom:44px;animation:fadeUp .5s ease both}
+  .cat-header{display:flex;align-items:center;gap:16px;margin-bottom:20px}
+  .cat-line{flex:1;height:1px;background:var(--border)}
+  .cat-badge{display:inline-flex;align-items:center;gap:8px;border-radius:20px;padding:5px 14px;font-family:'Syne',sans-serif;font-size:11px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;border:1px solid transparent;white-space:nowrap}
+  .cat-badge.ssd   {background:var(--accent2);  border-color:rgba(200,169,110,0.3); color:var(--accent)}
+  .cat-badge.hd    {background:rgba(110,168,200,0.1); border-color:rgba(110,168,200,0.3); color:var(--blue)}
+  .cat-badge.pen   {background:rgba(155,142,200,0.1); border-color:rgba(155,142,200,0.3); color:var(--purple)}
+  .cat-badge.cabo  {background:rgba(92,224,122,0.08); border-color:rgba(92,224,122,0.25); color:var(--success)}
+  .cat-badge.nas   {background:rgba(224,92,92,0.08);  border-color:rgba(224,92,92,0.25);  color:var(--danger)}
+  .cat-badge.outro {background:rgba(255,255,255,0.04);border-color:var(--border);          color:var(--muted)}
+  .cat-badge::before{content:'';width:6px;height:6px;border-radius:50%}
+  .cat-badge.ssd::before{background:var(--accent)} .cat-badge.hd::before{background:var(--blue)}
+  .cat-badge.pen::before{background:var(--purple)} .cat-badge.cabo::before{background:var(--success)}
+  .cat-badge.nas::before{background:var(--danger)} .cat-badge.outro::before{background:var(--muted)}
+  .cat-count{font-family:'Syne',sans-serif;font-size:10px;letter-spacing:.08em;color:var(--muted);white-space:nowrap}
+  .cat-media-chip{font-family:'Syne',sans-serif;font-size:10px;letter-spacing:.06em;color:var(--accent);background:var(--accent2);border:1px solid rgba(200,169,110,0.2);border-radius:20px;padding:3px 10px;white-space:nowrap}
+
+  /* CARD ESTICADO */
+  .prod-list{display:flex;flex-direction:column;gap:10px}
+
+  .prod-card{
+    background:var(--bg2);
+    border:1px solid var(--border);
+    border-radius:14px;
+    display:grid;
+    grid-template-columns: 72px 1fr auto;
+    align-items:stretch;
+    overflow:hidden;
+    transition:border-color .25s,transform .2s;
+    position:relative;
+  }
+  .prod-card::before{content:'';position:absolute;left:0;top:0;bottom:0;width:2px;opacity:0;transition:opacity .25s}
+  .prod-card:hover{border-color:rgba(200,169,110,0.2);transform:translateX(3px)}
+  .prod-card:hover::before{opacity:1}
+  .prod-card.ssd::before{background:var(--accent)}
+  .prod-card.hd::before{background:var(--blue)}
+  .prod-card.pen::before{background:var(--purple)}
+  .prod-card.cabo::before{background:var(--success)}
+  .prod-card.nas::before{background:var(--danger)}
+  .prod-card.outro::before{background:var(--muted)}
+
+  /* Thumbnail */
+  .prod-card-img{
+    width:72px;
+    background:var(--bg3);
+    border-right:1px solid var(--border);
+    display:flex;align-items:center;justify-content:center;
+    font-size:22px;
+    flex-shrink:0;
+    overflow:hidden;
+  }
+  .prod-card-img img{width:100%;height:100%;object-fit:cover}
+
+  /* Corpo central */
+  .prod-card-body{
+    padding:14px 20px;
+    display:grid;
+    grid-template-columns: 1fr auto;
+    grid-template-rows: auto auto;
+    gap:0 24px;
+    min-width:0;
+  }
+  .prod-card-top{min-width:0}
+  .prod-card-name{
+    font-family:'Syne',sans-serif;font-size:14px;font-weight:700;
+    white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+    margin-bottom:3px;
+  }
+  .prod-card-meta{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+  .prod-meta-item{font-size:11px;color:var(--muted);display:flex;align-items:center;gap:4px}
+  .prod-meta-dot{width:3px;height:3px;border-radius:50%;background:var(--border);flex-shrink:0}
+  .prod-meta-label{font-family:'Syne',sans-serif;font-size:9px;letter-spacing:.12em;text-transform:uppercase;color:rgba(240,236,228,0.22);margin-right:2px}
+
+  /* Lado direito do body — stats inline */
+  .prod-card-stats{display:flex;align-items:center;gap:20px;row-gap:4px;justify-content:flex-end;flex-wrap:wrap}
+  .prod-stat{text-align:right}
+  .prod-stat-val{font-family:'Syne',sans-serif;font-size:13px;font-weight:700}
+  .prod-stat-val.price{color:var(--accent)}
+  .prod-stat-val.stock-ok{color:var(--success)}
+  .prod-stat-val.stock-low{color:var(--accent)}
+  .prod-stat-val.stock-out{color:var(--danger)}
+  .prod-stat-lbl{font-size:9.5px;color:var(--muted);letter-spacing:.1em;text-transform:uppercase;font-family:'Syne',sans-serif;margin-top:1px}
+
+  /* Barra de estoque no card */
+  .stock-mini{display:flex;align-items:center;gap:6px}
+  .stock-bar-bg{width:48px;height:3px;background:rgba(255,255,255,0.06);border-radius:3px;overflow:hidden;flex-shrink:0}
+  .stock-bar{height:100%;border-radius:3px}
+
+  /* Seção de badges extras */
+  .prod-card-badges{
+    padding:14px 18px 14px 0;
+    display:flex;flex-direction:column;align-items:flex-end;justify-content:center;gap:6px;
+    border-left:1px solid var(--border);
+    padding-left:18px;
+  }
+  .badge-pub{display:inline-flex;align-items:center;gap:5px;border-radius:20px;padding:3px 10px;font-size:10px;font-family:'Syne',sans-serif;letter-spacing:.06em;border:1px solid transparent;white-space:nowrap}
+  .badge-pub.on {background:rgba(92,224,122,0.08);border-color:rgba(92,224,122,0.2);color:var(--success)}
+  .badge-pub.off{background:rgba(255,255,255,0.04);border-color:var(--border);color:var(--muted)}
+  .badge-pub.on::before{content:'';width:5px;height:5px;border-radius:50%;background:var(--success)}
+  .badge-pub.off::before{content:'';width:5px;height:5px;border-radius:50%;background:var(--muted)}
+  .badge-sku{font-family:'Syne',sans-serif;font-size:9.5px;letter-spacing:.1em;color:var(--muted);background:rgba(255,255,255,0.03);border:1px solid var(--border);border-radius:6px;padding:2px 8px;white-space:nowrap}
+
+  /* Estado vazio */
+  .cat-empty{background:var(--bg2);border:1px solid var(--border);border-radius:14px;padding:32px;text-align:center;color:var(--muted);font-size:12.5px;font-weight:300}
+
+  @keyframes fadeUp{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:translateY(0)}}
+  .fd1{animation-delay:.04s}.fd2{animation-delay:.09s}.fd3{animation-delay:.14s}
+  .fd4{animation-delay:.19s}.fd5{animation-delay:.24s}.fd6{animation-delay:.29s}
+  .cat-section:nth-child(1){animation-delay:.1s} .cat-section:nth-child(2){animation-delay:.18s}
+  .cat-section:nth-child(3){animation-delay:.26s} .cat-section:nth-child(4){animation-delay:.34s}
+  .cat-section:nth-child(5){animation-delay:.42s} .cat-section:nth-child(6){animation-delay:.50s}
+  .prod-card:nth-child(1){animation-delay:.05s}.prod-card:nth-child(2){animation-delay:.10s}
+  .prod-card:nth-child(3){animation-delay:.15s}.prod-card:nth-child(4){animation-delay:.20s}
+  .prod-card:nth-child(5){animation-delay:.25s}.prod-card:nth-child(6){animation-delay:.30s}
+
+  ::-webkit-scrollbar{width:4px}::-webkit-scrollbar-track{background:transparent}::-webkit-scrollbar-thumb{background:rgba(200,169,110,0.2);border-radius:2px}
+</style>
+</head>
+<body>
+
+<div class="cursor" id="cursor"></div>
+<div class="cursor-ring" id="cursorRing"></div>
+
+<aside class="sidebar">
+  <a th:href="@{home}" class="sidebar-logo">NEX<span>VAULT</span></a>
+  <div class="sidebar-section">Principal</div>
+  <nav class="sidebar-nav">
+    <a class="nav-item" th:href="@{home}">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+      Visão Geral
+    </a>
+    <a class="nav-item" th:href="@{users}">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg>
+      Usuários
+    </a>
+    <a class="nav-item" th:href="@{public}">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+      Publicações
+    </a>
+    <a class="nav-item active" th:href="@{produtos}">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>
+      Produtos
+    </a>
+    <div class="sidebar-section" style="padding-top:20px">Sistema</div>
+    <a class="nav-item" th:href="@{settings}">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="12" r="3"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14M4.93 4.93a10 10 0 0 0 0 14.14"/></svg>
+      Configurações
+    </a>
+    <a class="nav-item" th:href="@{../logout}">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+      Sair
+    </a>
+  </nav>
+  <div class="sidebar-footer">
+    <div class="admin-avatar-sm" id="sidebarAvatar">
+      <img th:if="${session.perfil != null}"
+           th:src="'data:image/jpeg;base64,' + ${session.perfil}"
+           th:alt="${session.usuario_logado?.nome}">
+      <span th:if="${session.perfil == null}"
+            th:text="${#strings.substring(session.usuario_logado?.nome ?: 'AD', 0, 2).toUpperCase()}">AD</span>
+    </div>
+    <div>
+      <div class="admin-name" th:text="${session.usuario_logado?.nome ?: 'Administrador'}">Administrador</div>
+      <div class="admin-role">ADMIN</div>
+    </div>
+  </div>
+</aside>
+
+<div class="main">
+  <header class="topbar">
+    <div class="topbar-title">Painel / <span>Produtos</span></div>
+    <div class="badge-live">Sistema Online</div>
+  </header>
+
+  <div class="content">
+
+    <div class="page-eyebrow fade-up fd1">Catálogo</div>
+    <h1 class="page-title fade-up fd2">Visão de <em>Produtos</em></h1>
+    <p class="page-sub fade-up fd3">Produtos organizados por categoria com métricas em tempo real.</p>
+
+    <!-- Stat Strip — uma chip por categoria -->
+    <div class="stat-strip">
+
+      <div class="stat-chip ssd fd1">
+        <div class="stat-cat">SSD</div>
+        <div class="stat-val ssd" th:text="${session.SSD != null ? #maps.size(session.SSD) : 0}">0</div>
+        <div class="stat-media">
+          Média:
+          <span th:text="${session.SSD_media != null ? 'R$ ' + session.SSD_media : '—'}">—</span>
+        </div>
+      </div>
+
+      <div class="stat-chip hd fd2">
+        <div class="stat-cat">HD</div>
+        <div class="stat-val hd" th:text="${session.HD != null ? #maps.size(session.HD) : 0}">0</div>
+        <div class="stat-media">
+          Média:
+          <span th:text="${session.HD_media != null ? 'R$ ' + session.HD_media : '—'}">—</span>
+        </div>
+      </div>
+
+      <div class="stat-chip pen fd3">
+        <div class="stat-cat">Pendrive</div>
+        <div class="stat-val pen" th:text="${session.Pendrive != null ? #maps.size(session.Pendrive) : 0}">0</div>
+        <div class="stat-media">
+          Média:
+          <span th:text="${session.Pendrive_media != null ? 'R$ ' + session.Pendrive_media : '—'}">—</span>
+        </div>
+      </div>
+
+      <div class="stat-chip cabo fd4">
+        <div class="stat-cat">Cabo</div>
+        <div class="stat-val cabo" th:text="${session.Cabo != null ? #maps.size(session.Cabo) : 0}">0</div>
+        <div class="stat-media">
+          Média:
+          <span th:text="${session.Cabo_media != null ? 'R$ ' + session.Cabo_media : '—'}">—</span>
+        </div>
+      </div>
+
+      <div class="stat-chip nas fd5">
+        <div class="stat-cat">NAS</div>
+        <div class="stat-val nas" th:text="${session.NAS != null ? #maps.size(session.NAS) : 0}">0</div>
+        <div class="stat-media">
+          Média:
+          <span th:text="${session.NAS_media != null ? 'R$ ' + session.NAS_media : '—'}">—</span>
+        </div>
+      </div>
+
+      <div class="stat-chip outro fd6">
+        <div class="stat-cat">Outro</div>
+        <div class="stat-val outro" th:text="${session.Outro != null ? #maps.size(session.Outro) : 0}">0</div>
+        <div class="stat-media">
+          Média:
+          <span th:text="${session.Outro_media != null ? 'R$ ' + session.Outro_media : '—'}">—</span>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- ─── SEÇÃO SSD ─── -->
+    <div class="cat-section">
+      <div class="cat-header">
+        <span class="cat-badge ssd">SSD</span>
+        <span class="cat-count" th:text="${session.SSD != null ? #maps.size(session.SSD) + ' produtos' : '0 produtos'}">0 produtos</span>
+        <span class="cat-media-chip" th:text="${session.SSD_media != null ? 'Média R$ ' + session.SSD_media : 'Média R$ 0'}">Média R$ 0</span>
+        <div class="cat-line"></div>
+      </div>
+      <div class="prod-list" th:if="${session.SSD != null and !session.SSD.isEmpty()}">
+        <th:block th:each="entry : ${session.SSD}">
+          <!-- entry.key = List<Object> com índices 0-27, entry.value = List<String> base64 -->
+          <div class="prod-card ssd">
+            <!-- Imagem -->
+            <div class="prod-card-img">
+              <img th:if="${entry.value != null and !entry.value.isEmpty()}"
+                   th:src="'data:image/jpeg;base64,' + ${entry.value[0]}"
+                   th:alt="${entry.key[1]}">
+              <span th:if="${entry.value == null or entry.value.isEmpty()}">💾</span>
+            </div>
+            <!-- Corpo -->
+            <div class="prod-card-body">
+              <div class="prod-card-top">
+                <div class="prod-card-name" th:text="${entry.key[1]}">Nome</div>
+                <div class="prod-card-meta">
+                  <span class="prod-meta-item">
+                    <span class="prod-meta-label">Marca</span>
+                    <span th:text="${entry.key[17] != null ? entry.key[17] : '—'}">—</span>
+                  </span>
+                  <span class="prod-meta-dot"></span>
+                  <span class="prod-meta-item">
+                    <span class="prod-meta-label">Modelo</span>
+                    <span th:text="${entry.key[18] != null ? entry.key[18] : '—'}">—</span>
+                  </span>
+                  <span class="prod-meta-dot"></span>
+                  <span class="prod-meta-item">
+                    <span class="prod-meta-label">Interface</span>
+                    <span th:text="${entry.key[16] != null ? entry.key[16] : '—'}">—</span>
+                  </span>
+                  <span class="prod-meta-dot"></span>
+                  <span class="prod-meta-item">
+                    <span class="prod-meta-label">Garantia</span>
+                    <span th:text="${entry.key[19] != null ? entry.key[19] : '—'}">—</span>
+                  </span>
+                  <span class="prod-meta-dot"></span>
+                  <span class="prod-meta-item">
+                    <span class="prod-meta-label">Por</span>
+                    <span th:text="${entry.key[2]}">—</span>
+                  </span>
+                  <span class="prod-meta-dot"></span>
+                  <span class="prod-meta-item" th:text="${entry.key[13]}">—</span>
+                </div>
+              </div>
+              <div class="prod-card-stats">
+                <div class="prod-stat">
+                  <div class="prod-stat-val price"
+                       th:text="${'R$ ' + #numbers.formatDecimal(entry.key[12], 1, 'POINT', 2, 'COMMA')}">—</div>
+                  <div class="prod-stat-lbl">Preço</div>
+                </div>
+                <div class="prod-stat">
+                  <div class="stock-mini">
+                    <div class="stock-bar-bg">
+                      <div class="stock-bar"
+                           th:style="${entry.key[11] != null and entry.key[11] > 0 ? (entry.key[11] <= 10 ? 'width:20%;background:var(--accent)' : 'width:80%;background:var(--success)') : 'width:0%;background:var(--danger)'}">
+                      </div>
+                    </div>
+                    <div class="prod-stat-val"
+                         th:classappend="${entry.key[11] == null or entry.key[11] == 0 ? ' stock-out' : (entry.key[11] <= 10 ? ' stock-low' : ' stock-ok')}"
+                         th:text="${entry.key[11] != null ? entry.key[11] + ' un.' : '0 un.'}">—</div>
+                  </div>
+                  <div class="prod-stat-lbl">Estoque</div>
+                </div>
+                <div class="prod-stat">
+                  <div class="prod-stat-val"
+                       th:text="${entry.key[8] != null ? entry.key[8] + ' GB' : '—'}">—</div>
+                  <div class="prod-stat-lbl">Capacidade</div>
+                </div>
+              </div>
+            </div>
+            <!-- Badges laterais -->
+            <div class="prod-card-badges">
+              <span class="badge-pub"
+                    th:classappend="${entry.key[15] != null and entry.key[15] == true ? ' on' : ' off'}"
+                    th:text="${entry.key[15] != null and entry.key[15] == true ? 'Publicado' : 'Rascunho'}">—</span>
+              <span class="badge-sku" th:text="${entry.key[10] != null ? 'SKU: ' + entry.key[10] : 'Sem SKU'}">—</span>
+            </div>
+          </div>
+        </th:block>
+      </div>
+      <div class="cat-empty" th:if="${session.SSD == null or session.SSD.isEmpty()}">
+        Nenhum produto SSD cadastrado.
+      </div>
+    </div>
+
+    <!-- ─── SEÇÃO HD ─── -->
+    <div class="cat-section">
+      <div class="cat-header">
+        <span class="cat-badge hd">HD</span>
+        <span class="cat-count" th:text="${session.HD != null ? #maps.size(session.HD) + ' produtos' : '0 produtos'}">0 produtos</span>
+        <span class="cat-media-chip" th:text="${session.HD_media != null ? 'Média R$ ' + session.HD_media : 'Média R$ 0'}">Média R$ 0</span>
+        <div class="cat-line"></div>
+      </div>
+      <div class="prod-list" th:if="${session.HD != null and !session.HD.isEmpty()}">
+        <th:block th:each="entry : ${session.HD}">
+          <div class="prod-card hd">
+            <div class="prod-card-img">
+              <img th:if="${entry.value != null and !entry.value.isEmpty()}"
+                   th:src="'data:image/jpeg;base64,' + ${entry.value[0]}"
+                   th:alt="${entry.key[1]}">
+              <span th:if="${entry.value == null or entry.value.isEmpty()}">🖴</span>
+            </div>
+            <div class="prod-card-body">
+              <div class="prod-card-top">
+                <div class="prod-card-name" th:text="${entry.key[1]}">Nome</div>
+                <div class="prod-card-meta">
+                  <span class="prod-meta-item"><span class="prod-meta-label">Marca</span><span th:text="${entry.key[17] != null ? entry.key[17] : '—'}">—</span></span>
+                  <span class="prod-meta-dot"></span>
+                  <span class="prod-meta-item"><span class="prod-meta-label">Modelo</span><span th:text="${entry.key[18] != null ? entry.key[18] : '—'}">—</span></span>
+                  <span class="prod-meta-dot"></span>
+                  <span class="prod-meta-item"><span class="prod-meta-label">Interface</span><span th:text="${entry.key[16] != null ? entry.key[16] : '—'}">—</span></span>
+                  <span class="prod-meta-dot"></span>
+                  <span class="prod-meta-item"><span class="prod-meta-label">Garantia</span><span th:text="${entry.key[19] != null ? entry.key[19] : '—'}">—</span></span>
+                  <span class="prod-meta-dot"></span>
+                  <span class="prod-meta-item"><span class="prod-meta-label">Por</span><span th:text="${entry.key[2]}">—</span></span>
+                  <span class="prod-meta-dot"></span>
+                  <span class="prod-meta-item" th:text="${entry.key[13]}">—</span>
+                </div>
+              </div>
+              <div class="prod-card-stats">
+                <div class="prod-stat">
+                  <div class="prod-stat-val price" th:text="${'R$ ' + #numbers.formatDecimal(entry.key[12], 1, 'POINT', 2, 'COMMA')}">—</div>
+                  <div class="prod-stat-lbl">Preço</div>
+                </div>
+                <div class="prod-stat">
+                  <div class="stock-mini">
+                    <div class="stock-bar-bg"><div class="stock-bar" th:style="${entry.key[11] != null and entry.key[11] > 0 ? (entry.key[11] <= 10 ? 'width:20%;background:var(--accent)' : 'width:80%;background:var(--success)') : 'width:0%;background:var(--danger)'}"></div></div>
+                    <div class="prod-stat-val" th:classappend="${entry.key[11] == null or entry.key[11] == 0 ? ' stock-out' : (entry.key[11] <= 10 ? ' stock-low' : ' stock-ok')}" th:text="${entry.key[11] != null ? entry.key[11] + ' un.' : '0 un.'}">—</div>
+                  </div>
+                  <div class="prod-stat-lbl">Estoque</div>
+                </div>
+                <div class="prod-stat">
+                  <div class="prod-stat-val" th:text="${entry.key[8] != null ? entry.key[8] + ' GB' : '—'}">—</div>
+                  <div class="prod-stat-lbl">Capacidade</div>
+                </div>
+              </div>
+            </div>
+            <div class="prod-card-badges">
+              <span class="badge-pub" th:classappend="${entry.key[15] != null and entry.key[15] == true ? ' on' : ' off'}" th:text="${entry.key[15] != null and entry.key[15] == true ? 'Publicado' : 'Rascunho'}">—</span>
+              <span class="badge-sku" th:text="${entry.key[10] != null ? 'SKU: ' + entry.key[10] : 'Sem SKU'}">—</span>
+            </div>
+          </div>
+        </th:block>
+      </div>
+      <div class="cat-empty" th:if="${session.HD == null or session.HD.isEmpty()}">Nenhum produto HD cadastrado.</div>
+    </div>
+
+    <!-- ─── SEÇÃO PENDRIVE ─── -->
+    <div class="cat-section">
+      <div class="cat-header">
+        <span class="cat-badge pen">Pendrive</span>
+        <span class="cat-count" th:text="${session.Pendrive != null ? #maps.size(session.Pendrive) + ' produtos' : '0 produtos'}">0 produtos</span>
+        <span class="cat-media-chip" th:text="${session.Pendrive_media != null ? 'Média R$ ' + session.Pendrive_media : 'Média R$ 0'}">Média R$ 0</span>
+        <div class="cat-line"></div>
+      </div>
+      <div class="prod-list" th:if="${session.Pendrive != null and !session.Pendrive.isEmpty()}">
+        <th:block th:each="entry : ${session.Pendrive}">
+          <div class="prod-card pen">
+            <div class="prod-card-img">
+              <img th:if="${entry.value != null and !entry.value.isEmpty()}" th:src="'data:image/jpeg;base64,' + ${entry.value[0]}" th:alt="${entry.key[1]}">
+              <span th:if="${entry.value == null or entry.value.isEmpty()}">🔌</span>
+            </div>
+            <div class="prod-card-body">
+              <div class="prod-card-top">
+                <div class="prod-card-name" th:text="${entry.key[1]}">Nome</div>
+                <div class="prod-card-meta">
+                  <span class="prod-meta-item"><span class="prod-meta-label">Marca</span><span th:text="${entry.key[17] != null ? entry.key[17] : '—'}">—</span></span>
+                  <span class="prod-meta-dot"></span>
+                  <span class="prod-meta-item"><span class="prod-meta-label">Interface</span><span th:text="${entry.key[16] != null ? entry.key[16] : '—'}">—</span></span>
+                  <span class="prod-meta-dot"></span>
+                  <span class="prod-meta-item"><span class="prod-meta-label">Garantia</span><span th:text="${entry.key[19] != null ? entry.key[19] : '—'}">—</span></span>
+                  <span class="prod-meta-dot"></span>
+                  <span class="prod-meta-item"><span class="prod-meta-label">Por</span><span th:text="${entry.key[2]}">—</span></span>
+                  <span class="prod-meta-dot"></span>
+                  <span class="prod-meta-item" th:text="${entry.key[13]}">—</span>
+                </div>
+              </div>
+              <div class="prod-card-stats">
+                <div class="prod-stat">
+                  <div class="prod-stat-val price" th:text="${'R$ ' + #numbers.formatDecimal(entry.key[12], 1, 'POINT', 2, 'COMMA')}">—</div>
+                  <div class="prod-stat-lbl">Preço</div>
+                </div>
+                <div class="prod-stat">
+                  <div class="stock-mini">
+                    <div class="stock-bar-bg"><div class="stock-bar" th:style="${entry.key[11] != null and entry.key[11] > 0 ? (entry.key[11] <= 10 ? 'width:20%;background:var(--accent)' : 'width:80%;background:var(--success)') : 'width:0%;background:var(--danger)'}"></div></div>
+                    <div class="prod-stat-val" th:classappend="${entry.key[11] == null or entry.key[11] == 0 ? ' stock-out' : (entry.key[11] <= 10 ? ' stock-low' : ' stock-ok')}" th:text="${entry.key[11] != null ? entry.key[11] + ' un.' : '0 un.'}">—</div>
+                  </div>
+                  <div class="prod-stat-lbl">Estoque</div>
+                </div>
+                <div class="prod-stat">
+                  <div class="prod-stat-val" th:text="${entry.key[8] != null ? entry.key[8] + ' GB' : '—'}">—</div>
+                  <div class="prod-stat-lbl">Capacidade</div>
+                </div>
+              </div>
+            </div>
+            <div class="prod-card-badges">
+              <span class="badge-pub" th:classappend="${entry.key[15] != null and entry.key[15] == true ? ' on' : ' off'}" th:text="${entry.key[15] != null and entry.key[15] == true ? 'Publicado' : 'Rascunho'}">—</span>
+              <span class="badge-sku" th:text="${entry.key[10] != null ? 'SKU: ' + entry.key[10] : 'Sem SKU'}">—</span>
+            </div>
+          </div>
+        </th:block>
+      </div>
+      <div class="cat-empty" th:if="${session.Pendrive == null or session.Pendrive.isEmpty()}">Nenhum produto Pendrive cadastrado.</div>
+    </div>
+
+    <!-- ─── SEÇÃO CABO ─── -->
+    <div class="cat-section">
+      <div class="cat-header">
+        <span class="cat-badge cabo">Cabo</span>
+        <span class="cat-count" th:text="${session.Cabo != null ? #maps.size(session.Cabo) + ' produtos' : '0 produtos'}">0 produtos</span>
+        <span class="cat-media-chip" th:text="${session.Cabo_media != null ? 'Média R$ ' + session.Cabo_media : 'Média R$ 0'}">Média R$ 0</span>
+        <div class="cat-line"></div>
+      </div>
+      <div class="prod-list" th:if="${session.Cabo != null and !session.Cabo.isEmpty()}">
+        <th:block th:each="entry : ${session.Cabo}">
+          <div class="prod-card cabo">
+            <div class="prod-card-img">
+              <img th:if="${entry.value != null and !entry.value.isEmpty()}" th:src="'data:image/jpeg;base64,' + ${entry.value[0]}" th:alt="${entry.key[1]}">
+              <span th:if="${entry.value == null or entry.value.isEmpty()}">🔗</span>
+            </div>
+            <div class="prod-card-body">
+              <div class="prod-card-top">
+                <div class="prod-card-name" th:text="${entry.key[1]}">Nome</div>
+                <div class="prod-card-meta">
+                  <span class="prod-meta-item"><span class="prod-meta-label">Marca</span><span th:text="${entry.key[17] != null ? entry.key[17] : '—'}">—</span></span>
+                  <span class="prod-meta-dot"></span>
+                  <span class="prod-meta-item"><span class="prod-meta-label">Interface</span><span th:text="${entry.key[16] != null ? entry.key[16] : '—'}">—</span></span>
+                  <span class="prod-meta-dot"></span>
+                  <span class="prod-meta-item"><span class="prod-meta-label">Garantia</span><span th:text="${entry.key[19] != null ? entry.key[19] : '—'}">—</span></span>
+                  <span class="prod-meta-dot"></span>
+                  <span class="prod-meta-item"><span class="prod-meta-label">Por</span><span th:text="${entry.key[2]}">—</span></span>
+                  <span class="prod-meta-dot"></span>
+                  <span class="prod-meta-item" th:text="${entry.key[13]}">—</span>
+                </div>
+              </div>
+              <div class="prod-card-stats">
+                <div class="prod-stat">
+                  <div class="prod-stat-val price" th:text="${'R$ ' + #numbers.formatDecimal(entry.key[12], 1, 'POINT', 2, 'COMMA')}">—</div>
+                  <div class="prod-stat-lbl">Preço</div>
+                </div>
+                <div class="prod-stat">
+                  <div class="stock-mini">
+                    <div class="stock-bar-bg"><div class="stock-bar" th:style="${entry.key[11] != null and entry.key[11] > 0 ? (entry.key[11] <= 10 ? 'width:20%;background:var(--accent)' : 'width:80%;background:var(--success)') : 'width:0%;background:var(--danger)'}"></div></div>
+                    <div class="prod-stat-val" th:classappend="${entry.key[11] == null or entry.key[11] == 0 ? ' stock-out' : (entry.key[11] <= 10 ? ' stock-low' : ' stock-ok')}" th:text="${entry.key[11] != null ? entry.key[11] + ' un.' : '0 un.'}">—</div>
+                  </div>
+                  <div class="prod-stat-lbl">Estoque</div>
+                </div>
+                <div class="prod-stat">
+                  <div class="prod-stat-val" th:text="${entry.key[8] != null ? entry.key[8] + ' GB' : '—'}">—</div>
+                  <div class="prod-stat-lbl">Capacidade</div>
+                </div>
+              </div>
+            </div>
+            <div class="prod-card-badges">
+              <span class="badge-pub" th:classappend="${entry.key[15] != null and entry.key[15] == true ? ' on' : ' off'}" th:text="${entry.key[15] != null and entry.key[15] == true ? 'Publicado' : 'Rascunho'}">—</span>
+              <span class="badge-sku" th:text="${entry.key[10] != null ? 'SKU: ' + entry.key[10] : 'Sem SKU'}">—</span>
+            </div>
+          </div>
+        </th:block>
+      </div>
+      <div class="cat-empty" th:if="${session.Cabo == null or session.Cabo.isEmpty()}">Nenhum produto Cabo cadastrado.</div>
+    </div>
+
+    <!-- ─── SEÇÃO NAS ─── -->
+    <div class="cat-section">
+      <div class="cat-header">
+        <span class="cat-badge nas">NAS</span>
+        <span class="cat-count" th:text="${session.NAS != null ? #maps.size(session.NAS) + ' produtos' : '0 produtos'}">0 produtos</span>
+        <span class="cat-media-chip" th:text="${session.NAS_media != null ? 'Média R$ ' + session.NAS_media : 'Média R$ 0'}">Média R$ 0</span>
+        <div class="cat-line"></div>
+      </div>
+      <div class="prod-list" th:if="${session.NAS != null and !session.NAS.isEmpty()}">
+        <th:block th:each="entry : ${session.NAS}">
+          <div class="prod-card nas">
+            <div class="prod-card-img">
+              <img th:if="${entry.value != null and !entry.value.isEmpty()}" th:src="'data:image/jpeg;base64,' + ${entry.value[0]}" th:alt="${entry.key[1]}">
+              <span th:if="${entry.value == null or entry.value.isEmpty()}">🗄️</span>
+            </div>
+            <div class="prod-card-body">
+              <div class="prod-card-top">
+                <div class="prod-card-name" th:text="${entry.key[1]}">Nome</div>
+                <div class="prod-card-meta">
+                  <span class="prod-meta-item"><span class="prod-meta-label">Marca</span><span th:text="${entry.key[17] != null ? entry.key[17] : '—'}">—</span></span>
+                  <span class="prod-meta-dot"></span>
+                  <span class="prod-meta-item"><span class="prod-meta-label">Modelo</span><span th:text="${entry.key[18] != null ? entry.key[18] : '—'}">—</span></span>
+                  <span class="prod-meta-dot"></span>
+                  <span class="prod-meta-item"><span class="prod-meta-label">Interface</span><span th:text="${entry.key[16] != null ? entry.key[16] : '—'}">—</span></span>
+                  <span class="prod-meta-dot"></span>
+                  <span class="prod-meta-item"><span class="prod-meta-label">Garantia</span><span th:text="${entry.key[19] != null ? entry.key[19] : '—'}">—</span></span>
+                  <span class="prod-meta-dot"></span>
+                  <span class="prod-meta-item"><span class="prod-meta-label">Por</span><span th:text="${entry.key[2]}">—</span></span>
+                  <span class="prod-meta-dot"></span>
+                  <span class="prod-meta-item" th:text="${entry.key[13]}">—</span>
+                </div>
+              </div>
+              <div class="prod-card-stats">
+                <div class="prod-stat">
+                  <div class="prod-stat-val price" th:text="${'R$ ' + #numbers.formatDecimal(entry.key[12], 1, 'POINT', 2, 'COMMA')}">—</div>
+                  <div class="prod-stat-lbl">Preço</div>
+                </div>
+                <div class="prod-stat">
+                  <div class="stock-mini">
+                    <div class="stock-bar-bg"><div class="stock-bar" th:style="${entry.key[11] != null and entry.key[11] > 0 ? (entry.key[11] <= 10 ? 'width:20%;background:var(--accent)' : 'width:80%;background:var(--success)') : 'width:0%;background:var(--danger)'}"></div></div>
+                    <div class="prod-stat-val" th:classappend="${entry.key[11] == null or entry.key[11] == 0 ? ' stock-out' : (entry.key[11] <= 10 ? ' stock-low' : ' stock-ok')}" th:text="${entry.key[11] != null ? entry.key[11] + ' un.' : '0 un.'}">—</div>
+                  </div>
+                  <div class="prod-stat-lbl">Estoque</div>
+                </div>
+                <div class="prod-stat">
+                  <div class="prod-stat-val" th:text="${entry.key[8] != null ? entry.key[8] + ' GB' : '—'}">—</div>
+                  <div class="prod-stat-lbl">Capacidade</div>
+                </div>
+              </div>
+            </div>
+            <div class="prod-card-badges">
+              <span class="badge-pub" th:classappend="${entry.key[15] != null and entry.key[15] == true ? ' on' : ' off'}" th:text="${entry.key[15] != null and entry.key[15] == true ? 'Publicado' : 'Rascunho'}">—</span>
+              <span class="badge-sku" th:text="${entry.key[10] != null ? 'SKU: ' + entry.key[10] : 'Sem SKU'}">—</span>
+            </div>
+          </div>
+        </th:block>
+      </div>
+      <div class="cat-empty" th:if="${session.NAS == null or session.NAS.isEmpty()}">Nenhum produto NAS cadastrado.</div>
+    </div>
+
+    <!-- ─── SEÇÃO OUTRO ─── -->
+    <div class="cat-section">
+      <div class="cat-header">
+        <span class="cat-badge outro">Outro</span>
+        <span class="cat-count" th:text="${session.Outro != null ? #maps.size(session.Outro) + ' produtos' : '0 produtos'}">0 produtos</span>
+        <span class="cat-media-chip" th:text="${session.Outro_media != null ? 'Média R$ ' + session.Outro_media : 'Média R$ 0'}">Média R$ 0</span>
+        <div class="cat-line"></div>
+      </div>
+      <div class="prod-list" th:if="${session.Outro != null and !session.Outro.isEmpty()}">
+        <th:block th:each="entry : ${session.Outro}">
+          <div class="prod-card outro">
+            <div class="prod-card-img">
+              <img th:if="${entry.value != null and !entry.value.isEmpty()}" th:src="'data:image/jpeg;base64,' + ${entry.value[0]}" th:alt="${entry.key[1]}">
+              <span th:if="${entry.value == null or entry.value.isEmpty()}">📦</span>
+            </div>
+            <div class="prod-card-body">
+              <div class="prod-card-top">
+                <div class="prod-card-name" th:text="${entry.key[1]}">Nome</div>
+                <div class="prod-card-meta">
+                  <span class="prod-meta-item"><span class="prod-meta-label">Marca</span><span th:text="${entry.key[17] != null ? entry.key[17] : '—'}">—</span></span>
+                  <span class="prod-meta-dot"></span>
+                  <span class="prod-meta-item"><span class="prod-meta-label">Interface</span><span th:text="${entry.key[16] != null ? entry.key[16] : '—'}">—</span></span>
+                  <span class="prod-meta-dot"></span>
+                  <span class="prod-meta-item"><span class="prod-meta-label">Garantia</span><span th:text="${entry.key[19] != null ? entry.key[19] : '—'}">—</span></span>
+                  <span class="prod-meta-dot"></span>
+                  <span class="prod-meta-item"><span class="prod-meta-label">Por</span><span th:text="${entry.key[2]}">—</span></span>
+                  <span class="prod-meta-dot"></span>
+                  <span class="prod-meta-item" th:text="${entry.key[13]}">—</span>
+                </div>
+              </div>
+              <div class="prod-card-stats">
+                <div class="prod-stat">
+                  <div class="prod-stat-val price" th:text="${'R$ ' + #numbers.formatDecimal(entry.key[12], 1, 'POINT', 2, 'COMMA')}">—</div>
+                  <div class="prod-stat-lbl">Preço</div>
+                </div>
+                <div class="prod-stat">
+                  <div class="stock-mini">
+                    <div class="stock-bar-bg"><div class="stock-bar" th:style="${entry.key[11] != null and entry.key[11] > 0 ? (entry.key[11] <= 10 ? 'width:20%;background:var(--accent)' : 'width:80%;background:var(--success)') : 'width:0%;background:var(--danger)'}"></div></div>
+                    <div class="prod-stat-val" th:classappend="${entry.key[11] == null or entry.key[11] == 0 ? ' stock-out' : (entry.key[11] <= 10 ? ' stock-low' : ' stock-ok')}" th:text="${entry.key[11] != null ? entry.key[11] + ' un.' : '0 un.'}">—</div>
+                  </div>
+                  <div class="prod-stat-lbl">Estoque</div>
+                </div>
+                <div class="prod-stat">
+                  <div class="prod-stat-val" th:text="${entry.key[8] != null ? entry.key[8] + ' GB' : '—'}">—</div>
+                  <div class="prod-stat-lbl">Capacidade</div>
+                </div>
+              </div>
+            </div>
+            <div class="prod-card-badges">
+              <span class="badge-pub" th:classappend="${entry.key[15] != null and entry.key[15] == true ? ' on' : ' off'}" th:text="${entry.key[15] != null and entry.key[15] == true ? 'Publicado' : 'Rascunho'}">—</span>
+              <span class="badge-sku" th:text="${entry.key[10] != null ? 'SKU: ' + entry.key[10] : 'Sem SKU'}">—</span>
+            </div>
+          </div>
+        </th:block>
+      </div>
+      <div class="cat-empty" th:if="${session.Outro == null or session.Outro.isEmpty()}">Nenhum produto Outro cadastrado.</div>
+    </div>
+
+  </div>
+</div>
+
+<script>
+  const cur = document.getElementById('cursor');
+  const ring = document.getElementById('cursorRing');
+  document.addEventListener('mousemove', e => {
+    cur.style.left = e.clientX+'px'; cur.style.top = e.clientY+'px';
+    setTimeout(()=>{ ring.style.left = e.clientX+'px'; ring.style.top = e.clientY+'px'; }, 60);
+  });
+</script>
+</body>
+</html>

@@ -1,0 +1,664 @@
+<!-- <span style="display: flex; align-items: center; justify-content:flex-start; flex-direction: row;"> <b>Sua Foto de Perfil:</b> <p th:text="${perfil}"></p> </span>
+<span style="display: flex; align-items: center; justify-content:flex-start; flex-direction: row;"> <b>Tipo da Sua Foto:</b> <p th:text="${tipo}"></p></span>
+<span style="display: flex; align-items: center; justify-content:flex-start; flex-direction: row;"> <b>Número de Bytes da sua Foto:</b><p th:text="${bytes}"></p> bytes</span>
+<span style="display: flex; align-items: center; justify-content:flex-start; flex-direction: row;"> <b>KB: </b> <p th:text="${KB}"></p> KB's </span>
+<span style="display: flex; align-items: center; justify-content:flex-start; flex-direction: row;"> <b>MB: </b> <p th:text="${MB}"></p> MB's </span>
+<span style="display: flex; align-items: center; justify-content:flex-start; flex-direction: row;"> <b>GB: </b> <p th:text="${GB}"></p> GB's </span>
+<span style="display: flex; align-items: center; justify-content:flex-start; flex-direction: row;"> <b>Seu Nome:</b> <p th:text="${nome}"></p></span>
+<span style="display: flex; align-items: center; justify-content:flex-start; flex-direction: row;"> <b>Seu Email:</b> <p th:text="${email}"></p></span>
+<span style="display: flex; align-items: center; justify-content:flex-start; flex-direction: row;"> <b>Sua Senha:</b> <p th:text="${senha}"></p></span> -->
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NEXVAULT — Perfil</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700;800&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;1,9..40,300&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #080808;
+    --surface: #0f0f0f;
+    --surface2: #141414;
+    --surface3: #1a1a1a;
+    --border: rgba(255,255,255,0.07);
+    --border-hover: rgba(200,169,110,0.35);
+    --accent: #c8a96e;
+    --accent2: #e8c97e;
+    --accent-dim: rgba(200,169,110,0.12);
+    --accent-dim2: rgba(200,169,110,0.06);
+    --text: #f0ece4;
+    --text-muted: #6b6560;
+    --text-sub: #9d9590;
+    --success: #5ec87a;
+    --radius: 14px;
+    --transition: 0.25s cubic-bezier(0.4,0,0.2,1);
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    overflow-x: hidden;
+    cursor: none;
+  }
+
+  #cursor { position: fixed; top: 0; left: 0; width: 6px; height: 6px; background: var(--accent); border-radius: 50%; pointer-events: none; z-index: 9999; transform: translate(-50%,-50%); transition: width 0.2s, height 0.2s; }
+  #cursorRing { position: fixed; top: 0; left: 0; width: 28px; height: 28px; border: 1px solid rgba(200,169,110,0.4); border-radius: 50%; pointer-events: none; z-index: 9998; transform: translate(-50%,-50%); transition: width 0.25s, height 0.25s, border-color 0.2s; }
+
+  .bg-orb { position: fixed; border-radius: 50%; filter: blur(120px); pointer-events: none; z-index: 0; }
+  .orb-1 { width: 500px; height: 500px; background: radial-gradient(circle, rgba(200,169,110,0.07) 0%, transparent 70%); top: -150px; right: -100px; animation: drift1 14s ease-in-out infinite alternate; }
+  .orb-2 { width: 350px; height: 350px; background: radial-gradient(circle, rgba(100,80,180,0.05) 0%, transparent 70%); bottom: 80px; left: -80px; animation: drift2 18s ease-in-out infinite alternate; }
+  @keyframes drift1 { from{transform:translate(0,0)} to{transform:translate(-30px,50px)} }
+  @keyframes drift2 { from{transform:translate(0,0)} to{transform:translate(40px,-30px)} }
+
+  .bg-grid { position: fixed; inset: 0; z-index: 0; background-image: linear-gradient(rgba(255,255,255,0.016) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,0.016) 1px, transparent 1px); background-size: 64px 64px; pointer-events: none; mask-image: radial-gradient(ellipse 80% 70% at 50% 40%, black 0%, transparent 100%); }
+
+  nav { position: fixed; top: 0; left: 0; right: 0; z-index: 100; display: flex; align-items: center; justify-content: space-between; padding: 20px 48px; background: linear-gradient(to bottom, rgba(8,8,8,0.95) 0%, transparent 100%); }
+  .nav-logo { font-family: 'Syne', sans-serif; font-size: 18px; font-weight: 800; letter-spacing: 0.15em; color: var(--text); text-decoration: none; }
+  .nav-logo span { color: var(--accent); }
+  .nav-back { font-size: 13px; color: var(--text-sub); text-decoration: none; display: flex; align-items: center; gap: 6px; transition: color var(--transition); }
+  .nav-back:hover { color: var(--accent); }
+
+  .page { position: relative; z-index: 1; max-width: 1100px; margin: 0 auto; padding: 120px 48px 80px; }
+
+  .page-eyebrow { font-family: 'Syne', sans-serif; font-size: 11px; font-weight: 600; letter-spacing: 0.2em; color: var(--accent); text-transform: uppercase; display: flex; align-items: center; gap: 10px; margin-bottom: 40px; opacity: 0; animation: fadeUp 0.6s 0.1s forwards; }
+  .page-eyebrow::before { content: ''; width: 24px; height: 1px; background: var(--accent); }
+
+  .profile-card { display: grid; grid-template-columns: 260px 1fr; gap: 0; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); overflow: hidden; margin-bottom: 24px; opacity: 0; animation: fadeUp 0.6s 0.2s forwards; }
+  .profile-left { padding: 36px 28px; border-right: 1px solid var(--border); display: flex; flex-direction: column; align-items: center; gap: 20px; background: linear-gradient(160deg, rgba(200,169,110,0.04) 0%, transparent 60%); }
+  .avatar-wrap { position: relative; }
+  .avatar-img { width: 120px; height: 120px; border-radius: 50%; object-fit: cover; border: 2px solid rgba(200,169,110,0.3); display: block; transition: border-color var(--transition); }
+  .avatar-wrap:hover .avatar-img { border-color: var(--accent); }
+  .avatar-status { position: absolute; bottom: 4px; right: 4px; width: 14px; height: 14px; background: var(--success); border-radius: 50%; border: 2px solid var(--surface); }
+  .foto-meta { width: 100%; background: var(--surface2); border: 1px solid var(--border); border-radius: 10px; padding: 12px 14px; }
+  .foto-meta-title { font-size: 9px; font-weight: 600; letter-spacing: 0.15em; text-transform: uppercase; color: var(--text-muted); margin-bottom: 10px; }
+  .foto-meta-rows { display: flex; flex-direction: column; gap: 6px; }
+  .foto-meta-row { display: flex; justify-content: space-between; align-items: center; }
+  .foto-meta-label { font-size: 11px; color: var(--text-muted); }
+  .foto-meta-val { font-size: 11px; font-weight: 500; color: var(--text-sub); font-family: 'Syne', monospace; }
+  .profile-right { padding: 36px 40px; display: flex; flex-direction: column; gap: 28px; }
+  .profile-header { display: flex; justify-content: space-between; align-items: flex-start; }
+  .profile-name { font-family: 'Syne', sans-serif; font-size: 28px; font-weight: 800; letter-spacing: -0.01em; margin-bottom: 4px; }
+  .profile-email { font-size: 14px; color: var(--text-sub); }
+  .profile-badge { font-family: 'Syne', sans-serif; font-size: 10px; font-weight: 700; letter-spacing: 0.15em; text-transform: uppercase; color: var(--accent); background: var(--accent-dim); border: 1px solid rgba(200,169,110,0.2); border-radius: 6px; padding: 5px 10px; }
+  .profile-divider { height: 1px; background: var(--border); }
+  .profile-info-grid { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 16px; }
+  .info-block { background: var(--surface2); border: 1px solid var(--border); border-radius: 10px; padding: 14px 16px; transition: border-color var(--transition); }
+  .info-block:hover { border-color: var(--border-hover); }
+  .info-block-label { font-size: 10px; font-weight: 600; letter-spacing: 0.12em; text-transform: uppercase; color: var(--text-muted); margin-bottom: 6px; }
+  .info-block-val { font-size: 14px; font-weight: 500; color: var(--text); }
+  .profile-actions { display: flex; gap: 10px; flex-wrap: wrap; }
+  .btn-outline { font-family: 'DM Sans', sans-serif; font-size: 13px; font-weight: 500; color: var(--text-sub); background: transparent; border: 1px solid var(--border); border-radius: 8px; padding: 8px 16px; cursor: pointer; transition: all var(--transition); text-decoration: none; display: inline-flex; align-items: center; gap: 6px; }
+  .btn-outline:hover { border-color: var(--accent); color: var(--accent); }
+  .btn-accent { font-family: 'DM Sans', sans-serif; font-size: 13px; font-weight: 600; color: #0a0805; background: linear-gradient(135deg, var(--accent), var(--accent2)); border: none; border-radius: 8px; padding: 8px 20px; cursor: pointer; transition: all var(--transition); display: inline-flex; align-items: center; gap: 6px; }
+  .btn-accent:hover { transform: translateY(-1px); box-shadow: 0 6px 24px rgba(200,169,110,0.3); }
+
+  /* ═══════════════════════════════════════════
+     NOVA CALCULADORA
+  ═══════════════════════════════════════════ */
+  .calc-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    overflow: hidden;
+    opacity: 0; animation: fadeUp 0.6s 0.35s forwards;
+  }
+
+  .calc-header {
+    padding: 28px 36px 24px;
+    border-bottom: 1px solid var(--border);
+    display: flex; align-items: center; justify-content: space-between;
+    background: linear-gradient(90deg, rgba(200,169,110,0.04) 0%, transparent 50%);
+  }
+  .calc-eyebrow { font-size: 10px; font-weight: 600; letter-spacing: 0.18em; text-transform: uppercase; color: var(--accent); margin-bottom: 6px; }
+  .calc-title { font-family: 'Syne', sans-serif; font-size: 20px; font-weight: 700; }
+  .calc-subtitle { font-size: 12px; color: var(--text-muted); margin-top: 4px; }
+  .calc-icon { width: 44px; height: 44px; background: var(--accent-dim); border: 1px solid rgba(200,169,110,0.2); border-radius: 12px; display: flex; align-items: center; justify-content: center; color: var(--accent); }
+
+  .calc-body { padding: 36px; display: flex; flex-direction: column; gap: 32px; }
+
+  /* ── UNIDADE SELETORA */
+  .unit-selector-wrap { display: flex; flex-direction: column; gap: 12px; }
+  .unit-selector-label { font-size: 11px; font-weight: 600; letter-spacing: 0.16em; text-transform: uppercase; color: var(--text-muted); }
+  .unit-grid {
+    display: grid;
+    grid-template-columns: repeat(9, 1fr);
+    gap: 6px;
+  }
+  .unit-btn {
+    font-family: 'Syne', sans-serif;
+    font-size: 11px; font-weight: 700;
+    letter-spacing: 0.06em;
+    padding: 10px 4px;
+    border-radius: 10px;
+    border: 1px solid var(--border);
+    background: var(--surface2);
+    color: var(--text-muted);
+    cursor: pointer;
+    text-align: center;
+    transition: all var(--transition);
+    position: relative;
+    overflow: hidden;
+  }
+  .unit-btn::before { content: ''; position: absolute; inset: 0; background: linear-gradient(135deg, rgba(200,169,110,0.08), transparent); opacity: 0; transition: opacity var(--transition); }
+  .unit-btn:hover { border-color: rgba(200,169,110,0.25); color: var(--text-sub); }
+  .unit-btn:hover::before { opacity: 1; }
+  .unit-btn.active {
+    border-color: rgba(200,169,110,0.5);
+    background: rgba(200,169,110,0.1);
+    color: var(--accent);
+    box-shadow: 0 0 16px rgba(200,169,110,0.12), inset 0 1px 0 rgba(200,169,110,0.2);
+  }
+  .unit-btn.active::before { opacity: 1; }
+  .unit-btn .unit-name { display: block; font-size: 12px; }
+  .unit-btn .unit-desc { display: block; font-size: 8px; font-weight: 400; letter-spacing: 0.04em; color: var(--text-muted); margin-top: 2px; opacity: 0.7; }
+  .unit-btn.active .unit-desc { color: var(--accent); opacity: 0.6; }
+
+  /* ── INPUT PRINCIPAL */
+  .main-input-wrap { display: flex; flex-direction: column; gap: 10px; }
+  .main-input-label { font-size: 11px; font-weight: 600; letter-spacing: 0.16em; text-transform: uppercase; color: var(--text-muted); }
+  .main-input-group { position: relative; }
+  .main-input {
+    width: 100%;
+    font-family: 'Syne', sans-serif;
+    font-size: 36px; font-weight: 800;
+    color: var(--text);
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 20px 120px 20px 24px;
+    outline: none;
+    transition: all var(--transition);
+    caret-color: var(--accent);
+    -moz-appearance: textfield;
+    letter-spacing: -0.02em;
+  }
+  .main-input::-webkit-outer-spin-button,
+  .main-input::-webkit-inner-spin-button { -webkit-appearance: none; }
+  .main-input::placeholder { color: rgba(255,255,255,0.08); font-weight: 700; }
+  .main-input:focus { border-color: var(--accent); background: rgba(200,169,110,0.03); box-shadow: 0 0 0 3px rgba(200,169,110,0.08); }
+  .main-input-unit {
+    position: absolute; right: 20px; top: 50%; transform: translateY(-50%);
+    font-family: 'Syne', sans-serif; font-size: 14px; font-weight: 700;
+    letter-spacing: 0.12em; color: var(--accent);
+    background: rgba(200,169,110,0.1); border: 1px solid rgba(200,169,110,0.2);
+    border-radius: 8px; padding: 6px 14px;
+    pointer-events: none;
+    transition: all var(--transition);
+  }
+
+  /* slider */
+  .main-slider { width: 100%; height: 3px; -webkit-appearance: none; background: var(--border); border-radius: 2px; outline: none; cursor: pointer; margin-top: 6px; }
+  .main-slider::-webkit-slider-thumb { -webkit-appearance: none; width: 18px; height: 18px; border-radius: 50%; background: var(--accent); border: 2px solid var(--bg); cursor: pointer; transition: transform var(--transition), box-shadow var(--transition); }
+  .main-slider::-webkit-slider-thumb:hover { transform: scale(1.2); box-shadow: 0 0 10px rgba(200,169,110,0.4); }
+
+  /* ── CONVERSÕES GRID */
+  .conv-section { display: flex; flex-direction: column; gap: 14px; }
+  .conv-section-title { font-size: 11px; font-weight: 600; letter-spacing: 0.16em; text-transform: uppercase; color: var(--text-muted); display: flex; align-items: center; gap: 8px; }
+  .conv-section-title::after { content: ''; flex: 1; height: 1px; background: var(--border); }
+
+  .conv-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+  }
+  .conv-card {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 14px 16px;
+    display: flex; flex-direction: column; gap: 4px;
+    transition: border-color var(--transition), background var(--transition);
+    position: relative; overflow: hidden;
+  }
+  .conv-card::before { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 1px; background: linear-gradient(90deg, transparent, var(--accent), transparent); opacity: 0; transition: opacity var(--transition); }
+  .conv-card:hover { border-color: rgba(200,169,110,0.2); background: rgba(200,169,110,0.03); }
+  .conv-card:hover::before { opacity: 1; }
+  .conv-card.highlight { border-color: rgba(200,169,110,0.3); background: rgba(200,169,110,0.06); }
+  .conv-card.highlight::before { opacity: 1; }
+  .conv-card-unit { font-size: 9px; font-weight: 600; letter-spacing: 0.18em; text-transform: uppercase; color: var(--text-muted); }
+  .conv-card-val { font-family: 'Syne', sans-serif; font-size: 16px; font-weight: 800; color: var(--text); letter-spacing: -0.02em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; transition: color var(--transition); }
+  .conv-card.highlight .conv-card-val { color: var(--accent); }
+  .conv-card-full { font-size: 10px; color: var(--text-muted); margin-top: 1px; }
+
+  /* ── PAINEL DE ORÇAMENTO */
+  .budget-section { display: flex; flex-direction: column; gap: 14px; }
+
+  .budget-field { display: flex; flex-direction: column; gap: 8px; }
+  .budget-label { font-size: 11px; font-weight: 600; letter-spacing: 0.12em; text-transform: uppercase; color: var(--text-muted); display: flex; align-items: center; gap: 6px; }
+  .budget-label svg { color: var(--accent); }
+  .budget-input-wrap { position: relative; }
+  .budget-input {
+    width: 100%;
+    font-family: 'Syne', sans-serif; font-size: 22px; font-weight: 700;
+    color: var(--text);
+    background: var(--surface2); border: 1px solid var(--border); border-radius: 10px;
+    padding: 14px 60px 14px 18px;
+    outline: none; caret-color: var(--accent);
+    transition: all var(--transition);
+    -moz-appearance: textfield;
+  }
+  .budget-input::-webkit-outer-spin-button,
+  .budget-input::-webkit-inner-spin-button { -webkit-appearance: none; }
+  .budget-input::placeholder { color: rgba(255,255,255,0.08); font-weight: 400; font-size: 18px; }
+  .budget-input:focus { border-color: var(--accent); background: rgba(200,169,110,0.03); box-shadow: 0 0 0 3px rgba(200,169,110,0.08); }
+  .budget-unit { position: absolute; right: 14px; top: 50%; transform: translateY(-50%); font-family: 'Syne', sans-serif; font-size: 11px; font-weight: 700; letter-spacing: 0.1em; color: var(--accent); background: var(--accent-dim); border-radius: 5px; padding: 3px 8px; pointer-events: none; }
+
+  .budget-slider { width: 100%; height: 3px; -webkit-appearance: none; background: var(--border); border-radius: 2px; outline: none; cursor: pointer; margin-top: 4px; }
+  .budget-slider::-webkit-slider-thumb { -webkit-appearance: none; width: 16px; height: 16px; border-radius: 50%; background: var(--accent); border: 2px solid var(--bg); cursor: pointer; transition: transform var(--transition); }
+  .budget-slider:hover::-webkit-slider-thumb { transform: scale(1.2); }
+  .slider-labels { display: flex; justify-content: space-between; margin-top: 5px; font-size: 9px; color: var(--text-muted); }
+
+  /* ── RESULTADO */
+
+
+  /* ── FOOTER FORM */
+  .calc-footer {
+    padding: 0 36px 36px;
+    display: flex; gap: 12px; align-items: center; flex-wrap: wrap;
+  }
+  .btn-submit-calc {
+    font-family: 'Syne', sans-serif; font-size: 13px; font-weight: 700;
+    letter-spacing: 0.1em; text-transform: uppercase;
+    color: #0a0805;
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    border: none; border-radius: 10px; padding: 14px 28px;
+    cursor: pointer; display: flex; align-items: center; gap: 8px;
+    transition: all var(--transition); position: relative; overflow: hidden;
+  }
+  .btn-submit-calc::before { content: ''; position: absolute; inset: 0; background: linear-gradient(135deg, rgba(255,255,255,0.15), transparent); opacity: 0; transition: opacity var(--transition); }
+  .btn-submit-calc:hover::before { opacity: 1; }
+  .btn-submit-calc:hover { transform: translateY(-1px); box-shadow: 0 8px 28px rgba(200,169,110,0.35); }
+  .calc-note { font-size: 12px; color: var(--text-muted); }
+
+  @keyframes fadeUp { from{opacity:0;transform:translateY(20px)} to{opacity:1;transform:translateY(0)} }
+  ::-webkit-scrollbar { width: 4px; } ::-webkit-scrollbar-track { background: var(--bg); } ::-webkit-scrollbar-thumb { background: rgba(200,169,110,0.2); border-radius: 2px; }
+
+  @media (max-width: 900px) {
+    .page { padding: 100px 24px 60px; }
+    nav { padding: 20px 24px; }
+    .profile-card { grid-template-columns: 1fr; }
+    .profile-left { border-right: none; border-bottom: 1px solid var(--border); flex-direction: row; flex-wrap: wrap; }
+    .profile-info-grid { grid-template-columns: 1fr 1fr; }
+    .unit-grid { grid-template-columns: repeat(5, 1fr); }
+    .conv-grid { grid-template-columns: repeat(2, 1fr); }
+
+    .budget-grid { grid-template-columns: 1fr; }
+    .calc-body { padding: 24px; }
+    .calc-footer { padding: 0 24px 28px; }
+  }
+</style>
+</head>
+<body>
+
+<div id="cursor"></div>
+<div id="cursorRing"></div>
+<div class="orb-1 bg-orb"></div>
+<div class="orb-2 bg-orb"></div>
+<div class="bg-grid"></div>
+
+<nav>
+  <a href="/" class="nav-logo">NEX<span>VAULT</span></a>
+  <a href="/" class="nav-back">
+    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>
+    Voltar ao site
+  </a>
+</nav>
+
+<div class="page">
+
+  <p class="page-eyebrow">Painel do Usuário</p>
+
+  <!-- ── PROFILE CARD (inalterado) -->
+  <div class="profile-card">
+    <div class="profile-left">
+      <div class="avatar-wrap">
+        <img id="avatarPreview" class="avatar-img"
+          th:src="'data:image/jpeg;base64,' + ${foto}"
+          src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 120'%3E%3Crect width='120' height='120' rx='60' fill='%231a1a1a'/%3E%3Ccircle cx='60' cy='46' r='22' fill='%232d2d2d'/%3E%3Cellipse cx='60' cy='112' rx='38' ry='28' fill='%232d2d2d'/%3E%3C/svg%3E"
+          alt="Foto do usuário">
+        <div class="avatar-status"></div>
+      </div>
+      <div class="foto-meta">
+        <div class="foto-meta-title">Dados da foto</div>
+        <div class="foto-meta-rows">
+          <div class="foto-meta-row"><span class="foto-meta-label">Bytes</span><span class="foto-meta-val" th:text="${bytes}"></span></div>
+          <div class="foto-meta-row"><span class="foto-meta-label">KB</span><span class="foto-meta-val" th:text="${KB + ' KB'}">—</span></div>
+          <div class="foto-meta-row"><span class="foto-meta-label">MB</span><span class="foto-meta-val" th:text="${MB + ' MB'}">—</span></div>
+          <div class="foto-meta-row"><span class="foto-meta-label">GB</span><span class="foto-meta-val" th:text="${GB + ' MB'}">—</span></div>
+          <div class="foto-meta-row"><span class="foto-meta-label">Formato</span><span class="foto-meta-val" th:text="${tipo}">—</span></div>
+        </div>
+      </div>
+    </div>
+    <div class="profile-right">
+      <div class="profile-header">
+        <div>
+          <div class="profile-name" th:text="${nome}"></div>
+          <div class="profile-email" th:text="${email}"></div>
+        </div>
+        <div class="profile-badge" th:text="${acesso}"></div>
+      </div>
+      <div class="profile-divider"></div>
+      <div class="profile-info-grid">
+        <div class="info-block"><div class="info-block-label">ID do usuário</div><div class="info-block-val" th:text="'#' + ${id}"></div></div>
+        <div class="info-block"><div class="info-block-label">Arquivo de foto</div><div class="info-block-val" th:text="${nome_da_foto}" style="font-size:12px;word-break:break-all;">foto.jpg</div></div>
+        <div class="info-block"><div class="info-block-label">Status</div><div class="info-block-val" style="color:var(--success);display:flex;align-items:center;gap:6px;"><span style="width:6px;height:6px;background:var(--success);border-radius:50%;display:inline-block;"></span>Ativo</div></div>
+      </div>
+      <div class="profile-actions">
+        <button class="btn-outline"><a th:href="@{dados}" style="text-decoration:none;color:#e8c97e;"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 4H4a2 2 0 00-2 2v14a2 2 0 002 2h14a2 2 0 002-2v-7"/><path d="M18.5 2.5a2.12 2.12 0 013 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>Editar perfil</a></button>
+        <button class="btn-accent"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z"/></svg>Suporte</button>
+        <button class="btn-outline"><a th:href="@{../produtos}" style="text-decoration:none;color:inherit;display:flex;align-items:center;gap:6px;"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 2L3 6v14a2 2 0 002 2h14a2 2 0 002-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 01-8 0"/></svg>Ver loja</a></button>
+        <button class="btn-outline"><a th:href="@{/favoritos/favoritos}" style="text-decoration:none;color:inherit;display:flex;align-items:center;gap:6px;"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>Ver favoritos</a></button>
+        <button class="btn-outline" style="color:#e05858;border-color:rgba(224,88,88,0.25);" onmouseenter="this.style.borderColor='rgba(224,88,88,0.6)'" onmouseleave="this.style.borderColor='rgba(224,88,88,0.25)'"><a href="/logout" style="text-decoration:none;color:inherit;display:flex;align-items:center;gap:6px;"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 21H5a2 2 0 01-2-2V5a2 2 0 012-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>Sair</a></button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════
+       CALCULADORA NOVA
+  ═══════════════════════════════════════════ -->
+  <div class="calc-card">
+    <div class="calc-header">
+      <div>
+        <div class="calc-eyebrow">Simulador de Armazenamento</div>
+        <div class="calc-title">Quanto você precisa?</div>
+        <div class="calc-subtitle">Escolha a unidade, insira o valor e veja todas as conversões em tempo real.</div>
+      </div>
+      <div class="calc-icon">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="4" y="2" width="16" height="20" rx="2"/><line x1="8" y1="6" x2="16" y2="6"/><line x1="8" y1="10" x2="16" y2="10"/><line x1="8" y1="14" x2="12" y2="14"/></svg>
+      </div>
+    </div>
+
+    <form id="calcForm" th:action="@{/calculo}" method="post">
+    <div class="calc-body">
+
+      <!-- 1. SELETOR DE UNIDADE -->
+      <div class="unit-selector-wrap">
+        <div class="unit-selector-label">1 — Selecione a unidade de entrada</div>
+        <div class="unit-grid" id="unitGrid">
+          <button type="button" class="unit-btn active" data-unit="bytes" data-factor="1" data-max="1e13">
+            <span class="unit-name">B</span>
+            <span class="unit-desc">Bytes</span>
+          </button>
+          <button type="button" class="unit-btn" data-unit="kb" data-factor="1024" data-max="1e10">
+            <span class="unit-name">KB</span>
+            <span class="unit-desc">Kilobyte</span>
+          </button>
+          <button type="button" class="unit-btn" data-unit="mb" data-factor="1048576" data-max="1e7">
+            <span class="unit-name">MB</span>
+            <span class="unit-desc">Megabyte</span>
+          </button>
+          <button type="button" class="unit-btn" data-unit="gb" data-factor="1073741824" data-max="8000">
+            <span class="unit-name">GB</span>
+            <span class="unit-desc">Gigabyte</span>
+          </button>
+          <button type="button" class="unit-btn" data-unit="tb" data-factor="1099511627776" data-max="100">
+            <span class="unit-name">TB</span>
+            <span class="unit-desc">Terabyte</span>
+          </button>
+          <button type="button" class="unit-btn" data-unit="pb" data-factor="1125899906842624" data-max="10">
+            <span class="unit-name">PB</span>
+            <span class="unit-desc">Petabyte</span>
+          </button>
+          <button type="button" class="unit-btn" data-unit="eb" data-factor="1152921504606846976" data-max="5">
+            <span class="unit-name">EB</span>
+            <span class="unit-desc">Exabyte</span>
+          </button>
+          <button type="button" class="unit-btn" data-unit="zb" data-factor="1180591620717411303424" data-max="2">
+            <span class="unit-name">ZB</span>
+            <span class="unit-desc">Zettabyte</span>
+          </button>
+          <button type="button" class="unit-btn" data-unit="yb" data-factor="1208925819614629174706176" data-max="1">
+            <span class="unit-name">YB</span>
+            <span class="unit-desc">Yottabyte</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- 2. INPUT PRINCIPAL -->
+      <div class="main-input-wrap">
+        <div class="main-input-label">2 — Insira o valor</div>
+        <div class="main-input-group">
+          <input type="number" class="main-input" id="mainInput" name="valor" placeholder="0" min="0" step="any" autocomplete="off">
+          <span class="main-input-unit" id="mainUnit">B</span>
+        </div>
+        <input type="range" class="main-slider" id="mainSlider" min="0" max="1000" value="0" step="1">
+        <input type="hidden" name="unidade" id="hiddenUnit" value="bytes">
+      </div>
+
+      <!-- 3. CONVERSÕES -->
+      <div class="conv-section">
+        <div class="conv-section-title">Conversões em tempo real</div>
+        <div class="conv-grid">
+          <div class="conv-card" id="card-bytes">
+            <div class="conv-card-unit">Bytes (B)</div>
+            <div class="conv-card-val" id="val-bytes">—</div>
+            <div class="conv-card-full" id="full-bytes"></div>
+          </div>
+          <div class="conv-card" id="card-kb">
+            <div class="conv-card-unit">Kilobytes (KB)</div>
+            <div class="conv-card-val" id="val-kb">—</div>
+            <div class="conv-card-full"></div>
+          </div>
+          <div class="conv-card" id="card-mb">
+            <div class="conv-card-unit">Megabytes (MB)</div>
+            <div class="conv-card-val" id="val-mb">—</div>
+            <div class="conv-card-full"></div>
+          </div>
+          <div class="conv-card" id="card-gb">
+            <div class="conv-card-unit">Gigabytes (GB)</div>
+            <div class="conv-card-val" id="val-gb">—</div>
+            <div class="conv-card-full"></div>
+          </div>
+          <div class="conv-card" id="card-tb">
+            <div class="conv-card-unit">Terabytes (TB)</div>
+            <div class="conv-card-val" id="val-tb">—</div>
+            <div class="conv-card-full"></div>
+          </div>
+          <div class="conv-card" id="card-pb">
+            <div class="conv-card-unit">Petabytes (PB)</div>
+            <div class="conv-card-val" id="val-pb">—</div>
+            <div class="conv-card-full"></div>
+          </div>
+          <div class="conv-card" id="card-eb">
+            <div class="conv-card-unit">Exabytes (EB)</div>
+            <div class="conv-card-val" id="val-eb">—</div>
+            <div class="conv-card-full"></div>
+          </div>
+          <div class="conv-card" id="card-zb">
+            <div class="conv-card-unit">Zettabytes (ZB)</div>
+            <div class="conv-card-val" id="val-zb">—</div>
+            <div class="conv-card-full"></div>
+          </div>
+          <div class="conv-card" id="card-yb">
+            <div class="conv-card-unit">Yottabytes (YB)</div>
+            <div class="conv-card-val" id="val-yb">—</div>
+            <div class="conv-card-full"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 4. VALOR MÁXIMO A GASTAR -->
+      <div class="budget-section">
+        <div class="conv-section-title">Quanto você pode gastar?</div>
+        <div class="budget-field">
+          <div class="budget-label">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 000 7h5a3.5 3.5 0 010 7H6"/></svg>
+            Valor máximo disponível
+          </div>
+          <div class="budget-input-wrap">
+            <input type="number" class="budget-input" id="budgetInput" name="orcamento" placeholder="0" min="0">
+            <span class="budget-unit">R$</span>
+          </div>
+          <input type="range" class="budget-slider" id="budgetSlider" min="0" max="5000" value="0">
+          <div class="slider-labels"><span>R$ 0</span><span>R$ 1.250</span><span>R$ 2.500</span><span>R$ 5.000+</span></div>
+        </div>
+      </div>
+
+    </div>
+
+    <div class="calc-footer">
+      <button type="submit" class="btn-submit-calc">
+        Ver produtos compatíveis
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+      </button>
+      <span class="calc-note">Conversões baseadas em 1 KB = 1024 bytes (padrão binário IEC).</span>
+    </div>
+    </form>
+  </div>
+
+</div>
+
+<script>
+// ── CURSOR
+const cursor = document.getElementById('cursor');
+const ring   = document.getElementById('cursorRing');
+let mx=0,my=0,rx=0,ry=0;
+document.addEventListener('mousemove', e=>{mx=e.clientX;my=e.clientY;});
+(function loop(){
+  cursor.style.left=mx+'px'; cursor.style.top=my+'px';
+  rx+=(mx-rx)*0.13; ry+=(my-ry)*0.13;
+  ring.style.left=rx+'px'; ring.style.top=ry+'px';
+  requestAnimationFrame(loop);
+})();
+document.querySelectorAll('a,button,.info-block').forEach(el=>{
+  el.addEventListener('mouseenter',()=>{cursor.style.width='10px';cursor.style.height='10px';ring.style.width='40px';ring.style.height='40px';ring.style.borderColor='var(--accent)';});
+  el.addEventListener('mouseleave',()=>{cursor.style.width='6px';cursor.style.height='6px';ring.style.width='28px';ring.style.height='28px';ring.style.borderColor='rgba(200,169,110,0.4)';});
+});
+
+// ── FATORES (bytes por unidade) usando BigInt para precisão
+const FACTORS = {
+  bytes: 1n,
+  kb:    1024n,
+  mb:    1048576n,
+  gb:    1073741824n,
+  tb:    1099511627776n,
+  pb:    1125899906842624n,
+  eb:    1152921504606846976n,
+  zb:    1180591620717411303424n,
+  yb:    1208925819614629174706176n
+};
+
+const UNIT_LABELS = { bytes:'B', kb:'KB', mb:'MB', gb:'GB', tb:'TB', pb:'PB', eb:'EB', zb:'ZB', yb:'YB' };
+
+let currentUnit = 'bytes';
+
+// ── SELETOR
+document.querySelectorAll('.unit-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.unit-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    currentUnit = btn.dataset.unit;
+    document.getElementById('mainUnit').textContent = UNIT_LABELS[currentUnit];
+    document.getElementById('hiddenUnit').value = currentUnit;
+    const max = parseFloat(btn.dataset.max);
+    document.getElementById('mainSlider').max = max;
+    document.getElementById('mainSlider').value = 0;
+    document.getElementById('mainInput').value = '';
+    updateAll(0);
+  });
+});
+
+// ── INPUT + SLIDER
+const mainInput  = document.getElementById('mainInput');
+const mainSlider = document.getElementById('mainSlider');
+
+mainInput.addEventListener('input', () => {
+  const v = parseFloat(mainInput.value) || 0;
+  const activeBtn = document.querySelector('.unit-btn.active');
+  mainSlider.value = Math.min(v, parseFloat(activeBtn.dataset.max));
+  updateAll(v);
+});
+
+mainSlider.addEventListener('input', () => {
+  const v = parseFloat(mainSlider.value);
+  mainInput.value = v || '';
+  updateAll(v);
+});
+
+function formatVal(bytes_big) {
+  const units = ['bytes','kb','mb','gb','tb','pb','eb','zb','yb'];
+  const results = {};
+  for (const u of units) {
+    const factor = FACTORS[u];
+    // Use regular division for display
+    const raw = Number(bytes_big) / Number(factor);
+    if (raw === 0) { results[u] = '0'; continue; }
+    if (raw >= 1000) results[u] = raw.toExponential(2);
+    else if (raw >= 1)   results[u] = parseFloat(raw.toFixed(4)).toString();
+    else results[u] = raw.toExponential(3);
+  }
+  return results;
+}
+
+function fmtFull(bytes_big) {
+  const n = Number(bytes_big);
+  if (n === 0) return '';
+  return n.toLocaleString('pt-BR') + ' bytes';
+}
+
+function updateAll(inputVal) {
+  const v = inputVal || 0;
+  // total em bytes (float para evitar overflow de BigInt em valores grandes)
+  const factor = Number(FACTORS[currentUnit]);
+  const totalBytes = v * factor;
+
+  const units = ['bytes','kb','mb','gb','tb','pb','eb','zb','yb'];
+  const unitFactor = { bytes:1, kb:1024, mb:1048576, gb:1073741824, tb:1.099511627776e12, pb:1.125899906842624e15, eb:1.152921504606847e18, zb:1.1805916207174113e21, yb:1.2089258196146292e24 };
+
+  for (const u of units) {
+    const val = totalBytes / unitFactor[u];
+    const el = document.getElementById('val-' + u);
+    if (!el) continue;
+    if (v === 0) { el.textContent = '—'; el.className = 'conv-card-val'; continue; }
+
+    let display;
+    if (val === 0) display = '0';
+    else if (val >= 1e15) display = val.toExponential(2);
+    else if (val >= 1000) display = parseFloat(val.toFixed(2)).toLocaleString('pt-BR');
+    else if (val >= 1)    display = parseFloat(val.toFixed(6)).toString();
+    else display = val.toExponential(3);
+
+    el.textContent = display;
+
+    // destaque no card da unidade ativa
+    const card = document.getElementById('card-' + u);
+    if (u === currentUnit) { card.classList.add('highlight'); el.className = 'conv-card-val'; }
+    else { card.classList.remove('highlight'); el.className = 'conv-card-val'; }
+  }
+
+  // bytes full
+  const fullEl = document.getElementById('full-bytes');
+  if (fullEl && v > 0) fullEl.textContent = (totalBytes).toLocaleString('pt-BR') + ' B';
+
+  updateResult(totalBytes);
+}
+
+// ── ORÇAMENTO
+const budgetInput  = document.getElementById('budgetInput');
+const budgetSlider = document.getElementById('budgetSlider');
+
+budgetInput.addEventListener('input', () => {
+  budgetSlider.value = Math.min(parseFloat(budgetInput.value)||0, 5000);
+});
+budgetSlider.addEventListener('input', () => {
+  budgetInput.value = budgetSlider.value;
+});
+
+function getCurrentBytes() {
+  const v = parseFloat(mainInput.value) || 0;
+  const factor = Number(FACTORS[currentUnit]);
+  return v * factor;
+}
+
+function updateResult(totalBytes) {
+  // sem painel de resultado — apenas mantém os dados para o form
+}
+</script>
+</body>
+</html>

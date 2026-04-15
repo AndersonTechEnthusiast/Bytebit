@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NEXVAULT — Usuários</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700;800&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;1,9..40,300&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #080808; --bg2: #0e0e0e; --bg3: #141414;
+    --border: rgba(255,255,255,0.07);
+    --accent: #c8a96e; --accent2: rgba(200,169,110,0.12); --accent3: rgba(200,169,110,0.06);
+    --text: #f0ece4; --muted: rgba(240,236,228,0.4);
+    --danger: #e05c5c; --danger2: rgba(224,92,92,0.1);
+    --success: #5ce07a; --blue: #6ea8c8;
+  }
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: var(--bg); color: var(--text); font-family: 'DM Sans', sans-serif; min-height: 100vh; display: flex; overflow-x: hidden; }
+  .cursor { width: 6px; height: 6px; background: var(--accent); border-radius: 50%; position: fixed; pointer-events: none; z-index: 9999; transform: translate(-50%,-50%); transition: transform .1s; }
+  .cursor-ring { width: 28px; height: 28px; border: 1px solid rgba(200,169,110,0.5); border-radius: 50%; position: fixed; pointer-events: none; z-index: 9998; transform: translate(-50%,-50%); transition: transform .15s ease; }
+  .sidebar { width: 240px; min-height: 100vh; background: var(--bg2); border-right: 1px solid var(--border); display: flex; flex-direction: column; position: fixed; top: 0; left: 0; bottom: 0; z-index: 100; padding: 32px 0 24px; }
+  .sidebar-logo { font-family: 'Syne', sans-serif; font-weight: 800; font-size: 18px; letter-spacing: .12em; color: var(--text); padding: 0 28px 32px; border-bottom: 1px solid var(--border); text-decoration: none; display: block; }
+  .sidebar-logo span { color: var(--accent); }
+  .sidebar-section { padding: 24px 20px 8px; font-size: 10px; letter-spacing: .18em; color: var(--muted); text-transform: uppercase; font-family: 'Syne', sans-serif; }
+  .sidebar-nav { flex: 1; padding-top: 8px; }
+  .nav-item { display: flex; align-items: center; gap: 12px; padding: 11px 28px; color: var(--muted); text-decoration: none; font-size: 13.5px; font-weight: 400; transition: color .2s, background .2s; cursor: pointer; border: none; background: none; width: 100%; text-align: left; position: relative; }
+  .nav-item svg { opacity: .7; flex-shrink: 0; }
+  .nav-item:hover { color: var(--text); background: rgba(255,255,255,0.03); }
+  .nav-item.active { color: var(--accent); background: var(--accent3); }
+  .nav-item.active::before { content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: 2px; background: var(--accent); }
+  .nav-item.active svg { opacity: 1; }
+  .sidebar-footer{padding:20px 28px 0;border-top:1px solid var(--border);display:flex;align-items:center;gap:12px}
+  .admin-avatar-sm{width:34px;height:34px;background:var(--accent2);border:1px solid rgba(200,169,110,0.3);border-radius:50%;display:flex;align-items:center;justify-content:center;font-family:'Syne',sans-serif;font-size:12px;color:var(--accent);flex-shrink:0;overflow:hidden}
+  .admin-avatar-sm img{width:100%;height:100%;object-fit:cover}
+  .admin-name{font-size:12.5px;font-weight:500}
+  .admin-role{font-size:10.5px;color:var(--accent);letter-spacing:.06em;font-family:'Syne',sans-serif}
+  .main { margin-left: 240px; flex: 1; display: flex; flex-direction: column; min-height: 100vh; }
+  .topbar { height: 64px; border-bottom: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; padding: 0 40px; background: var(--bg); position: sticky; top: 0; z-index: 50; }
+  .topbar-title { font-family: 'Syne', sans-serif; font-size: 13px; letter-spacing: .1em; color: var(--muted); text-transform: uppercase; }
+  .topbar-title span { color: var(--accent); }
+  .topbar-right { display: flex; align-items: center; gap: 12px; }
+  .badge-live { display: flex; align-items: center; gap: 6px; background: rgba(92,224,122,0.1); border: 1px solid rgba(92,224,122,0.2); border-radius: 20px; padding: 4px 10px; font-size: 11px; color: var(--success); font-family: 'Syne', sans-serif; letter-spacing: .06em; }
+  .badge-live::before { content: ''; width: 6px; height: 6px; background: var(--success); border-radius: 50%; animation: pulse 2s infinite; }
+  @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:.4} }
+  .content { padding: 40px; flex: 1; }
+  .page-header { margin-bottom: 32px; }
+  .page-eyebrow { font-size: 10px; letter-spacing: .2em; text-transform: uppercase; color: var(--accent); font-family: 'Syne', sans-serif; margin-bottom: 6px; }
+  .page-title { font-family: 'Syne', sans-serif; font-size: 26px; font-weight: 700; letter-spacing: -.01em; }
+  .page-title em { font-style: italic; color: var(--accent); }
+  .page-sub { font-size: 12.5px; color: var(--muted); margin-top: 5px; font-weight: 300; }
+  .table-wrap { background: var(--bg2); border: 1px solid var(--border); border-radius: 14px; overflow: hidden; }
+  table { width: 100%; border-collapse: collapse; }
+  thead tr { border-bottom: 1px solid var(--border); background: rgba(255,255,255,0.015); }
+  thead th { padding: 14px 20px; text-align: left; font-family: 'Syne', sans-serif; font-size: 10px; letter-spacing: .16em; text-transform: uppercase; color: var(--muted); font-weight: 500; white-space: nowrap; }
+  thead th:last-child { text-align: right; }
+  tbody tr { border-bottom: 1px solid rgba(255,255,255,0.04); transition: background .2s; animation: rowIn .4s ease both; }
+  tbody tr:last-child { border-bottom: none; }
+  tbody tr:hover { background: rgba(200,169,110,0.03); }
+  @keyframes rowIn { from{opacity:0;transform:translateX(-8px)} to{opacity:1;transform:translateX(0)} }
+  tbody td { padding: 16px 20px; font-size: 13px; vertical-align: middle; }
+  .td-id { font-family: 'Syne', sans-serif; font-size: 11px; color: var(--muted); letter-spacing: .08em; }
+  .td-id span { background: rgba(255,255,255,0.04); border: 1px solid var(--border); border-radius: 6px; padding: 3px 8px; }
+  .td-user { display: flex; align-items: center; gap: 14px; }
+  .user-avatar { width: 38px; height: 38px; border-radius: 50%; object-fit: cover; border: 1px solid rgba(200,169,110,0.2); background: var(--bg3); flex-shrink: 0; }
+  .user-avatar-placeholder { width: 38px; height: 38px; border-radius: 50%; background: var(--accent3); border: 1px solid rgba(200,169,110,0.2); display: flex; align-items: center; justify-content: center; font-family: 'Syne', sans-serif; font-size: 14px; color: var(--accent); flex-shrink: 0; }
+  .user-name { font-weight: 500; font-size: 13.5px; line-height: 1.3; }
+  .user-email { font-size: 11.5px; color: var(--muted); margin-top: 2px; }
+  .badge-acesso { display: inline-flex; align-items: center; gap: 6px; border-radius: 20px; padding: 4px 12px; font-size: 10.5px; font-family: 'Syne', sans-serif; letter-spacing: .08em; font-weight: 600; border: 1px solid transparent; white-space: nowrap; }
+  .badge-acesso::before { content: ''; width: 5px; height: 5px; border-radius: 50%; }
+  .badge-USUARIO { background: rgba(255,255,255,0.04); border-color: rgba(255,255,255,0.08); color: var(--muted); }
+  .badge-USUARIO::before { background: var(--muted); }
+  .badge-PUBLICANTE { background: rgba(110,168,200,0.1); border-color: rgba(110,168,200,0.25); color: var(--blue); }
+  .badge-PUBLICANTE::before { background: var(--blue); }
+  .badge-ADMIN { background: var(--accent2); border-color: rgba(200,169,110,0.3); color: var(--accent); }
+  .badge-ADMIN::before { background: var(--accent); }
+  .td-actions { display: flex; align-items: center; justify-content: flex-end; gap: 6px; }
+  /* botões dentro do form — sem margin do form */
+  .td-actions form { margin: 0; padding: 0; }
+  .btn-ver { display: flex; align-items: center; gap: 6px; background: transparent; border: 1px solid var(--border); border-radius: 8px; padding: 7px 14px; color: var(--muted); font-size: 12px; font-family: 'DM Sans', sans-serif; cursor: pointer; transition: all .2s; }
+  .btn-ver:hover { color: var(--blue); border-color: rgba(110,168,200,0.35); background: rgba(110,168,200,0.06); }
+  .btn-edit { display: flex; align-items: center; gap: 6px; background: transparent; border: 1px solid var(--border); border-radius: 8px; padding: 7px 14px; color: var(--muted); font-size: 12px; font-family: 'DM Sans', sans-serif; cursor: pointer; transition: all .2s; }
+  .btn-edit:hover { color: var(--accent); border-color: rgba(200,169,110,0.35); background: var(--accent3); }
+  .btn-delete { display: flex; align-items: center; gap: 6px; background: transparent; border: 1px solid transparent; border-radius: 8px; padding: 7px 14px; color: var(--muted); font-size: 12px; font-family: 'DM Sans', sans-serif; cursor: pointer; transition: all .2s; }
+  .btn-delete:hover { color: var(--danger); border-color: rgba(224,92,92,0.25); background: var(--danger2); }
+  .empty-row td { padding: 64px 24px; text-align: center; color: var(--muted); font-size: 13px; }
+  @keyframes fadeUp { from{opacity:0;transform:translateY(14px)} to{opacity:1;transform:translateY(0)} }
+  .fade-up { animation: fadeUp .5s ease both; }
+  .fd1{animation-delay:.05s}.fd2{animation-delay:.12s}.fd3{animation-delay:.19s}
+  ::-webkit-scrollbar{width:4px}::-webkit-scrollbar-track{background:transparent}::-webkit-scrollbar-thumb{background:rgba(200,169,110,0.2);border-radius:2px}
+  tbody tr:nth-child(1){animation-delay:.08s} tbody tr:nth-child(2){animation-delay:.13s}
+  tbody tr:nth-child(3){animation-delay:.18s} tbody tr:nth-child(4){animation-delay:.23s}
+  tbody tr:nth-child(5){animation-delay:.28s} tbody tr:nth-child(6){animation-delay:.33s}
+  tbody tr:nth-child(7){animation-delay:.38s} tbody tr:nth-child(8){animation-delay:.43s}
+</style>
+</head>
+<body>
+
+<div class="cursor" id="cursor"></div>
+<div class="cursor-ring" id="cursorRing"></div>
+
+<aside class="sidebar">
+  <a th:href="@{home}" class="sidebar-logo">NEX<span>VAULT</span></a>
+  <div class="sidebar-section">Principal</div>
+  <nav class="sidebar-nav">
+    <a class="nav-item" th:href="@{home}">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+      Visão Geral
+    </a>
+    <a class="nav-item active" th:href="@{users}">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg>
+      Usuários
+    </a>
+    <a class="nav-item" th:href="@{public}">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+      Publicações
+    </a>
+    <a class="nav-item" th:href="@{produtos}">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>
+      Produtos
+    </a>
+    <div class="sidebar-section" style="padding-top:20px">Sistema</div>
+    <a class="nav-item" th:href="@{settings}">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="12" r="3"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/><path d="M4.93 4.93a10 10 0 0 0 0 14.14"/></svg>
+      Configurações
+    </a>
+    <a class="nav-item" th:href="@{../logout}">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+      Sair
+    </a>
+  </nav>
+  <div class="sidebar-footer">
+    <div class="admin-avatar-sm" id="sidebarAvatar">
+      <img th:if="${session.perfil != null}"
+           th:src="'data:image/jpeg;base64,' + ${session.perfil}"
+           th:alt="${session.usuario_logado?.nome}">
+      <span th:if="${session.perfil == null}"
+            th:text="${#strings.substring(session.usuario_logado?.nome ?: 'AD', 0, 2).toUpperCase()}">AD</span>
+    </div>
+    <div>
+      <div class="admin-name" th:text="${session.usuario_logado?.nome ?: 'Administrador'}">Administrador</div>
+      <div class="admin-role">ADMIN</div>
+    </div>
+  </div>
+</aside>
+
+<div class="main">
+  <header class="topbar">
+    <div class="topbar-title">Painel / <span>Usuários</span></div>
+    <div class="topbar-right">
+      <div class="badge-live">Sistema Online</div>
+    </div>
+  </header>
+
+  <div class="content">
+
+    <div class="page-header fade-up fd1">
+      <div class="page-eyebrow">Gerenciamento</div>
+      <h1 class="page-title">Gestão de <em>Usuários</em></h1>
+      <p class="page-sub" th:text="${#lists.size(session.usuarios)} + ' usuários cadastrados na plataforma.'"></p>
+    </div>
+
+    <div class="table-wrap fade-up fd2">
+      <table>
+        <thead>
+          <tr>
+            <th style="width:80px">#ID</th>
+            <th>Usuário</th>
+            <th style="width:140px">Acesso</th>
+            <th style="width:200px;text-align:right">Ações</th>
+          </tr>
+        </thead>
+        <tbody>
+
+          <tr th:each="usuario : ${session.usuarios}">
+
+            <!-- #ID -->
+            <td class="td-id">
+              <span th:text="'#' + ${usuario.id}"></span>
+            </td>
+
+            <!-- Avatar + Nome + Email -->
+            <td>
+              <div class="td-user">
+                <img th:if="${session.foto_de_perfil_do_usuario[usuario.id] != 'null'}"
+                     class="user-avatar"
+                     th:src="'data:image/jpeg;base64,' + ${session.foto_de_perfil_do_usuario[usuario.id]}"
+                     th:alt="${usuario.nome}">
+                <div th:if="${session.foto_de_perfil_do_usuario[usuario.id] == 'null'}"
+                     class="user-avatar-placeholder"
+                     th:text="${#strings.substring(usuario.nome, 0, 1)}">
+                </div>
+                <div>
+                  <div class="user-name"  th:text="${usuario.nome}">Nome</div>
+                  <div class="user-email" th:text="${usuario.email}">email</div>
+                </div>
+              </div>
+            </td>
+
+            <!-- Badge acesso -->
+            <td>
+              <span class="badge-acesso"
+                    th:classappend="'badge-' + ${usuario.acesso}"
+                    th:text="${usuario.acesso}">
+              </span>
+            </td>
+
+            <!-- Ações: 3 forms independentes -->
+            <td>
+              <div class="td-actions">
+
+                <!-- VER: GET /Admin/usuario/ver?id=X -->
+                <form th:action="@{../ver_user/ver_user}" method="post">
+                  <input type="hidden" name="id" th:value="${usuario.id}">
+                  <button type="submit" class="btn-ver">
+                    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+                    Ver
+                  </button>
+                </form>
+
+                <!-- EDITAR: GET /Admin/usuario/editar?id=X -->
+                <form th:action="@{../editar_user/editar_user}" method="post">
+                  <input type="hidden" name="id" th:value="${usuario.id}">
+                  <button type="submit" class="btn-edit">
+                    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+                    Editar
+                  </button>
+                </form>
+
+                <!-- DELETAR: POST /Admin/usuario/deletar -->
+                <form th:action="@{../deletar_usuario}" method="post">
+                  <input type="hidden" name="id" th:value="${usuario.id}">
+                  <button type="submit" class="btn-delete">
+                    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/></svg>
+                    Deletar
+                  </button>
+                </form>
+
+              </div>
+            </td>
+          </tr>
+
+          <tr th:if="${#lists.isEmpty(session.usuarios)}" class="empty-row">
+            <td colspan="4">Nenhum usuário cadastrado.</td>
+          </tr>
+
+        </tbody>
+      </table>
+    </div>
+
+  </div>
+</div>
+
+<script>
+  const cur = document.getElementById('cursor');
+  const ring = document.getElementById('cursorRing');
+  document.addEventListener('mousemove', e => {
+    cur.style.left = e.clientX+'px'; cur.style.top = e.clientY+'px';
+    setTimeout(()=>{ ring.style.left = e.clientX+'px'; ring.style.top = e.clientY+'px'; },60);
+  });
+</script>
+</body>
+</html>

@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NEXVAULT — Minhas Publicações</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700;800&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;1,9..40,300&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg:#080808; --bg2:#0e0e0e; --bg3:#141414;
+    --border:rgba(255,255,255,0.07);
+    --accent:#c8a96e; --accent2:rgba(200,169,110,0.12); --accent3:rgba(200,169,110,0.06);
+    --text:#f0ece4; --muted:rgba(240,236,228,0.4);
+    --danger:#e05c5c; --danger2:rgba(224,92,92,0.1);
+    --success:#5ce07a; --blue:#6ea8c8; --blue2:rgba(110,168,200,0.1);
+  }
+  *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+  body{background:var(--bg);color:var(--text);font-family:'DM Sans',sans-serif;min-height:100vh;display:flex;overflow-x:hidden}
+
+  .cursor{width:6px;height:6px;background:var(--accent);border-radius:50%;position:fixed;pointer-events:none;z-index:9999;transform:translate(-50%,-50%)}
+  .cursor-ring{width:28px;height:28px;border:1px solid rgba(200,169,110,0.5);border-radius:50%;position:fixed;pointer-events:none;z-index:9998;transform:translate(-50%,-50%);transition:transform .15s ease}
+
+  .sidebar{width:240px;min-height:100vh;background:var(--bg2);border-right:1px solid var(--border);display:flex;flex-direction:column;position:fixed;top:0;left:0;bottom:0;z-index:100;padding:32px 0 24px}
+  .sidebar-logo{font-family:'Syne',sans-serif;font-weight:800;font-size:18px;letter-spacing:.12em;color:var(--text);padding:0 28px 32px;border-bottom:1px solid var(--border);text-decoration:none;display:block}
+  .sidebar-logo span{color:var(--accent)}
+  .sidebar-section{padding:24px 20px 8px;font-size:10px;letter-spacing:.18em;color:var(--muted);text-transform:uppercase;font-family:'Syne',sans-serif}
+  .sidebar-nav{flex:1;padding-top:8px}
+  .nav-item{display:flex;align-items:center;gap:12px;padding:11px 28px;color:var(--muted);text-decoration:none;font-size:13.5px;transition:color .2s,background .2s;border:none;background:none;width:100%;text-align:left;position:relative;cursor:pointer}
+  .nav-item svg{opacity:.7;flex-shrink:0}
+  .nav-item:hover{color:var(--text);background:rgba(255,255,255,0.03)}
+  .nav-item.active{color:var(--accent);background:var(--accent3)}
+  .nav-item.active::before{content:'';position:absolute;left:0;top:0;bottom:0;width:2px;background:var(--accent)}
+  .nav-item.active svg{opacity:1}
+  .nav-badge{margin-left:auto;background:var(--accent2);border:1px solid rgba(200,169,110,0.25);border-radius:20px;padding:2px 8px;font-size:10px;font-family:'Syne',sans-serif;color:var(--accent)}
+  .sidebar-footer{padding:20px 28px 0;border-top:1px solid var(--border);display:flex;align-items:center;gap:12px}
+  .pub-avatar{width:34px;height:34px;background:var(--blue2);border:1px solid rgba(110,168,200,0.3);border-radius:50%;display:flex;align-items:center;justify-content:center;font-family:'Syne',sans-serif;font-size:12px;color:var(--blue);flex-shrink:0;overflow:hidden}
+  .pub-avatar img{width:100%;height:100%;object-fit:cover}
+  .pub-name{font-size:12.5px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .pub-role{font-size:10.5px;color:var(--blue);letter-spacing:.06em;font-family:'Syne',sans-serif}
+
+  .main{margin-left:240px;flex:1;display:flex;flex-direction:column;min-height:100vh;min-width:0}
+  .topbar{height:64px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;padding:0 40px;background:var(--bg);position:sticky;top:0;z-index:50}
+  .topbar-title{font-family:'Syne',sans-serif;font-size:13px;letter-spacing:.1em;color:var(--muted);text-transform:uppercase}
+  .topbar-title span{color:var(--accent)}
+  .badge-live{display:flex;align-items:center;gap:6px;background:rgba(92,224,122,0.1);border:1px solid rgba(92,224,122,0.2);border-radius:20px;padding:4px 10px;font-size:11px;color:var(--success);font-family:'Syne',sans-serif;letter-spacing:.06em}
+  .badge-live::before{content:'';width:6px;height:6px;background:var(--success);border-radius:50%;animation:pulse 2s infinite}
+  @keyframes pulse{0%,100%{opacity:1}50%{opacity:.4}}
+
+  .content{padding:40px;flex:1;min-width:0}
+
+  .page-header{margin-bottom:32px;display:flex;align-items:flex-end;justify-content:space-between}
+  .page-eyebrow{font-size:10px;letter-spacing:.2em;text-transform:uppercase;color:var(--accent);font-family:'Syne',sans-serif;margin-bottom:6px}
+  .page-title{font-family:'Syne',sans-serif;font-size:26px;font-weight:700;letter-spacing:-.01em}
+  .page-title em{font-style:italic;color:var(--accent)}
+  .page-sub{font-size:12.5px;color:var(--muted);margin-top:5px;font-weight:300}
+  .btn-new{display:flex;align-items:center;gap:8px;background:var(--accent);border:none;border-radius:10px;padding:11px 20px;color:#080808;font-family:'Syne',sans-serif;font-size:12.5px;font-weight:700;cursor:pointer;transition:opacity .2s;letter-spacing:.04em;text-decoration:none}
+  .btn-new:hover{opacity:.85}
+
+  .toolbar{display:flex;align-items:center;gap:10px;margin-bottom:18px;flex-wrap:wrap}
+  .search-wrap{position:relative;flex:1;min-width:200px;max-width:360px;display:flex;align-items:center;gap:0}
+  .search-wrap svg.search-icon{position:absolute;left:14px;top:50%;transform:translateY(-50%);color:var(--muted);pointer-events:none;z-index:1}
+  .search-input{width:100%;background:var(--bg2);border:1px solid var(--border);border-radius:10px 0 0 10px;padding:10px 14px 10px 40px;color:var(--text);font-family:'DM Sans',sans-serif;font-size:13px;outline:none;transition:border-color .2s;border-right:none}
+  .search-input::placeholder{color:var(--muted)}
+  .search-input:focus{border-color:rgba(200,169,110,0.35)}
+  .search-input:focus + .btn-search{border-color:rgba(200,169,110,0.35)}
+  .btn-search{display:flex;align-items:center;justify-content:center;background:var(--bg2);border:1px solid var(--border);border-left:none;border-radius:0 10px 10px 0;padding:0 14px;height:100%;cursor:pointer;color:var(--muted);transition:all .2s;min-height:40px}
+  .btn-search:hover{background:var(--accent3);border-color:rgba(200,169,110,0.35);color:var(--accent)}
+  .filter-btn{display:flex;align-items:center;gap:7px;background:var(--bg2);border:1px solid var(--border);border-radius:10px;padding:9px 15px;color:var(--muted);font-size:12px;font-family:'DM Sans',sans-serif;cursor:pointer;transition:all .2s;white-space:nowrap}
+  .filter-btn:hover{color:var(--text);border-color:rgba(200,169,110,0.2)}
+  .filter-btn.active{color:var(--accent);border-color:rgba(200,169,110,0.3);background:var(--accent3)}
+  .count-badge{font-size:12px;color:var(--muted);font-family:'Syne',sans-serif;letter-spacing:.06em;white-space:nowrap;margin-left:auto}
+  .count-badge strong{color:var(--accent)}
+
+  .table-wrap{background:var(--bg2);border:1px solid var(--border);border-radius:14px;overflow:hidden;width:100%}
+  table{width:100%;border-collapse:collapse;table-layout:fixed}
+  thead tr{border-bottom:1px solid var(--border);background:rgba(255,255,255,0.015)}
+  thead th{padding:13px 20px;text-align:left;font-family:'Syne',sans-serif;font-size:10px;letter-spacing:.16em;text-transform:uppercase;color:var(--muted);font-weight:500;white-space:nowrap;overflow:hidden}
+  thead th:last-child{text-align:right}
+  tbody tr{border-bottom:1px solid rgba(255,255,255,0.04);transition:background .2s}
+  tbody tr:last-child{border-bottom:none}
+  tbody tr:hover{background:rgba(200,169,110,0.03)}
+  tbody td{padding:14px 20px;font-size:13px;vertical-align:middle;overflow:hidden}
+
+  /* Definindo larguras fixas para as colunas — a coluna Publicação absorve o espaço restante */
+  col.col-id     { width: 60px  }
+  col.col-pub    { width: 165px }
+  col.col-cat    { width: 100px }
+  col.col-stock  { width: 90px  }
+  col.col-price  { width: 90px  }
+  col.col-date   { width: 125px }
+  col.col-actions{ width: 195px }
+
+  .td-id{font-family:'Syne',sans-serif;font-size:11px;color:var(--muted)}
+  .td-id span{background:rgba(255,255,255,0.04);border:1px solid var(--border);border-radius:6px;padding:3px 8px}
+  .td-pub{display:flex;align-items:center;gap:14px;min-width:0}
+  .pub-thumb{width:46px;height:36px;border-radius:8px;background:var(--bg3);border:1px solid var(--border);display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0;overflow:hidden}
+  .pub-thumb img{width:100%;height:100%;object-fit:cover}
+  .pub-info{min-width:0;flex:1}
+  .pub-title{font-weight:500;font-size:13.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .pub-desc{font-size:11.5px;color:var(--muted);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .badge-cat{display:inline-flex;align-items:center;border-radius:20px;padding:3px 10px;font-size:10.5px;font-family:'Syne',sans-serif;letter-spacing:.06em;border:1px solid transparent;white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:ellipsis}
+  .badge-cat.ssd  {background:var(--accent2);border-color:rgba(200,169,110,0.25);color:var(--accent)}
+  .badge-cat.hd   {background:var(--blue2);border-color:rgba(110,168,200,0.25);color:var(--blue)}
+  .badge-cat.pen  {background:rgba(155,142,200,0.1);border-color:rgba(155,142,200,0.25);color:#9b8ec8}
+  .badge-cat.cabo {background:rgba(92,224,122,0.08);border-color:rgba(92,224,122,0.2);color:var(--success)}
+  .badge-cat.nas  {background:var(--danger2);border-color:rgba(224,92,92,0.2);color:var(--danger)}
+  .badge-cat.other{background:rgba(255,255,255,0.04);border-color:var(--border);color:var(--muted)}
+  .td-price{font-family:'Syne',sans-serif;font-size:13px;color:var(--accent);font-weight:600}
+  .td-date{font-size:11.5px;color:var(--muted);white-space:nowrap}
+
+  .stock-pill{display:inline-flex;align-items:center;gap:5px;border-radius:20px;padding:3px 10px;font-size:10.5px;font-family:'Syne',sans-serif;border:1px solid transparent}
+  .stock-pill.ok  {background:rgba(92,224,122,0.08);border-color:rgba(92,224,122,0.2);color:var(--success)}
+  .stock-pill.low {background:var(--accent3);border-color:rgba(200,169,110,0.2);color:var(--accent)}
+  .stock-pill.out {background:var(--danger2);border-color:rgba(224,92,92,0.2);color:var(--danger)}
+  .stock-pill::before{content:'';width:5px;height:5px;border-radius:50%;background:currentColor}
+
+  .td-actions{display:flex;align-items:center;justify-content:flex-end;gap:4px}
+  .btn-edit{display:flex;align-items:center;gap:5px;background:transparent;border:1px solid var(--border);border-radius:8px;padding:6px 10px;color:var(--muted);font-size:12px;font-family:'DM Sans',sans-serif;cursor:pointer;transition:all .2s}
+  .btn-edit:hover{color:var(--accent);border-color:rgba(200,169,110,0.3);background:var(--accent3)}
+  .btn-view{display:flex;align-items:center;gap:5px;background:transparent;border:1px solid var(--border);border-radius:8px;padding:6px 10px;color:var(--muted);font-size:12px;font-family:'DM Sans',sans-serif;cursor:pointer;transition:all .2s}
+  .btn-view:hover{color:var(--blue);border-color:rgba(110,168,200,0.3);background:var(--blue2)}
+  .btn-del{display:flex;align-items:center;gap:5px;background:transparent;border:1px solid transparent;border-radius:8px;padding:6px 10px;color:var(--muted);font-size:12px;font-family:'DM Sans',sans-serif;cursor:pointer;transition:all .2s}
+  .btn-del:hover{color:var(--danger);border-color:rgba(224,92,92,0.25);background:var(--danger2)}
+
+  @keyframes fadeUp{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:translateY(0)}}
+  .fade-up{animation:fadeUp .5s ease both}
+  .fd1{animation-delay:.05s}.fd2{animation-delay:.12s}.fd3{animation-delay:.19s}
+  ::-webkit-scrollbar{width:4px}::-webkit-scrollbar-track{background:transparent}::-webkit-scrollbar-thumb{background:rgba(200,169,110,0.2);border-radius:2px}
+</style>
+</head>
+<body>
+
+<div class="cursor" id="cursor"></div>
+<div class="cursor-ring" id="cursorRing"></div>
+
+<!-- SIDEBAR -->
+<aside class="sidebar">
+  <a href="/" class="sidebar-logo">NEX<span>VAULT</span></a>
+  <div class="sidebar-section">Meu Espaço</div>
+  <nav class="sidebar-nav">
+    <a class="nav-item" th:href="@{home}">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+      Início
+    </a>
+    <a class="nav-item active" th:href="@{minhas_public}">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+      Minhas Publicações
+      <span class="nav-badge" th:text="${session.quantidade_de_publicacoes}">0</span>
+    </a>
+    <a class="nav-item" th:href="@{nova_public}">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+      Nova Publicação
+    </a>
+    <div class="sidebar-section" style="padding-top:20px">Conta</div>
+    <a class="nav-item" th:href="@{profile}">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+      Meu Perfil
+    </a>
+    <a class="nav-item" th:href="@{../logout}">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+      Sair
+    </a>
+  </nav>
+  <div class="sidebar-footer">
+    <th:block th:if="${foto != null}">
+      <div class="pub-avatar">
+        <img th:src="'data:image/jpeg;base64,' + ${foto}">
+      </div>
+    </th:block>
+    <th:block th:unless="${foto != null}">
+      <div class="pub-avatar">
+        <span th:text="${session.usuario_logado?.nome.substring(0,2)?.toUpperCase() ?: 'PB'}">PB</span>
+      </div>
+    </th:block>
+    <div style="min-width:0">
+      <div class="pub-name" th:text="${session.usuario_logado?.nome ?: 'Publicante'}">Publicante</div>
+      <div class="pub-role">PUBLICANTE</div>
+    </div>
+  </div>
+</aside>
+
+<!-- MAIN -->
+<div class="main">
+  <header class="topbar">
+    <div class="topbar-title">Painel / <span>Minhas Publicações</span></div>
+    <div class="badge-live">Online</div>
+  </header>
+
+  <div class="content">
+
+    <div class="page-header fade-up fd1">
+      <div>
+        <div class="page-eyebrow">Meu Conteúdo</div>
+        <h1 class="page-title">Minhas <em>Publicações</em></h1>
+        <p class="page-sub">Gerencie, edite ou remova suas publicações na plataforma.</p>
+      </div>
+      <a th:href="@{nova_public}" class="btn-new">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+        Nova Publicação
+      </a>
+    </div>
+
+    <div class="toolbar fade-up fd2">
+      <form method="post" th:action="@{..\filtrar_minhas_publicacoes}" class="search-wrap">
+        <svg class="search-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+        <input class="search-input" type="text" name="categoria" placeholder="Buscar título ou categoria…">
+        <button type="submit" class="btn-search" title="Filtrar">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+        </button>
+      </form>
+      <div class="count-badge">Total: <strong th:text="${session.quantidade_de_publicacoes}">0</strong></div>
+    </div>
+
+    <div class="fade-up fd3">
+      <div class="table-wrap">
+        <table>
+          <colgroup>
+            <col class="col-id">
+            <col class="col-pub">
+            <col class="col-cat">
+            <col class="col-stock">
+            <col class="col-price">
+            <col class="col-date">
+            <col class="col-actions">
+          </colgroup>
+          <thead>
+            <tr>
+              <th>#ID</th>
+              <th>Publicação</th>
+              <th>Categoria</th>
+              <th>Estoque</th>
+              <th>Preço</th>
+              <th>Data</th>
+              <th style="text-align:right">Ações</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr th:each="pub : ${session.publicacoes}">
+              <td class="td-id"><span th:text="'#' + ${pub.id}">—</span></td>
+              <td>
+                <div class="td-pub">
+                  <div class="pub-thumb"><img th:src="'data:image/jpeg;base64,' + ${session.fotos[pub.id][0]}" alt="imagem"></div>
+                  <div class="pub-info">
+                    <div class="pub-title" th:text="${pub.nome}">—</div>
+                    <div class="pub-desc" th:text="${pub.descricao}">—</div>
+                  </div>
+                </div>
+              </td>
+              <td><span class="badge-cat other" th:text="${pub.categoria}">—</span></td>
+              <td>
+                <span class="stock-pill ok" th:text="${pub.estoque} + ' un.'">—</span>
+              </td>
+              <td class="td-price" th:text="'R$ ' + ${pub.preco}">—</td>
+              <td class="td-date" th:text="${pub.dataPublicacao}">—</td>
+              <td>
+                <form method="post" style="display:contents">
+                  <input type="hidden" name="id" th:value="${pub.id}">
+                  <div class="td-actions">
+                    <button type="submit" th:formaction="@{../ver_public}" class="btn-view">
+                      <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+                      Ver
+                    </button>
+                    <button type="submit" th:formaction="@{../editar_public}" class="btn-edit">
+                      <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+                      Editar
+                    </button>
+                    <button type="submit" th:formaction="@{../remover_public}" class="btn-del">
+                      <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/></svg>
+                      Remover
+                    </button>
+                  </div>
+                </form>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<script>
+  const cur = document.getElementById('cursor');
+  const ring = document.getElementById('cursorRing');
+  document.addEventListener('mousemove', e => {
+    cur.style.left = e.clientX+'px'; cur.style.top = e.clientY+'px';
+    setTimeout(()=>{ ring.style.left = e.clientX+'px'; ring.style.top = e.clientY+'px'; }, 60);
+  });
+</script>
+</body>
+</html>

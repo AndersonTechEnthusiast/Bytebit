@@ -1,0 +1,1123 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<!-- ═══════════════════════════════════════════
+     TÍTULO DA PÁGINA — altere aqui o nome do produto
+     ═══════════════════════════════════════════ -->
+<title>NEXVAULT — Nome do Produto</title>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700;800&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;1,9..40,300&display=swap" rel="stylesheet">
+
+<style>
+  /* ═══════════════════════════════
+     VARIÁVEIS GLOBAIS — design system NexVault
+     ═══════════════════════════════ */
+  :root {
+    --bg:       #080a0e;
+    --bg-card:  #0d1018;
+    --bg-hover: #111520;
+    --border:   rgba(255,255,255,0.07);
+    --border-hover: rgba(200,169,110,0.3);
+    --accent:   #c8a96e;
+    --accent2:  #e8c98e;
+    --text:     #eaeaea;
+    --muted:    #6b7280;
+    --muted2:   #9ca3af;
+    --font-head: 'Syne', sans-serif;
+    --font-body: 'DM Sans', sans-serif;
+    --radius:   12px;
+    --radius-lg: 20px;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--font-body);
+    font-size: 15px;
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* ═══════════════════════════════
+     CURSOR PERSONALIZADO
+     ═══════════════════════════════ */
+  .cursor {
+    position: fixed; width: 8px; height: 8px;
+    background: var(--accent); border-radius: 50%;
+    pointer-events: none; z-index: 9999;
+    transform: translate(-50%,-50%);
+    transition: transform .1s, background .2s;
+  }
+  .cursor-ring {
+    position: fixed; width: 32px; height: 32px;
+    border: 1px solid rgba(200,169,110,0.5); border-radius: 50%;
+    pointer-events: none; z-index: 9998;
+    transform: translate(-50%,-50%);
+    transition: transform .15s ease, width .3s, height .3s, border-color .3s;
+  }
+  body:hover .cursor { opacity: 1; }
+
+  /* ═══════════════════════════════
+     NAVEGAÇÃO — igual ao site principal
+     ═══════════════════════════════ */
+  nav {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 1000;
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 20px 48px;
+    background: rgba(8,10,14,0.85);
+    backdrop-filter: blur(20px);
+    border-bottom: 1px solid var(--border);
+    transition: padding .3s;
+  }
+  .nav-logo {
+    font-family: var(--font-head);
+    font-size: 18px; font-weight: 800; letter-spacing: .12em;
+    text-decoration: none; color: var(--text);
+  }
+  .nav-logo span { color: var(--accent); }
+  .nav-links { display: flex; gap: 32px; list-style: none; }
+  .nav-links a {
+    font-size: 13px; font-weight: 400; letter-spacing: .06em;
+    text-decoration: none; color: var(--muted2);
+    transition: color .2s;
+  }
+  .nav-links a:hover { color: var(--text); }
+
+
+  /* ═══════════════════════════════
+     BREADCRUMB
+     ═══════════════════════════════ */
+  .breadcrumb {
+    padding: 110px 48px 0;
+    display: flex; align-items: center; gap: 8px;
+    font-size: 12px; color: var(--muted); letter-spacing: .04em;
+  }
+  .breadcrumb a { color: var(--muted); text-decoration: none; transition: color .2s; }
+  .breadcrumb a:hover { color: var(--accent); }
+  .breadcrumb span { color: var(--muted2); }
+  .breadcrumb-sep { color: var(--muted); opacity: .5; }
+
+  /* ═══════════════════════════════
+     LAYOUT PRINCIPAL — grid produto
+     ═══════════════════════════════ */
+  .product-page {
+    max-width: 1280px;
+    margin: 0 auto;
+    padding: 32px 48px 80px;
+  }
+
+  .product-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0;
+    min-height: 600px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    overflow: hidden;
+    background: var(--bg-card);
+    position: relative;
+  }
+
+  /* glow decorativo */
+  .product-grid::before {
+    content: '';
+    position: absolute; top: -120px; right: -80px;
+    width: 500px; height: 500px;
+    background: radial-gradient(circle, rgba(200,169,110,0.06) 0%, transparent 70%);
+    pointer-events: none;
+  }
+
+  /* ═══════════════════════════════
+     COLUNA ESQUERDA — IMAGEM PRINCIPAL DO PRODUTO
+     ═══════════════════════════════ */
+  .product-visual {
+    position: relative;
+    background: linear-gradient(135deg, #0d1018 0%, #0a0d14 100%);
+    border-right: 1px solid var(--border);
+    display: flex; align-items: center; justify-content: center;
+    min-height: 520px;
+    overflow: hidden;
+    padding: 48px;
+  }
+
+  /* padrão de grade decorativo atrás da imagem */
+  .product-visual::before {
+    content: '';
+    position: absolute; inset: 0;
+    background-image:
+      linear-gradient(rgba(255,255,255,0.025) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(255,255,255,0.025) 1px, transparent 1px);
+    background-size: 40px 40px;
+    pointer-events: none;
+  }
+
+  /* glow circular atrás da imagem */
+  .product-visual::after {
+    content: '';
+    position: absolute;
+    width: 320px; height: 320px;
+    background: radial-gradient(circle, rgba(200,169,110,0.08) 0%, transparent 65%);
+    border-radius: 50%;
+    pointer-events: none;
+  }
+
+  /* ── IMAGEM PRINCIPAL ──
+     Substitua o src pela URL real da imagem do produto */
+  .product-main-img {
+    position: relative; z-index: 2;
+    width: 100%; max-width: 380px;
+    aspect-ratio: 1 / 1;
+    object-fit: contain;
+    animation: float 4s ease-in-out infinite;
+    filter: drop-shadow(0 24px 64px rgba(200,169,110,0.2));
+    border-radius: 8px;
+    /* PLACEHOLDER VISUAL — remova quando tiver a imagem real */
+    background: linear-gradient(135deg,#141820,#1e2535);
+    display: flex; align-items: center; justify-content: center;
+  }
+
+  /* Placeholder text — remova quando usar <img> real */
+  .product-main-img-placeholder {
+    position: relative; z-index: 2;
+    width: 340px; height: 340px;
+    background: linear-gradient(135deg,#141820,#1a2030);
+    border: 1px solid rgba(200,169,110,0.15);
+    border-radius: 16px;
+    display: flex; flex-direction: column;
+    align-items: center; justify-content: center; gap: 12px;
+    animation: float 4s ease-in-out infinite;
+    filter: drop-shadow(0 24px 64px rgba(200,169,110,0.18));
+  }
+  .product-main-img-placeholder svg { opacity: .25; }
+  .product-main-img-placeholder span {
+    font-size: 11px; letter-spacing: .1em; color: var(--muted); text-transform: uppercase;
+  }
+
+  @keyframes float {
+    0%,100% { transform: translateY(0); }
+    50%      { transform: translateY(-12px); }
+  }
+
+  /* badge "novo" opcional */
+  .product-badge {
+    position: absolute; top: 24px; left: 24px; z-index: 10;
+    background: var(--accent); color: #080a0e;
+    font-family: var(--font-head); font-size: 10px; font-weight: 700;
+    letter-spacing: .12em; text-transform: uppercase;
+    padding: 5px 12px; border-radius: 4px;
+  }
+
+  /* indicador de zoom */
+  .zoom-hint {
+    position: absolute; bottom: 20px; right: 20px; z-index: 10;
+    display: flex; align-items: center; gap: 6px;
+    font-size: 11px; color: var(--muted); letter-spacing: .05em;
+    opacity: 0; transition: opacity .3s;
+  }
+  .product-visual:hover .zoom-hint { opacity: 1; }
+
+  /* ═══════════════════════════════
+     COLUNA DIREITA — INFO DO PRODUTO
+     ═══════════════════════════════ */
+  .product-info {
+    padding: 48px 44px;
+    display: flex; flex-direction: column; gap: 28px;
+    overflow-y: auto;
+  }
+
+  /* ── CABEÇALHO: eyebrow + título ── */
+  .product-header { display: flex; flex-direction: column; gap: 10px; }
+
+  .product-eyebrow {
+    display: flex; align-items: center; gap: 8px;
+    font-size: 11px; font-weight: 500; letter-spacing: .14em;
+    text-transform: uppercase; color: var(--accent);
+  }
+  .product-eyebrow::before {
+    content: '';
+    width: 24px; height: 1px; background: var(--accent); opacity: .6;
+  }
+
+  /* ── NOME / TÍTULO DO PRODUTO ──
+     Substitua o conteúdo da tag <h1> pelo nome real */
+  .product-title {
+    font-family: var(--font-head);
+    font-size: clamp(26px, 3vw, 38px);
+    font-weight: 800; line-height: 1.1;
+    letter-spacing: -.01em; color: var(--text);
+  }
+  .product-title em {
+    font-style: normal;
+    background: linear-gradient(90deg, var(--accent), var(--accent2));
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+  }
+
+  /* ── DESCRIÇÃO DO PRODUTO ──
+     Substitua o parágrafo pela descrição real */
+  .product-description {
+    font-size: 14px; line-height: 1.75;
+    color: var(--muted2); border-left: 2px solid rgba(200,169,110,0.3);
+    padding-left: 16px;
+  }
+
+  /* ── METADADOS: quem postou, data, etc. ── */
+  .product-meta {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    overflow: hidden;
+  }
+
+  .meta-item {
+    padding: 14px 18px;
+    border-right: 1px solid var(--border);
+    border-bottom: 1px solid var(--border);
+    transition: background .2s;
+  }
+  .meta-item:hover { background: var(--bg-hover); }
+
+  /* remove borda direita da 2ª coluna */
+  .meta-item:nth-child(even) { border-right: none; }
+
+  /* remove borda inferior dos 2 últimos */
+  .meta-item:nth-last-child(-n+2) { border-bottom: none; }
+
+  .meta-label {
+    font-size: 10px; font-weight: 500; letter-spacing: .1em;
+    text-transform: uppercase; color: var(--muted); margin-bottom: 4px;
+  }
+  .meta-value {
+    font-size: 13px; font-weight: 500; color: var(--text);
+    display: flex; align-items: center; gap: 6px;
+  }
+  .meta-value.accent { color: var(--accent); }
+
+  /* avatar do usuário que postou */
+  .meta-avatar {
+    width: 20px; height: 20px; border-radius: 50%;
+    background: linear-gradient(135deg, var(--accent), #a07840);
+    display: inline-flex; align-items: center; justify-content: center;
+    font-size: 9px; font-weight: 700; color: #080a0e; flex-shrink: 0;
+  }
+
+  /* badge de estoque */
+  .stock-badge {
+    display: inline-flex; align-items: center; gap: 5px;
+    font-size: 11px; font-weight: 500;
+    padding: 3px 10px; border-radius: 20px;
+  }
+  .stock-badge.in-stock {
+    background: rgba(52,211,153,0.1); color: #34d399; border: 1px solid rgba(52,211,153,0.2);
+  }
+  .stock-badge.low-stock {
+    background: rgba(251,191,36,0.1); color: #fbbf24; border: 1px solid rgba(251,191,36,0.2);
+  }
+  .stock-badge.out-of-stock {
+    background: rgba(248,113,113,0.1); color: #f87171; border: 1px solid rgba(248,113,113,0.2);
+  }
+  .stock-dot { width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
+
+  /* ── ESPECIFICAÇÕES TÉCNICAS ── */
+  .specs-section {}
+  .specs-label {
+    font-size: 11px; font-weight: 600; letter-spacing: .1em;
+    text-transform: uppercase; color: var(--muted); margin-bottom: 12px;
+    display: flex; align-items: center; gap: 8px;
+  }
+  .specs-label::after {
+    content: ''; flex: 1; height: 1px; background: var(--border);
+  }
+  .specs-grid {
+    display: flex; flex-direction: column; gap: 0;
+    border: 1px solid var(--border); border-radius: var(--radius); overflow: hidden;
+  }
+  .spec-row {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 11px 18px; border-bottom: 1px solid var(--border);
+    transition: background .2s;
+  }
+  .spec-row:last-child { border-bottom: none; }
+  .spec-row:hover { background: var(--bg-hover); }
+  .spec-key { font-size: 12px; color: var(--muted); font-weight: 400; }
+  .spec-val { font-size: 12px; color: var(--text); font-weight: 500; font-family: var(--font-head); }
+
+  /* ── BOTÕES DE AÇÃO ── */
+  .product-actions { display: flex; gap: 12px; flex-wrap: wrap; }
+
+  .btn-primary {
+    display: inline-flex; align-items: center; gap: 8px;
+    background: var(--accent); color: #080a0e;
+    font-family: var(--font-head); font-size: 13px; font-weight: 700;
+    letter-spacing: .06em; text-transform: uppercase;
+    text-decoration: none; padding: 13px 24px; border-radius: 8px;
+    border: none; cursor: pointer;
+    transition: background .2s, transform .2s, box-shadow .2s;
+  }
+  .btn-primary:hover {
+    background: var(--accent2);
+    transform: translateY(-2px);
+    box-shadow: 0 8px 24px rgba(200,169,110,0.25);
+  }
+  .btn-primary svg { width: 16px; height: 16px; }
+
+  .btn-ghost {
+    display: inline-flex; align-items: center; gap: 8px;
+    background: transparent; color: var(--text);
+    font-family: var(--font-head); font-size: 13px; font-weight: 600;
+    letter-spacing: .06em; text-transform: uppercase;
+    text-decoration: none; padding: 12px 20px; border-radius: 8px;
+    border: 1px solid var(--border); cursor: pointer;
+    transition: border-color .2s, background .2s, transform .2s;
+  }
+  .btn-ghost:hover {
+    border-color: var(--accent); background: rgba(200,169,110,0.06);
+    transform: translateY(-2px);
+  }
+  .btn-ghost svg { width: 16px; height: 16px; }
+
+  /* ══════════════════════════════════════════
+     CARROSSEL DE IMAGENS
+     ══════════════════════════════════════════ */
+  .carousel-section {
+    max-width: 1280px; margin: 0 auto; padding: 0 48px 80px;
+  }
+
+  .carousel-header {
+    display: flex; align-items: center; justify-content: space-between;
+    margin-bottom: 24px;
+  }
+  .carousel-title {
+    font-family: var(--font-head); font-size: 14px; font-weight: 600;
+    letter-spacing: .1em; text-transform: uppercase; color: var(--muted2);
+    display: flex; align-items: center; gap: 10px;
+  }
+  .carousel-title::before {
+    content: ''; width: 3px; height: 16px;
+    background: var(--accent); border-radius: 2px;
+  }
+  .carousel-controls { display: flex; gap: 8px; }
+  .carousel-btn {
+    width: 36px; height: 36px;
+    background: var(--bg-card); border: 1px solid var(--border);
+    border-radius: 8px; color: var(--muted2); cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+    transition: border-color .2s, color .2s, background .2s;
+  }
+  .carousel-btn:hover {
+    border-color: var(--accent); color: var(--accent);
+    background: rgba(200,169,110,0.06);
+  }
+  .carousel-btn svg { width: 16px; height: 16px; }
+
+  .carousel-track-wrap {
+    overflow: hidden; border-radius: var(--radius-lg);
+    position: relative;
+  }
+  .carousel-track-wrap::before,
+  .carousel-track-wrap::after {
+    content: ''; position: absolute; top: 0; bottom: 0; width: 80px; z-index: 2;
+    pointer-events: none;
+  }
+  .carousel-track-wrap::before {
+    left: 0;
+    background: linear-gradient(90deg, var(--bg) 0%, transparent 100%);
+  }
+  .carousel-track-wrap::after {
+    right: 0;
+    background: linear-gradient(-90deg, var(--bg) 0%, transparent 100%);
+  }
+
+  .carousel-track {
+    display: flex; gap: 16px;
+    transition: transform .5s cubic-bezier(.25,.46,.45,.94);
+    will-change: transform;
+    padding: 4px 0;
+  }
+
+  /* ── ITEM DO CARROSSEL ──
+     Cada .carousel-item corresponde a uma imagem.
+     Para adicionar mais: clone o bloco <div class="carousel-item"> */
+  .carousel-item {
+    flex-shrink: 0;
+    width: 220px; height: 220px;
+    border-radius: var(--radius);
+    border: 1px solid var(--border);
+    background: var(--bg-card);
+    overflow: hidden; cursor: pointer; position: relative;
+    transition: border-color .25s, transform .25s, box-shadow .25s;
+  }
+  .carousel-item:hover {
+    border-color: rgba(200,169,110,0.4);
+    transform: translateY(-4px);
+    box-shadow: 0 12px 32px rgba(200,169,110,0.12);
+  }
+  .carousel-item.active {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 2px rgba(200,169,110,0.2);
+  }
+
+  /* ── IMAGEM DO CARROSSEL ──
+     Substitua o background-image / src pela URL real */
+  .carousel-item img {
+    width: 100%; height: 100%;
+    object-fit: cover;
+    transition: transform .4s ease;
+  }
+  .carousel-item:hover img { transform: scale(1.05); }
+
+  /* Placeholder visual para os itens sem imagem real */
+  .carousel-placeholder {
+    width: 100%; height: 100%;
+    display: flex; flex-direction: column;
+    align-items: center; justify-content: center; gap: 8px;
+    background: linear-gradient(135deg, #0d1018, #111520);
+  }
+  .carousel-placeholder svg { opacity: .18; }
+  .carousel-placeholder span {
+    font-size: 10px; letter-spacing: .08em;
+    color: var(--muted); text-transform: uppercase;
+  }
+
+  /* overlay que aparece no hover */
+  .carousel-overlay {
+    position: absolute; inset: 0;
+    background: linear-gradient(0deg, rgba(8,10,14,.7) 0%, transparent 50%);
+    opacity: 0; transition: opacity .3s;
+    display: flex; align-items: flex-end; padding: 12px;
+  }
+  .carousel-item:hover .carousel-overlay { opacity: 1; }
+  .carousel-overlay-label {
+    font-size: 11px; color: rgba(255,255,255,.7); letter-spacing: .05em;
+  }
+
+  /* dots / indicador de posição do carrossel */
+  .carousel-dots {
+    display: flex; gap: 6px; justify-content: center; margin-top: 20px;
+  }
+  .cdot {
+    width: 6px; height: 6px; border-radius: 50%;
+    background: var(--border); cursor: pointer;
+    transition: background .3s, width .3s, border-radius .3s;
+  }
+  .cdot.active {
+    background: var(--accent); width: 20px; border-radius: 3px;
+  }
+
+  /* ═══════════════════════════════
+     RODAPÉ
+     ═══════════════════════════════ */
+  footer {
+    border-top: 1px solid var(--border);
+    padding: 32px 48px;
+    display: flex; align-items: center; justify-content: space-between;
+  }
+  .footer-logo {
+    font-family: var(--font-head); font-size: 16px; font-weight: 800;
+    letter-spacing: .12em; color: var(--text);
+  }
+  .footer-logo span { color: var(--accent); }
+  .footer-copy { font-size: 12px; color: var(--muted); }
+
+  /* ═══════════════════════════════
+     UTILITÁRIOS / ANIMAÇÕES
+     ═══════════════════════════════ */
+  @keyframes fadeInUp {
+    from { opacity: 0; transform: translateY(24px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+  .fade-in { animation: fadeInUp .6s ease forwards; }
+  .fade-in-1 { animation-delay: .1s; opacity: 0; }
+  .fade-in-2 { animation-delay: .2s; opacity: 0; }
+  .fade-in-3 { animation-delay: .3s; opacity: 0; }
+  .fade-in-4 { animation-delay: .4s; opacity: 0; }
+  .fade-in-5 { animation-delay: .5s; opacity: 0; }
+
+  /* ═══════════════════════════════
+     RESPONSIVIDADE
+     ═══════════════════════════════ */
+  @media (max-width: 900px) {
+    nav { padding: 16px 24px; }
+    .nav-links { display: none; }
+    .breadcrumb { padding: 90px 24px 0; }
+    .product-page { padding: 24px 24px 60px; }
+    .product-grid { grid-template-columns: 1fr; }
+    .product-visual { min-height: 320px; border-right: none; border-bottom: 1px solid var(--border); }
+    .product-info { padding: 32px 24px; }
+    .product-meta { grid-template-columns: 1fr; }
+    .meta-item:nth-child(even) { border-right: 1px solid var(--border); }
+    .meta-item:nth-last-child(-n+2) { border-bottom: 1px solid var(--border); }
+    .meta-item:last-child { border-bottom: none; }
+    .carousel-section { padding: 0 24px 60px; }
+    footer { padding: 24px; flex-direction: column; gap: 8px; }
+  }
+</style>
+</head>
+<body>
+
+<!-- ── CURSOR ── -->
+<div class="cursor" id="cursor"></div>
+<div class="cursor-ring" id="cursorRing"></div>
+
+<!-- ════════════════════════════════════
+     NAVEGAÇÃO
+     ════════════════════════════════════ -->
+<nav id="mainNav">
+  <!-- ── LOGO ── -->
+  <a href="/" class="nav-logo">NEX<span>VAULT</span></a>
+</nav>
+
+<!-- ════════════════════════════════════
+     BREADCRUMB — caminho de navegação
+     ════════════════════════════════════ -->
+<div class="breadcrumb">
+  <!-- ── NOME DO PRODUTO NO BREADCRUMB — altere aqui ── -->
+  <span th:text="${session.publicacao.nome}"></span>
+</div>
+
+<!-- ════════════════════════════════════
+     SEÇÃO PRINCIPAL DO PRODUTO
+     ════════════════════════════════════ -->
+<div class="product-page">
+  <div class="product-grid fade-in fade-in-1">
+
+    <!-- ──────────────────────────────────────────
+         COLUNA ESQUERDA — IMAGEM PRINCIPAL
+         ────────────────────────────────────────── -->
+    <div class="product-visual">
+
+      <!-- ── BADGE OPCIONAL (ex: "Novo", "Destaque") ──
+           Remova este bloco se não quiser o badge -->
+      <div class="product-badge">Novo</div>
+
+      <!-- ════════════════════════════════
+           IMAGEM PRINCIPAL DO PRODUTO
+           Substitua pelo <img> real:
+
+           <img
+             src="/imagens/produto-principal.jpg"
+             alt="Nome do Produto"
+             class="product-main-img"
+           />
+
+           Por enquanto, o placeholder abaixo
+           ocupa o espaço da imagem.
+           ════════════════════════════════ -->
+      <div class="product-main-img-placeholder" id="mainImageWrap">
+        <!-- Placeholder — substitua por <img src="..." alt="..." class="product-main-img"> -->
+        <img
+             th:src="'data:image/jpeg;base64,' + ${session.imagens.[0]}"
+             alt="Nome do Produto"
+             class="product-main-img"
+           />
+        
+      </div>
+
+      <!-- dica de zoom -->
+      <div class="zoom-hint">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/>
+          <path d="M11 8v6M8 11h6"/>
+        </svg>
+        Ampliar
+      </div>
+    </div>
+
+    <!-- ──────────────────────────────────────────
+         COLUNA DIREITA — INFORMAÇÕES DO PRODUTO
+         ────────────────────────────────────────── -->
+    <div class="product-info">
+
+      <!-- ── CABEÇALHO: CATEGORIA + TÍTULO ── -->
+      <div class="product-header fade-in fade-in-2">
+
+        <!-- ── CATEGORIA (eyebrow) ──
+             Altere o texto abaixo para a categoria real -->
+        <div class="product-eyebrow" th:text="${session.publicacao.categoria}"></div>
+
+        <!-- ── TÍTULO / NOME DO PRODUTO ──
+             Altere o texto abaixo para o nome real.
+             Use <em> para destacar parte do nome com dourado. -->
+        <h1 class="product-title" th:text="${session.publicacao.nome}"></h1>
+      </div>
+
+      <!-- ── DESCRIÇÃO DO PRODUTO ──
+           Substitua o parágrafo abaixo pela descrição real -->
+      <p class="product-description fade-in fade-in-3" th:text="${session.publicacao.descricao}"></p>
+
+      <!-- ────────────────────────────────────
+           METADADOS DO POST / PRODUTO
+           Cada .meta-item é um campo editável.
+           ──────────────────────────────────── -->
+      <div class="product-meta fade-in fade-in-3">
+
+        <!-- ── QUEM POSTOU ── -->
+        
+        <div class="meta-item" th:if="${session.publicante.[2] != null}">
+          <div class="meta-label">Postado por</div>
+          <div class="meta-value">
+            <!-- Avatar com inicial do nome — altere a inicial -->
+            <img th:src="'data:image/jpeg;base64,' + ${session.publicante.[2]}" class="meta-avatar">
+            <!-- Altere o nome do usuário abaixo -->
+            <p th:text="${session.publicante.[0]}"></p> 
+          </div>
+        </div>
+        <div class="meta-item" th:unless="${session.publicante.[2] != null}">
+          <div class="meta-label">Postado por</div>
+          <div class="meta-value">
+            <!-- Avatar com inicial do nome — altere a inicial -->
+            <span class="meta-avatar" th:text="${#strings.substring(session.publicante[0], 0, 1)}"></span>
+            <!-- Altere o nome do usuário abaixo -->
+            <p th:text="${session.publicante.[0]}"></p> 
+          </div>
+        </div>
+        <!-- ── CATEGORIA ── -->
+        <div class="meta-item">
+          <div class="meta-label">Categoria</div>
+          <!-- Altere a categoria abaixo -->
+          <div class="meta-value accent" th:text="${session.publicacao.categoria}"></div>
+        </div>
+
+        <!-- ── DATA E HORA DE POSTAGEM ── -->
+        <div class="meta-item">
+          <div class="meta-label">Publicado em</div>
+          <!-- Altere a data e hora abaixo -->
+          <div class="meta-value" th:text="${session.publicacao.dataPublicacao}"></div>
+        </div>
+
+        <!-- ── ESTOQUE ── -->
+        <div class="meta-item" th:if="${session.publicacao.estoque > 100}">
+          <div class="meta-label">Estoque</div>
+          <div class="meta-value">
+            <!-- Troque a classe do badge conforme o status:
+                 .in-stock    → Em estoque (verde)
+                 .low-stock   → Últimas unidades (amarelo)
+                 .out-of-stock → Esgotado (vermelho) -->
+            <span class="stock-badge in-stock">
+              <span th:text="${session.publicacao.estoque}"></span>
+            </span>
+          </div>
+        </div>
+        <div class="meta-item"th:else th:if="${session.publicacao.estoque >= 0 and session.publicacao.estoque <= 100}">
+          <div class="meta-label">Estoque</div>
+          <div class="meta-value">
+            <!-- Troque a classe do badge conforme o status:
+                 .in-stock    → Em estoque (verde)
+                 .low-stock   → Últimas unidades (amarelo)
+                 .out-of-stock → Esgotado (vermelho) -->
+            <span class="stock-badge low-stock">
+              <span th:text="${session.publicacao.estoque}"></span>
+            </span>
+          </div>
+        </div>
+        <div class="meta-item" th:else th:if="${session.publicacao.estoque == 0}">
+          <div class="meta-label">Estoque</div>
+          <div class="meta-value">
+            <!-- Troque a classe do badge conforme o status:
+                 .in-stock    → Em estoque (verde)
+                 .low-stock   → Últimas unidades (amarelo)
+                 .out-of-stock → Esgotado (vermelho) -->
+            <span class="stock-badge out-of-stock">
+              <span th:text="${session.publicacao.estoque}"></span>
+            </span>
+          </div>
+        </div>
+
+        <!-- ── MARCA ── -->
+        <div class="meta-item" th:if="${session.publicacao.marca != null}">
+          <div class="meta-label">Marca</div>
+          <!-- Altere a marca abaixo -->
+          <div class="meta-value" th:text="${session.publicacao.marca}"></div>
+        </div>
+        <div class="meta-item" th:unless="${session.publicacao.marca != null}">
+          <div class="meta-label">Marca</div>
+          <!-- Altere a marca abaixo -->
+          <div class="meta-value"> Não especificado</div>
+        </div>
+        <!-- ── MODELO ── -->
+        <div class="meta-item" th:if="${session.publicacao.modelo != null}">
+          <div class="meta-label">Modelo</div>
+          <!-- Altere o modelo abaixo -->
+          <div class="meta-value" th:text="${session.publicacao.modelo}"></div>
+        </div>
+        <div class="meta-item" th:unless="${session.publicacao.modelo != null}">
+          <div class="meta-label">Modelo</div>
+          <!-- Altere o modelo abaixo -->
+          <div class="meta-value">Não especificado</div>
+        </div>
+      </div>
+      <!-- /product-meta -->
+
+      <!-- ────────────────────────────────────
+           ESPECIFICAÇÕES TÉCNICAS
+           Adicione / remova .spec-row conforme necessário
+           ──────────────────────────────────── -->
+      <div class="specs-section fade-in fade-in-4">
+        <div class="specs-label">Especificações</div>
+        <div class="specs-grid">
+
+          <!-- ── CAPACIDADE ── -->
+          <div class="spec-row">
+            <span class="spec-key">Capacidade</span>
+            <!-- Altere o valor abaixo -->
+            <span class="spec-val" th:text="${session.publicacao.CapacidadeDeMemoria} + bytes"></span>
+          </div>
+
+          <!-- ── INTERFACE ── -->
+          <div class="spec-row">
+            <span class="spec-key">Interface</span>
+            <!-- Altere o valor abaixo -->
+            <span class="spec-val" th:text="${session.publicacao.NomeDaInterface}"></span>
+          </div>
+          <!-- KILO BYTES -->
+          <div class="spec-row">
+            <span class="spec-key">Kilo-Byte</span>
+            <!-- Altere o valor abaixo -->
+            <span class="spec-val" th:text="${session.publicacao.KB}"></span>
+          </div>
+          <!-- MEGA BYTES -->
+          <div class="spec-row">
+            <span class="spec-key">Mega-Byte</span>
+            <!-- Altere o valor abaixo -->
+            <span class="spec-val" th:text="${session.publicacao.MB}"></span>
+          </div>
+          <!-- GIGA BYTES -->
+          <div class="spec-row">
+            <span class="spec-key">Giga-Byte</span>
+            <!-- Altere o valor abaixo -->
+            <span class="spec-val" th:text="${session.publicacao.GB}"></span>
+          </div>
+          <!-- GIGA BYTES -->
+          <div class="spec-row">
+            <span class="spec-key">Giga-Byte</span>
+            <!-- Altere o valor abaixo -->
+            <span class="spec-val" th:text="${session.publicacao.GB}"></span>
+          </div>
+          <!-- TERA BYTES -->
+          <div class="spec-row">
+            <span class="spec-key">Tera-Byte</span>
+            <!-- Altere o valor abaixo -->
+            <span class="spec-val" th:text="${session.publicacao.TB}"></span>
+          </div>
+          <!-- PENTA BYTES -->
+          <div class="spec-row">
+            <span class="spec-key">Penta-Byte</span>
+            <!-- Altere o valor abaixo -->
+            <span class="spec-val" th:text="${session.publicacao.PB}"></span>
+          </div>
+          <!-- EXA BYTES -->
+          <div class="spec-row">
+            <span class="spec-key">Exa-Byte</span>
+            <!-- Altere o valor abaixo -->
+            <span class="spec-val" th:text="${session.publicacao.EB}"></span>
+          </div>
+          <!-- ZETTA BYTES -->
+          <div class="spec-row">
+            <span class="spec-key">Zetta-Byte</span>
+            <!-- Altere o valor abaixo -->
+            <span class="spec-val" th:text="${session.publicacao.ZB}"></span>
+          </div>
+          <!-- YOTTA BYTES -->
+          <div class="spec-row">
+            <span class="spec-key">Yotta-Byte</span>
+            <!-- Altere o valor abaixo -->
+            <span class="spec-val" th:text="${session.publicacao.YB}"></span>
+          </div>
+          <!-- ── GARANTIA ── -->
+          <div class="spec-row">
+            <span class="spec-key">Garantia</span>
+            <!-- Altere o valor abaixo -->
+            <span class="spec-val" th:text="${session.publicacao.garantia}"></span>
+          </div>
+
+        </div>
+      </div>
+      <!-- /specs-section -->
+
+      <!-- ── BOTÕES DE AÇÃO ── -->
+      <div class="product-actions fade-in fade-in-5">
+        <a href="#" class="btn-primary">
+          Comprar Agora
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M5 12h14M12 5l7 7-7 7"/>
+          </svg>
+        </a>
+
+        <form th:action="@{curtir}" method="post" style="display:contents">
+          <input type="hidden" name="idPublicacao" th:value="${session.publicacao.id}">
+          <input type="hidden" name="idDoUsuario" th:value="${session.usuario_logado.id}">
+          <input type="hidden" name="idPublicante" th:value="${session.publicante.[3]}">
+          <button type="submit" class="btn-ghost" id="btnLike" onclick="handleLike()">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M14 9V5a3 3 0 0 0-3-3l-4 9v11h11.28a2 2 0 0 0 2-1.7l1.38-9a2 2 0 0 0-2-2.3H14z"/>
+              <path d="M7 22H4a2 2 0 0 1-2-2v-7a2 2 0 0 1 2-2h3"/>
+            </svg>
+            Gostei
+          </button>
+        </form>
+
+        <form th:action="@{nao-curti}" method="post" style="display:contents">
+          <input type="hidden" name="idPublicacao" th:value="${session.publicacao.id}">
+          <input type="hidden" name="idDoUsuario" th:value="${session.usuario_logado.id}">
+          <input type="hidden" name="idPublicante" th:value="${session.publicante.[3]}">
+          <button type="submit" class="btn-ghost" id="btnDislike" onclick="handleDislike()">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M10 15v4a3 3 0 0 0 3 3l4-9V2H5.72a2 2 0 0 0-2 1.7l-1.38 9a2 2 0 0 0 2 2.3H10z"/>
+              <path d="M17 2h2.67A2.31 2.31 0 0 1 22 4v7a2.31 2.31 0 0 1-2.33 2H17"/>
+            </svg>
+            Não Gostei
+          </button>
+        </form>
+
+        <button class="btn-ghost" onclick="">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/>
+            <path d="m8.59 13.51 6.83 3.98M15.41 6.51l-6.82 3.98"/>
+          </svg>
+          Compartilhar
+        </button>
+
+        <form th:action="@{comentar}" method="post" style="display:contents">
+          <input type="hidden" name="id_da_postagem" th:value="${session.publicacao.id}">
+          <input type="hidden" name="idDoUsuario" th:value="${session.usuario_logado.id}">
+          <input type="hidden" name="idPublicante" th:value="${session.publicante.[3]}">
+          <button type="submit" class="btn-ghost">
+            Comentar
+          </button>
+        </form>
+
+      </div>
+      <!-- ── PREÇO ── -->
+      <div style="display:flex; align-items:baseline; gap:8px; padding:16px 0; border-top:1px solid var(--border); border-bottom:1px solid var(--border);">
+        <span style="font-size:11px; font-weight:500; letter-spacing:.1em; text-transform:uppercase; color:var(--muted);">Preço</span>
+        <span style="font-family:var(--font-head); font-size:32px; font-weight:800; background:linear-gradient(90deg,var(--accent),var(--accent2)); -webkit-background-clip:text; -webkit-text-fill-color:transparent;"
+              th:text="${'R$ ' + #numbers.formatDecimal(session.publicacao.preco, 1, 'POINT', 2, 'COMMA')}">
+          R$ 0,00
+        </span>
+      </div>
+    </div>
+    <!-- /product-info -->
+
+  </div>
+  <!-- /product-grid -->
+</div>
+<!-- /product-page -->
+
+<!-- ════════════════════════════════════
+     CARROSSEL DE IMAGENS DO PRODUTO
+     ════════════════════════════════════ -->
+<div class="carousel-section">
+
+  <div class="carousel-header">
+    <!-- ── TÍTULO DO CARROSSEL — altere se quiser ── -->
+    <div class="carousel-title">Galeria de Imagens</div>
+
+    <!-- Botões de navegação prev/next -->
+    <div class="carousel-controls">
+      <button class="carousel-btn" id="prevBtn" aria-label="Anterior">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M15 18l-6-6 6-6"/>
+        </svg>
+      </button>
+      <button class="carousel-btn" id="nextBtn" aria-label="Próximo">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M9 18l6-6-6-6"/>
+        </svg>
+      </button>
+    </div>
+  </div>
+
+  <div class="carousel-track-wrap">
+    
+    <div class="carousel-track" id="carouselTrack">
+
+      <!-- ── IMAGENS DO CARROSSEL — geradas automaticamente da session.imagens ── -->
+      <div th:each="imagem, stat : ${session.imagens}"
+          th:class="${stat.first} ? 'carousel-item active' : 'carousel-item'"
+          th:attr="data-index=${stat.index}">
+
+        <!-- Imagem real vinda do backend -->
+        <img th:src="'data:image/jpeg;base64,' + ${imagem}"
+            alt="Imagem do produto"
+            style="width:100%;height:100%;object-fit:cover;">
+
+        <div class="carousel-overlay">
+          <span class="carousel-overlay-label" th:text="'Imagem ' + ${stat.count}"></span>
+        </div>
+      </div>
+
+    </div>
+    <!-- /carousel-track -->
+  </div>
+  <!-- /carousel-track-wrap -->
+
+  <!-- DOTS indicadores -->
+  <div class="carousel-dots" id="carouselDots">
+    <!-- gerado automaticamente pelo JS -->
+  </div>
+
+</div>
+<!-- /carousel-section -->
+
+<!-- ════════════════════════════════════
+     RODAPÉ
+     ════════════════════════════════════ -->
+<footer>
+  <div class="footer-logo">NEX<span>VAULT</span></div>
+  <!-- ── COPYRIGHT — altere o ano se necessário ── -->
+  <div class="footer-copy">© 2025 NexVault Technology. Todos os direitos reservados.</div>
+</footer>
+
+<!-- ════════════════════════════════════
+     SCRIPTS
+     ════════════════════════════════════ -->
+<script>
+/* ── CURSOR PERSONALIZADO ── */
+const cursor     = document.getElementById('cursor');
+const cursorRing = document.getElementById('cursorRing');
+let mx = 0, my = 0, rx = 0, ry = 0;
+
+document.addEventListener('mousemove', e => {
+  mx = e.clientX; my = e.clientY;
+  cursor.style.left = mx + 'px';
+  cursor.style.top  = my + 'px';
+});
+
+(function animRing() {
+  rx += (mx - rx) * 0.12;
+  ry += (my - ry) * 0.12;
+  cursorRing.style.left = rx + 'px';
+  cursorRing.style.top  = ry + 'px';
+  requestAnimationFrame(animRing);
+})();
+
+/* expand cursor em links/botões */
+document.querySelectorAll('a, button, .carousel-item').forEach(el => {
+  el.addEventListener('mouseenter', () => {
+    cursorRing.style.width  = '52px';
+    cursorRing.style.height = '52px';
+    cursorRing.style.borderColor = 'rgba(200,169,110,0.8)';
+  });
+  el.addEventListener('mouseleave', () => {
+    cursorRing.style.width  = '32px';
+    cursorRing.style.height = '32px';
+    cursorRing.style.borderColor = 'rgba(200,169,110,0.5)';
+  });
+});
+
+/* ── NAV scroll ── */
+const nav = document.getElementById('mainNav');
+window.addEventListener('scroll', () => {
+  nav.style.padding = window.scrollY > 40 ? '14px 48px' : '20px 48px';
+});
+
+/* ── CARROSSEL ── */
+const track   = document.getElementById('carouselTrack');
+const items   = Array.from(track.querySelectorAll('.carousel-item'));
+const dotsWrap = document.getElementById('carouselDots');
+const prevBtn = document.getElementById('prevBtn');
+const nextBtn = document.getElementById('nextBtn');
+
+const ITEM_W  = 220; /* largura de cada item */
+const ITEM_GAP = 16; /* gap entre itens */
+const VISIBLE  = 4;  /* quantos itens aparecem por vez (aprox.) */
+let current = 0;
+
+/* gera dots */
+const totalPages = Math.ceil(items.length / 1);
+items.forEach((_, i) => {
+  const d = document.createElement('div');
+  d.className = 'cdot' + (i === 0 ? ' active' : '');
+  d.addEventListener('click', () => goTo(i));
+  dotsWrap.appendChild(d);
+});
+
+function goTo(idx) {
+  current = Math.max(0, Math.min(idx, items.length - 1));
+  const offset = current * (ITEM_W + ITEM_GAP);
+  track.style.transform = `translateX(-${offset}px)`;
+
+  /* atualiza active nos items */
+  items.forEach((el, i) => el.classList.toggle('active', i === current));
+
+  /* atualiza dots */
+  dotsWrap.querySelectorAll('.cdot').forEach((d, i) => d.classList.toggle('active', i === current));
+}
+
+prevBtn.addEventListener('click', () => goTo(current - 1));
+nextBtn.addEventListener('click', () => goTo(current + 1));
+
+/* swipe no mobile */
+let touchStartX = 0;
+track.addEventListener('touchstart', e => { touchStartX = e.touches[0].clientX; });
+track.addEventListener('touchend', e => {
+  const dx = e.changedTouches[0].clientX - touchStartX;
+  if (Math.abs(dx) > 50) goTo(dx < 0 ? current + 1 : current - 1);
+});
+
+/* ── CLIQUE NO ITEM DO CARROSSEL —
+   troca a imagem principal ao clicar na thumbnail ── */
+items.forEach((item, i) => {
+  item.addEventListener('click', () => {
+    goTo(i);
+
+    /* Para trocar a imagem principal ao clicar na thumbnail:
+       - Se você estiver usando <img> reais, descomente e adapte o código abaixo:
+
+       const mainImg = document.querySelector('.product-main-img');
+       const thumbImg = item.querySelector('img');
+       if (mainImg && thumbImg) {
+         mainImg.src = thumbImg.src;
+         mainImg.alt = thumbImg.alt;
+       }
+    */
+  });
+});
+
+/* ── GOSTEI / NÃO GOSTEI ── */
+function handleLike() {
+  const btn = document.getElementById('btnLike');
+  const active = btn.classList.toggle('btn-liked');
+  document.getElementById('btnDislike').classList.remove('btn-liked');
+  btn.style.borderColor  = active ? 'var(--accent)' : '';
+  btn.style.color        = active ? 'var(--accent)' : '';
+  btn.style.background   = active ? 'rgba(200,169,110,0.08)' : '';
+  document.getElementById('btnDislike').style.borderColor = '';
+  document.getElementById('btnDislike').style.color       = '';
+  document.getElementById('btnDislike').style.background  = '';
+}
+function handleDislike() {
+  const btn = document.getElementById('btnDislike');
+  const active = btn.classList.toggle('btn-liked');
+  document.getElementById('btnLike').classList.remove('btn-liked');
+  btn.style.borderColor  = active ? '#f87171' : '';
+  btn.style.color        = active ? '#f87171' : '';
+  btn.style.background   = active ? 'rgba(248,113,113,0.08)' : '';
+  document.getElementById('btnLike').style.borderColor = '';
+  document.getElementById('btnLike').style.color       = '';
+  document.getElementById('btnLike').style.background  = '';
+}
+
+const observer = new IntersectionObserver(entries => {
+  entries.forEach(e => { if (e.isIntersecting) e.target.style.animationPlayState = 'running'; });
+}, { threshold: 0.1 });
+
+document.querySelectorAll('.fade-in').forEach(el => {
+  el.style.animationPlayState = 'paused';
+  observer.observe(el);
+});
+</script>
+
+</body>
+</html>

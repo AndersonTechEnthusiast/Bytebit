@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NEXVAULT — Usuário não encontrado</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700;800&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;1,9..40,300&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #080808; --bg2: #0e0e0e;
+    --border: rgba(255,255,255,0.07);
+    --accent: #c8a96e; --accent2: rgba(200,169,110,0.12);
+    --text: #f0ece4; --muted: rgba(240,236,228,0.4);
+    --danger: #e05c5c; --danger2: rgba(224,92,92,0.08);
+  }
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: var(--bg); color: var(--text); font-family: 'DM Sans', sans-serif; min-height: 100vh; display: flex; flex-direction: column; overflow: hidden; }
+
+  .cursor { width: 6px; height: 6px; background: var(--danger); border-radius: 50%; position: fixed; pointer-events: none; z-index: 9999; transform: translate(-50%,-50%); transition: transform .1s; }
+  .cursor-ring { width: 28px; height: 28px; border: 1px solid rgba(224,92,92,0.4); border-radius: 50%; position: fixed; pointer-events: none; z-index: 9998; transform: translate(-50%,-50%); transition: transform .15s ease; }
+
+  .topbar { height: 60px; border-bottom: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; padding: 0 48px; background: var(--bg2); flex-shrink: 0; }
+  .topbar-logo { font-family: 'Syne', sans-serif; font-weight: 800; font-size: 16px; letter-spacing: .12em; color: var(--text); text-decoration: none; }
+  .topbar-logo span { color: var(--accent); }
+  .topbar-status { display: flex; align-items: center; gap: 6px; font-size: 11px; color: var(--danger); font-family: 'Syne', sans-serif; letter-spacing: .06em; }
+  .topbar-status::before { content: ''; width: 6px; height: 6px; background: var(--danger); border-radius: 50%; animation: blink 1.4s infinite; }
+  @keyframes blink { 0%,100%{opacity:1} 50%{opacity:.3} }
+
+  .center { flex: 1; display: flex; align-items: center; justify-content: center; padding: 40px 24px; position: relative; z-index: 1; }
+
+  .error-box { text-align: center; max-width: 480px; animation: fadeUp .6s ease both; }
+
+  .error-icon-wrap { width: 96px; height: 96px; margin: 0 auto 32px; }
+  .error-icon-ring { width: 96px; height: 96px; border-radius: 50%; background: var(--danger2); border: 1px solid rgba(224,92,92,0.2); display: flex; align-items: center; justify-content: center; animation: pulse-ring 2.5s ease infinite; }
+  @keyframes pulse-ring { 0%,100%{box-shadow:0 0 0 0 rgba(224,92,92,0.12)} 50%{box-shadow:0 0 0 16px rgba(224,92,92,0)} }
+  .error-icon-ring svg { color: var(--danger); }
+
+  .error-code { font-family: 'Syne', sans-serif; font-size: 11px; letter-spacing: .24em; text-transform: uppercase; color: var(--danger); margin-bottom: 12px; opacity: .8; }
+
+  .error-title { font-family: 'Syne', sans-serif; font-size: 28px; font-weight: 700; letter-spacing: -.02em; margin-bottom: 12px; line-height: 1.2; }
+  .error-title em { font-style: italic; color: var(--danger); }
+
+  .error-desc { font-size: 14px; color: var(--muted); line-height: 1.7; margin-bottom: 36px; font-weight: 300; }
+
+  .error-detail { background: var(--bg2); border: 1px solid rgba(224,92,92,0.12); border-radius: 10px; padding: 14px 20px; margin-bottom: 36px; display: flex; align-items: center; gap: 10px; text-align: left; }
+  .error-detail-icon { color: var(--danger); opacity: .6; flex-shrink: 0; }
+  .error-detail-text { font-size: 11.5px; color: var(--muted); font-family: 'Syne', sans-serif; letter-spacing: .04em; }
+  .error-detail-text strong { color: rgba(224,92,92,0.7); }
+
+  .btn-primary { display: inline-flex; align-items: center; gap: 8px; background: var(--accent2); border: 1px solid rgba(200,169,110,0.3); border-radius: 10px; padding: 12px 24px; color: var(--accent); font-size: 13px; font-family: 'Syne', sans-serif; font-weight: 600; letter-spacing: .04em; text-decoration: none; transition: all .2s; }
+  .btn-primary:hover { background: rgba(200,169,110,0.2); border-color: rgba(200,169,110,0.5); }
+
+  .bg-glow { position: fixed; top: 50%; left: 50%; transform: translate(-50%,-50%); width: 600px; height: 600px; background: radial-gradient(circle, rgba(224,92,92,0.03) 0%, transparent 65%); pointer-events: none; z-index: 0; }
+  .bg-404 { position: fixed; bottom: -40px; right: -20px; font-family: 'Syne', sans-serif; font-size: 220px; font-weight: 800; color: rgba(224,92,92,0.025); line-height: 1; pointer-events: none; user-select: none; letter-spacing: -.02em; }
+
+  @keyframes fadeUp { from{opacity:0;transform:translateY(20px)} to{opacity:1;transform:translateY(0)} }
+  ::-webkit-scrollbar{width:4px}::-webkit-scrollbar-track{background:transparent}::-webkit-scrollbar-thumb{background:rgba(200,169,110,0.15);border-radius:2px}
+</style>
+</head>
+<body>
+
+<div class="cursor" id="cursor"></div>
+<div class="cursor-ring" id="cursorRing"></div>
+<div class="bg-glow"></div>
+<div class="bg-404">404</div>
+
+<header class="topbar">
+  <a th:href="@{/Admin/home}" class="topbar-logo">NEX<span>VAULT</span></a>
+  <div class="topbar-status">Erro de Consulta</div>
+</header>
+
+<div class="center">
+  <div class="error-box">
+
+    <div class="error-icon-wrap">
+      <div class="error-icon-ring">
+        <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4">
+          <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/>
+          <circle cx="9" cy="7" r="4"/>
+          <line x1="17" y1="11" x2="23" y2="17"/>
+          <line x1="23" y1="11" x2="17" y2="17"/>
+        </svg>
+      </div>
+    </div>
+
+    <div class="error-code">Erro · Registro não encontrado</div>
+    <h1 class="error-title">Usuário <em>não encontrado</em></h1>
+    <p class="error-desc">O usuário que você está tentando acessar não existe na base de dados ou pode ter sido removido anteriormente.</p>
+
+    <div class="error-detail" th:if="${id != null}">
+      <div class="error-detail-icon">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+      </div>
+      <div class="error-detail-text">
+        Nenhum registro com ID <strong th:text="'#' + ${id}">—</strong> foi localizado na tabela de usuários.
+      </div>
+    </div>
+
+    <div class="error-detail" th:if="${id == null}">
+      <div class="error-detail-icon">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+      </div>
+      <div class="error-detail-text">Nenhum identificador foi fornecido ou o registro solicitado não existe.</div>
+    </div>
+
+    <!-- apenas um botão -->
+    <a th:href="@{../Admin/users}" class="btn-primary">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="15 18 9 12 15 6"/></svg>
+      Voltar para Usuários
+    </a>
+
+  </div>
+</div>
+
+<script>
+  const cur = document.getElementById('cursor');
+  const ring = document.getElementById('cursorRing');
+  document.addEventListener('mousemove', e => {
+    cur.style.left = e.clientX+'px'; cur.style.top = e.clientY+'px';
+    setTimeout(()=>{ ring.style.left = e.clientX+'px'; ring.style.top = e.clientY+'px'; },60);
+  });
+</script>
+</body>
+</html>

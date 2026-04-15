@@ -1,0 +1,435 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NEXVAULT — Painel Publicante</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700;800&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;1,9..40,300&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #080808;
+    --bg2: #0e0e0e;
+    --bg3: #141414;
+    --border: rgba(255,255,255,0.07);
+    --accent: #c8a96e;
+    --accent2: rgba(200,169,110,0.12);
+    --accent3: rgba(200,169,110,0.06);
+    --text: #f0ece4;
+    --muted: rgba(240,236,228,0.4);
+    --danger: #e05c5c;
+    --danger2: rgba(224,92,92,0.1);
+    --success: #5ce07a;
+    --blue: #6ea8c8;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    min-height: 100vh;
+    display: flex;
+    overflow-x: hidden;
+  }
+
+  .cursor { width: 6px; height: 6px; background: var(--accent); border-radius: 50%; position: fixed; pointer-events: none; z-index: 9999; transform: translate(-50%,-50%); }
+  .cursor-ring { width: 28px; height: 28px; border: 1px solid rgba(200,169,110,0.5); border-radius: 50%; position: fixed; pointer-events: none; z-index: 9998; transform: translate(-50%,-50%); transition: transform .15s ease; }
+
+  .sidebar {
+    width: 240px; min-height: 100vh;
+    background: var(--bg2); border-right: 1px solid var(--border);
+    display: flex; flex-direction: column;
+    position: fixed; top: 0; left: 0; bottom: 0; z-index: 100;
+    padding: 32px 0 24px;
+  }
+  .sidebar-logo { font-family: 'Syne', sans-serif; font-weight: 800; font-size: 18px; letter-spacing: .12em; color: var(--text); padding: 0 28px 32px; border-bottom: 1px solid var(--border); text-decoration: none; display: block; }
+  .sidebar-logo span { color: var(--accent); }
+  .sidebar-section { padding: 24px 20px 8px; font-size: 10px; letter-spacing: .18em; color: var(--muted); text-transform: uppercase; font-family: 'Syne', sans-serif; }
+  .sidebar-nav { flex: 1; padding-top: 8px; }
+  .nav-item { display: flex; align-items: center; gap: 12px; padding: 11px 28px; color: var(--muted); text-decoration: none; font-size: 13.5px; transition: color .2s, background .2s; border: none; background: none; width: 100%; text-align: left; position: relative; cursor: pointer; }
+  .nav-item svg { opacity: .7; flex-shrink: 0; }
+  .nav-item:hover { color: var(--text); background: rgba(255,255,255,0.03); }
+  .nav-item.active { color: var(--accent); background: var(--accent3); }
+  .nav-item.active::before { content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: 2px; background: var(--accent); }
+  .nav-item.active svg { opacity: 1; }
+  .nav-item .nav-badge { margin-left: auto; background: var(--accent2); border: 1px solid rgba(200,169,110,0.25); border-radius: 20px; padding: 2px 8px; font-size: 10px; font-family: 'Syne', sans-serif; color: var(--accent); }
+
+  .sidebar-footer { padding: 20px 28px 0; border-top: 1px solid var(--border); display: flex; align-items: center; gap: 12px; }
+  .pub-avatar { width: 34px; height: 34px; background: rgba(110,168,200,0.15); border: 1px solid rgba(110,168,200,0.3); border-radius: 50%; display: flex; align-items: center; justify-content: center; font-family: 'Syne', sans-serif; font-size: 12px; color: var(--blue); flex-shrink: 0; overflow: hidden; }
+  .pub-avatar img { width: 100%; height: 100%; object-fit: cover; }
+  .pub-name { font-size: 12.5px; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .pub-role { font-size: 10.5px; color: var(--blue); letter-spacing: .06em; font-family: 'Syne', sans-serif; }
+
+  .main { margin-left: 240px; flex: 1; display: flex; flex-direction: column; min-height: 100vh; }
+
+  .topbar { height: 64px; border-bottom: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; padding: 0 40px; background: var(--bg); position: sticky; top: 0; z-index: 50; }
+  .topbar-title { font-family: 'Syne', sans-serif; font-size: 13px; letter-spacing: .1em; color: var(--muted); text-transform: uppercase; }
+  .topbar-title span { color: var(--accent); }
+  .topbar-right { display: flex; align-items: center; gap: 12px; }
+  .badge-live { display: flex; align-items: center; gap: 6px; background: rgba(92,224,122,0.1); border: 1px solid rgba(92,224,122,0.2); border-radius: 20px; padding: 4px 10px; font-size: 11px; color: var(--success); font-family: 'Syne', sans-serif; letter-spacing: .06em; }
+  .badge-live::before { content: ''; width: 6px; height: 6px; background: var(--success); border-radius: 50%; animation: pulse 2s infinite; }
+  @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:.4} }
+
+  .content { padding: 40px; flex: 1; }
+
+  .welcome-banner {
+    background: var(--bg2);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 32px 36px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 28px;
+    position: relative;
+    overflow: hidden;
+  }
+  .welcome-banner::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 1px;
+    background: linear-gradient(90deg, transparent 0%, var(--accent) 40%, transparent 100%);
+  }
+  .welcome-glow {
+    position: absolute;
+    top: -60px; right: -60px;
+    width: 260px; height: 260px;
+    background: radial-gradient(circle, rgba(200,169,110,0.07) 0%, transparent 70%);
+    pointer-events: none;
+  }
+  .welcome-left {}
+  .welcome-eyebrow { font-size: 10px; letter-spacing: .2em; text-transform: uppercase; color: var(--accent); font-family: 'Syne', sans-serif; margin-bottom: 8px; }
+  .welcome-title { font-family: 'Syne', sans-serif; font-size: 22px; font-weight: 700; margin-bottom: 6px; }
+  .welcome-title span { color: var(--accent); font-style: italic; }
+  .welcome-sub { font-size: 13px; color: var(--muted); font-weight: 300; }
+  .welcome-right { display: flex; gap: 10px; flex-shrink: 0; }
+  .btn-primary-sm {
+    display: flex; align-items: center; gap: 8px;
+    background: var(--accent); border: none; border-radius: 10px;
+    padding: 11px 20px; color: #080808;
+    font-family: 'Syne', sans-serif; font-size: 12.5px; font-weight: 700;
+    cursor: pointer; transition: opacity .2s; letter-spacing: .04em;
+    text-decoration: none;
+  }
+  .btn-primary-sm:hover { opacity: .85; }
+  .btn-ghost-sm {
+    display: flex; align-items: center; gap: 8px;
+    background: transparent; border: 1px solid var(--border); border-radius: 10px;
+    padding: 11px 20px; color: var(--muted);
+    font-family: 'DM Sans', sans-serif; font-size: 12.5px;
+    cursor: pointer; transition: all .2s; text-decoration: none;
+  }
+  .btn-ghost-sm:hover { color: var(--text); border-color: rgba(200,169,110,0.2); }
+
+  .stats-row { display: grid; grid-template-columns: repeat(3,1fr); gap: 16px; margin-bottom: 28px; }
+  .stat-card {
+    background: var(--bg2); border: 1px solid var(--border); border-radius: 12px;
+    padding: 26px 28px; position: relative; overflow: hidden;
+    transition: border-color .3s, transform .3s; cursor: default;
+  }
+  .stat-card:hover { border-color: rgba(200,169,110,0.22); transform: translateY(-2px); }
+  .stat-card::before { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 1px; background: linear-gradient(90deg, transparent, var(--accent), transparent); opacity: 0; transition: opacity .3s; }
+  .stat-card:hover::before { opacity: 1; }
+  .stat-card-icon { width: 36px; height: 36px; background: var(--accent3); border: 1px solid rgba(200,169,110,0.15); border-radius: 9px; display: flex; align-items: center; justify-content: center; color: var(--accent); margin-bottom: 18px; }
+  .stat-card-icon.blue  { background: rgba(110,168,200,0.08); border-color: rgba(110,168,200,0.18); color: var(--blue); }
+  .stat-card-icon.green { background: rgba(92,224,122,0.08);  border-color: rgba(92,224,122,0.18);  color: var(--success); }
+  .stat-card-label { font-size: 10.5px; text-transform: uppercase; letter-spacing: .16em; color: var(--muted); font-family: 'Syne', sans-serif; margin-bottom: 7px; }
+  .stat-card-value { font-family: 'Syne', sans-serif; font-size: 32px; font-weight: 700; line-height: 1; margin-bottom: 8px; letter-spacing: -.02em; }
+  .stat-card-value span { font-size: 14px; color: var(--accent); margin-left: 2px; }
+  .stat-card-delta { font-size: 11.5px; color: var(--success); display: flex; align-items: center; gap: 4px; }
+  .stat-card-delta.neutral { color: var(--muted); }
+  .stat-card-bg { position: absolute; bottom: -8px; right: 14px; font-family: 'Syne', sans-serif; font-size: 72px; font-weight: 800; color: rgba(200,169,110,0.04); line-height: 1; pointer-events: none; user-select: none; }
+
+  .sec-div { display: flex; align-items: center; gap: 14px; margin-bottom: 20px; }
+  .sec-div-label { font-family: 'Syne', sans-serif; font-size: 11px; letter-spacing: .18em; text-transform: uppercase; color: var(--muted); white-space: nowrap; }
+  .sec-div-line { flex: 1; height: 1px; background: var(--border); }
+
+  .bottom-grid { display: grid; grid-template-columns: 1.4fr 1fr; gap: 16px; }
+
+  .panel { background: var(--bg2); border: 1px solid var(--border); border-radius: 12px; overflow: hidden; }
+  .panel-header { padding: 18px 24px; border-bottom: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; }
+  .panel-title { font-family: 'Syne', sans-serif; font-size: 11px; letter-spacing: .14em; text-transform: uppercase; color: var(--muted); }
+  .panel-link { font-size: 11.5px; color: var(--accent); text-decoration: none; transition: opacity .2s; }
+  .panel-link:hover { opacity: .7; }
+  .panel-body { padding: 8px 0; }
+
+  .pub-item { display: flex; align-items: center; gap: 14px; padding: 12px 24px; transition: background .2s; cursor: default; }
+  .pub-item:hover { background: rgba(200,169,110,0.03); }
+  .pub-item-thumb { width: 42px; height: 32px; border-radius: 7px; background: var(--bg3); border: 1px solid var(--border); display: flex; align-items: center; justify-content: center; font-size: 16px; flex-shrink: 0; }
+  .pub-item-info { flex: 1; min-width: 0; }
+  .pub-item-title { font-size: 13px; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .pub-item-meta { font-size: 11px; color: var(--muted); margin-top: 2px; }
+  .pub-item-price { font-family: 'Syne', sans-serif; font-size: 13px; font-weight: 600; color: var(--accent); flex-shrink: 0; }
+
+  .tip-item { display: flex; align-items: flex-start; gap: 12px; padding: 14px 24px; border-bottom: 1px solid rgba(255,255,255,0.04); }
+  .tip-item:last-child { border-bottom: none; }
+  .tip-icon { width: 30px; height: 30px; border-radius: 8px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; margin-top: 1px; }
+  .tip-icon.gold   { background: var(--accent3); color: var(--accent); }
+  .tip-icon.blue   { background: rgba(110,168,200,0.1); color: var(--blue); }
+  .tip-icon.green  { background: rgba(92,224,122,0.08); color: var(--success); }
+  .tip-text { font-size: 12.5px; line-height: 1.6; color: var(--muted); }
+  .tip-text strong { color: var(--text); font-weight: 500; display: block; margin-bottom: 2px; font-size: 13px; }
+
+  @keyframes fadeUp { from{opacity:0;transform:translateY(14px)} to{opacity:1;transform:translateY(0)} }
+  .fade-up { animation: fadeUp .5s ease both; }
+  .fd1{animation-delay:.05s}.fd2{animation-delay:.12s}.fd3{animation-delay:.19s}
+  .fd4{animation-delay:.26s}.fd5{animation-delay:.33s}.fd6{animation-delay:.40s}
+
+  ::-webkit-scrollbar{width:4px}::-webkit-scrollbar-track{background:transparent}::-webkit-scrollbar-thumb{background:rgba(200,169,110,0.2);border-radius:2px}
+</style>
+</head>
+<body>
+
+<div class="cursor" id="cursor"></div>
+<div class="cursor-ring" id="cursorRing"></div>
+
+<!-- SIDEBAR -->
+<aside class="sidebar">
+  <a href="/" class="sidebar-logo">NEX<span>VAULT</span></a>
+
+  <div class="sidebar-section">Meu Espaço</div>
+  <nav class="sidebar-nav">
+    <a class="nav-item active" th:href="@{home}">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+      Início
+    </a>
+    <a class="nav-item" th:href="@{minhas_public}">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+      Minhas Publicações
+      <span class="nav-badge" th:text="${session.quantidade_de_publicacoes}">0</span>
+    </a>
+    <a class="nav-item" th:href="@{nova_public}">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+      Nova Publicação
+    </a>
+
+    <div class="sidebar-section" style="padding-top:20px">Conta</div>
+    <a class="nav-item" th:href="@{profile}">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+      Meu Perfil
+    </a>
+    <a class="nav-item" th:href="@{../logout}">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+      Sair
+    </a>
+  </nav>
+
+  <div class="sidebar-footer">
+    <th:block th:if="${foto != null}">
+      <div class="pub-avatar">
+        <img th:src="'data:image/jpeg;base64,' + ${foto}">
+      </div>
+    </th:block>
+    <th:block th:unless="${foto != null}">
+      <div class="pub-avatar">
+        <span th:text="${session.usuario_logado?.nome.substring(0,2)?.toUpperCase() ?: 'PB'}">PB</span>
+      </div>
+    </th:block>
+    <div style="min-width:0">
+      <div class="pub-name" th:text="${session.usuario_logado?.nome}"></div>
+      <div class="pub-role" th:text="${session.usuario_logado?.acesso}"></div>
+    </div>
+  </div>
+</aside>
+
+<!-- MAIN -->
+<div class="main">
+  <header class="topbar">
+    <div class="topbar-title">Painel / <span>Início</span></div>
+    <div class="topbar-right">
+      <div id="topDate" style="font-size:12px;color:var(--muted)"></div>
+      <div class="badge-live">Online</div>
+    </div>
+  </header>
+
+  <div class="content">
+
+    <!-- WELCOME BANNER -->
+    <div class="welcome-banner fade-up fd1">
+      <div class="welcome-glow"></div>
+      <div class="welcome-left">
+        <div class="welcome-eyebrow">Bem-vindo de volta</div>
+        <h1 class="welcome-title">Olá, <span th:text="${session.usuario_logado?.nome?.split(' ')[0] ?: 'Publicante'}">Publicante</span> 👋</h1>
+        <p class="welcome-sub">Gerencie suas publicações e acompanhe seu desempenho na plataforma.</p>
+      </div>
+      <div class="welcome-right">
+        <a th:href="@{../produtos}" class="btn-ghost-sm">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+          Ver loja
+        </a>
+        <a th:href="@{nova_public}" class="btn-primary-sm">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+          Nova Publicação
+        </a>
+      </div>
+    </div>
+
+    <!-- STAT CARDS -->
+    <div class="stats-row">
+      <div class="stat-card fade-up fd2">
+        <div class="stat-card-icon">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+        </div>
+        <div class="stat-card-label">Minhas Publicações</div>
+        <div class="stat-card-value">
+          <span th:text="${session.quantidade_de_publicacoes}">—</span><span>pub</span>
+        </div>
+        <div class="stat-card-bg">P</div>
+      </div>
+
+      <div class="stat-card fade-up fd3">
+        <div class="stat-card-icon blue">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>
+        </div>
+        <div class="stat-card-label">Produtos Cadastrados</div>
+        <div class="stat-card-value">
+          <span th:text="${session.quantidade_de_publicacoes}">—</span><span>itens</span>
+        </div>
+        <div class="stat-card-delta neutral">desde o início</div>
+        <div class="stat-card-bg">D</div>
+      </div>
+
+      <div class="stat-card fade-up fd4">
+        <div class="stat-card-icon green">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+        </div>
+        <div class="stat-card-label">Preço Médio</div>
+        <div class="stat-card-value">
+          R$<span style="font-size:13px;margin-left:4px" th:text="${session.media_dos_precos_totais}">—</span>
+        </div>
+        <div class="stat-card-delta neutral">nas suas publicações</div>
+        <div class="stat-card-bg">$</div>
+      </div>
+    </div>
+
+    <!-- MÉDIAS POR CATEGORIA -->
+    <div class="sec-div fade-up fd5" style="margin-bottom:20px">
+      <div class="sec-div-label">Média de Preços por Categoria</div>
+      <div class="sec-div-line"></div>
+    </div>
+    <div class="stats-row fade-up fd5" style="margin-bottom:28px">
+      <div class="stat-card">
+        <div class="stat-card-label">SSD</div>
+        <div class="stat-card-value">R$<span style="font-size:13px;margin-left:4px" th:text="${session.media_dos_precos_SSD}">—</span></div>
+        <div class="stat-card-delta neutral"><span th:text="${session.SSD}">0</span> publicações</div>
+        <div class="stat-card-bg">S</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-card-label">HD</div>
+        <div class="stat-card-value">R$<span style="font-size:13px;margin-left:4px" th:text="${session.media_dos_precos_HD}">—</span></div>
+        <div class="stat-card-delta neutral"><span th:text="${session.HD}">0</span> publicações</div>
+        <div class="stat-card-bg">H</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-card-label">Pendrive</div>
+        <div class="stat-card-value">R$<span style="font-size:13px;margin-left:4px" th:text="${session.media_dos_precos_pendrive}">—</span></div>
+        <div class="stat-card-delta neutral"><span th:text="${session.Pendrive}">0</span> publicações</div>
+        <div class="stat-card-bg">P</div>
+      </div>
+    </div>
+    <div class="stats-row fade-up fd5" style="margin-bottom:28px">
+      <div class="stat-card">
+        <div class="stat-card-label">Cabo</div>
+        <div class="stat-card-value">R$<span style="font-size:13px;margin-left:4px" th:text="${session.media_dos_precos_cabo}">—</span></div>
+        <div class="stat-card-delta neutral"><span th:text="${session.Cabo}">0</span> publicações</div>
+        <div class="stat-card-bg">C</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-card-label">NAS</div>
+        <div class="stat-card-value">R$<span style="font-size:13px;margin-left:4px" th:text="${session.media_dos_precos_NAS}">—</span></div>
+        <div class="stat-card-delta neutral"><span th:text="${session.NAS}">0</span> publicações</div>
+        <div class="stat-card-bg">N</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-card-label">Outro</div>
+        <div class="stat-card-value">R$<span style="font-size:13px;margin-left:4px" th:text="${session.media_dos_precos_outro}">—</span></div>
+        <div class="stat-card-delta neutral"><span th:text="${session.outro}">0</span> publicações</div>
+        <div class="stat-card-bg">O</div>
+      </div>
+    </div>
+
+    <!-- BOTTOM SECTION -->
+    <div class="sec-div fade-up fd5">
+      <div class="sec-div-label">Atividade Recente</div>
+      <div class="sec-div-line"></div>
+    </div>
+
+    <div class="bottom-grid fade-up fd6">
+
+      <!-- Publicações recentes -->
+      <div class="panel">
+        <div class="panel-header">
+          <div class="panel-title">Últimas Publicações</div>
+          <a class="panel-link" th:href="@{minhas_public}">Ver todas →</a>
+        </div>
+        <div class="panel-body">
+          <div class="pub-item" th:each="pub : ${session.publicacoes}">
+            <div class="pub-item-thumb">📦</div>
+            <div class="pub-item-info">
+              <div class="pub-item-title" th:text="${pub.nome}">—</div>
+              <div class="pub-item-meta">
+                <span th:text="${pub.categoria}">—</span> · <span th:text="${pub.dataPublicacao}">—</span>
+              </div>
+            </div>
+            <div class="pub-item-price" th:text="'R$ ' + ${pub.preco}">—</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Dicas -->
+      <div class="panel">
+        <div class="panel-header">
+          <div class="panel-title">Dicas para Publicar</div>
+        </div>
+        <div class="panel-body">
+          <div class="tip-item">
+            <div class="tip-icon gold">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+            </div>
+            <div class="tip-text">
+              <strong>Fotos de qualidade vendem mais</strong>
+              Use imagens nítidas com fundo neutro para destacar o produto.
+            </div>
+          </div>
+          <div class="tip-item">
+            <div class="tip-icon blue">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+            </div>
+            <div class="tip-text">
+              <strong>Precifique de forma competitiva</strong>
+              Confira a média de preços da categoria antes de publicar.
+            </div>
+          </div>
+          <div class="tip-item">
+            <div class="tip-icon green">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+            </div>
+            <div class="tip-text">
+              <strong>Mantenha o estoque atualizado</strong>
+              Publicações com estoque zerado são ocultadas automaticamente.
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<script>
+  const cur = document.getElementById('cursor');
+  const ring = document.getElementById('cursorRing');
+  document.addEventListener('mousemove', e => {
+    cur.style.left = e.clientX+'px'; cur.style.top = e.clientY+'px';
+    setTimeout(()=>{ ring.style.left = e.clientX+'px'; ring.style.top = e.clientY+'px'; }, 60);
+  });
+
+  const d = new Date();
+  document.getElementById('topDate').textContent =
+    d.toLocaleDateString('pt-BR', { weekday:'short', day:'numeric', month:'short' });
+</script>
+</body>
+</html>

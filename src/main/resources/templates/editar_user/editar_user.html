@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NEXVAULT — Editar Acesso</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700;800&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;1,9..40,300&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #080808; --bg2: #0e0e0e; --bg3: #141414;
+    --border: rgba(255,255,255,0.07);
+    --accent: #c8a96e; --accent2: rgba(200,169,110,0.12); --accent3: rgba(200,169,110,0.06);
+    --text: #f0ece4; --muted: rgba(240,236,228,0.4);
+    --success: #5ce07a; --blue: #6ea8c8;
+    --danger: #e05c5c;
+  }
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: var(--bg); color: var(--text); font-family: 'DM Sans', sans-serif; min-height: 100vh; overflow-x: hidden; }
+  .cursor { width: 6px; height: 6px; background: var(--accent); border-radius: 50%; position: fixed; pointer-events: none; z-index: 9999; transform: translate(-50%,-50%); }
+  .cursor-ring { width: 28px; height: 28px; border: 1px solid rgba(200,169,110,0.5); border-radius: 50%; position: fixed; pointer-events: none; z-index: 9998; transform: translate(-50%,-50%); transition: transform .15s ease; }
+
+  /* TOPBAR */
+  .topbar { height: 64px; border-bottom: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; padding: 0 48px; background: var(--bg2); position: sticky; top: 0; z-index: 50; }
+  .topbar-left { display: flex; align-items: center; gap: 20px; }
+  .topbar-logo { font-family: 'Syne', sans-serif; font-weight: 800; font-size: 16px; letter-spacing: .12em; color: var(--text); text-decoration: none; }
+  .topbar-logo span { color: var(--accent); }
+  .topbar-sep { width: 1px; height: 20px; background: var(--border); }
+  .topbar-title { font-family: 'Syne', sans-serif; font-size: 12px; letter-spacing: .1em; color: var(--muted); text-transform: uppercase; }
+  .topbar-title span { color: var(--accent); }
+  .badge-live { display: flex; align-items: center; gap: 6px; background: rgba(92,224,122,0.1); border: 1px solid rgba(92,224,122,0.2); border-radius: 20px; padding: 4px 10px; font-size: 11px; color: var(--success); font-family: 'Syne', sans-serif; letter-spacing: .06em; }
+  .badge-live::before { content: ''; width: 6px; height: 6px; background: var(--success); border-radius: 50%; animation: pulse 2s infinite; }
+  @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:.4} }
+
+  /* CONTENT */
+  .content { max-width: 600px; margin: 0 auto; padding: 48px 24px 80px; }
+
+  /* BREADCRUMB */
+  .breadcrumb { display: flex; align-items: center; gap: 8px; margin-bottom: 32px; font-size: 12px; color: var(--muted); animation: fadeUp .4s ease both; }
+  .breadcrumb a { color: var(--muted); text-decoration: none; transition: color .2s; }
+  .breadcrumb a:hover { color: var(--accent); }
+  .breadcrumb span { color: var(--accent); }
+  .breadcrumb-sep { opacity: .4; }
+
+  /* MINI PERFIL */
+  .user-card {
+    background: var(--bg2); border: 1px solid var(--border);
+    border-radius: 16px; padding: 24px 28px;
+    display: flex; align-items: center; gap: 20px;
+    margin-bottom: 20px;
+    animation: fadeUp .5s ease both; animation-delay: .05s;
+    position: relative; overflow: hidden;
+  }
+  .user-card::before { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 2px; background: linear-gradient(90deg, transparent, var(--accent), transparent); }
+  .user-avatar { width: 52px; height: 52px; border-radius: 50%; object-fit: cover; border: 2px solid rgba(200,169,110,0.25); background: var(--bg3); flex-shrink: 0; }
+  .user-avatar-placeholder { width: 52px; height: 52px; border-radius: 50%; background: var(--accent3); border: 2px solid rgba(200,169,110,0.25); display: flex; align-items: center; justify-content: center; font-family: 'Syne', sans-serif; font-size: 18px; color: var(--accent); flex-shrink: 0; }
+  .user-info { flex: 1; min-width: 0; }
+  .user-nome { font-family: 'Syne', sans-serif; font-size: 16px; font-weight: 700; margin-bottom: 3px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .user-email { font-size: 12px; color: var(--muted); }
+  .user-id { font-family: 'Syne', sans-serif; font-size: 11px; color: var(--muted); background: rgba(255,255,255,0.03); border: 1px solid var(--border); border-radius: 6px; padding: 4px 10px; white-space: nowrap; }
+  .user-id strong { color: var(--accent); }
+
+  /* BADGE ACESSO ATUAL */
+  .acesso-atual-wrap { margin-bottom: 20px; animation: fadeUp .5s ease both; animation-delay: .1s; }
+  .acesso-atual-label { font-size: 10px; letter-spacing: .18em; text-transform: uppercase; color: var(--muted); font-family: 'Syne', sans-serif; margin-bottom: 10px; }
+  .acesso-atual-badge { display: inline-flex; align-items: center; gap: 8px; border-radius: 20px; padding: 7px 16px; font-size: 11px; font-family: 'Syne', sans-serif; letter-spacing: .08em; font-weight: 600; border: 1px solid transparent; }
+  .acesso-atual-badge::before { content: ''; width: 6px; height: 6px; border-radius: 50%; }
+  .badge-USUARIO   { background: rgba(255,255,255,0.04); border-color: rgba(255,255,255,0.08); color: var(--muted); }
+  .badge-USUARIO::before { background: var(--muted); }
+  .badge-PUBLICANTE { background: rgba(110,168,200,0.1); border-color: rgba(110,168,200,0.25); color: var(--blue); }
+  .badge-PUBLICANTE::before { background: var(--blue); }
+  .badge-ADMIN     { background: var(--accent2); border-color: rgba(200,169,110,0.3); color: var(--accent); }
+  .badge-ADMIN::before { background: var(--accent); }
+
+  /* FORM CARD */
+  .form-card {
+    background: var(--bg2); border: 1px solid var(--border);
+    border-radius: 16px; padding: 32px;
+    animation: fadeUp .5s ease both; animation-delay: .15s;
+  }
+  .form-title { font-family: 'Syne', sans-serif; font-size: 10px; letter-spacing: .18em; text-transform: uppercase; color: var(--muted); margin-bottom: 24px; display: flex; align-items: center; gap: 8px; }
+  .form-title svg { color: var(--accent); }
+
+  /* OPÇÕES DE ACESSO */
+  .acesso-options { display: flex; flex-direction: column; gap: 10px; margin-bottom: 28px; }
+
+  .acesso-option {
+    display: flex; align-items: center; gap: 16px;
+    background: var(--bg3); border: 1px solid var(--border);
+    border-radius: 12px; padding: 16px 20px;
+    cursor: pointer; transition: all .2s;
+    position: relative;
+  }
+  .acesso-option:hover { border-color: rgba(200,169,110,0.2); background: rgba(200,169,110,0.03); }
+  .acesso-option input[type="radio"] { position: absolute; opacity: 0; pointer-events: none; }
+  .acesso-option.selected { border-color: rgba(200,169,110,0.4); background: var(--accent3); }
+  .acesso-option.selected .radio-circle { border-color: var(--accent); background: var(--accent); }
+  .acesso-option.selected .radio-circle::after { opacity: 1; }
+
+  .radio-circle {
+    width: 18px; height: 18px; border-radius: 50%;
+    border: 2px solid var(--border); background: transparent;
+    flex-shrink: 0; transition: all .2s; position: relative;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .radio-circle::after {
+    content: ''; width: 6px; height: 6px;
+    border-radius: 50%; background: var(--bg2);
+    opacity: 0; transition: opacity .2s;
+  }
+
+  .acesso-option-info { flex: 1; }
+  .acesso-option-name { font-family: 'Syne', sans-serif; font-size: 13px; font-weight: 600; letter-spacing: .04em; margin-bottom: 3px; }
+  .acesso-option-desc { font-size: 11.5px; color: var(--muted); }
+
+  .acesso-option-dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
+
+  /* FORM ACTIONS */
+  .form-actions { display: flex; gap: 10px; }
+  .btn-save {
+    flex: 1; padding: 13px; border-radius: 10px;
+    background: var(--accent2); border: 1px solid rgba(200,169,110,0.35);
+    color: var(--accent); font-family: 'Syne', sans-serif; font-size: 13px;
+    font-weight: 600; letter-spacing: .04em; cursor: pointer;
+    transition: all .2s;
+  }
+  .btn-save:hover { background: rgba(200,169,110,0.2); border-color: rgba(200,169,110,0.55); }
+  .btn-cancel {
+    padding: 13px 24px; border-radius: 10px;
+    background: transparent; border: 1px solid var(--border);
+    color: var(--muted); font-family: 'DM Sans', sans-serif; font-size: 13px;
+    cursor: pointer; transition: all .2s; text-decoration: none;
+    display: inline-flex; align-items: center;
+  }
+  .btn-cancel:hover { color: var(--text); border-color: rgba(255,255,255,0.15); }
+
+  @keyframes fadeUp { from{opacity:0;transform:translateY(14px)} to{opacity:1;transform:translateY(0)} }
+  ::-webkit-scrollbar{width:4px}::-webkit-scrollbar-track{background:transparent}::-webkit-scrollbar-thumb{background:rgba(200,169,110,0.2);border-radius:2px}
+</style>
+</head>
+<body>
+
+<div class="cursor" id="cursor"></div>
+<div class="cursor-ring" id="cursorRing"></div>
+
+<header class="topbar">
+  <div class="topbar-left">
+    <a th:href="@{/Admin/home}" class="topbar-logo">NEX<span>VAULT</span></a>
+    <div class="topbar-sep"></div>
+    <div class="topbar-title">Usuários / <span>Editar Acesso</span></div>
+  </div>
+  <div class="badge-live">Sistema Online</div>
+</header>
+
+<div class="content">
+
+  <!-- BREADCRUMB -->
+  <!--
+    session.usuario → user salvo pelo controller
+    session.foto    → String base64 ou "null"
+  -->
+  <div class="breadcrumb">
+    <a th:href="@{/Admin/home}">Dashboard</a>
+    <span class="breadcrumb-sep">›</span>
+    <a th:href="@{/Admin/users}">Usuários</a>
+    <span class="breadcrumb-sep">›</span>
+    <span th:text="${session.usuario.nome}">Nome</span>
+    <span class="breadcrumb-sep">›</span>
+    <span>Editar Acesso</span>
+  </div>
+
+  <!-- MINI PERFIL DO USUÁRIO -->
+  <div class="user-card">
+    <img th:if="${session.foto != null and session.foto != 'null'}"
+         class="user-avatar"
+         th:src="'data:image/jpeg;base64,' + ${session.foto}"
+         th:alt="${session.usuario.nome}">
+    <div th:if="${session.foto == null or session.foto == 'null'}"
+         class="user-avatar-placeholder"
+         th:text="${#strings.substring(session.usuario.nome, 0, 1)}">
+    </div>
+    <div class="user-info">
+      <div class="user-nome" th:text="${session.usuario.nome}">Nome</div>
+      <div class="user-email" th:text="${session.usuario.email}">email</div>
+    </div>
+    <div class="user-id">
+      ID <strong th:text="'#' + ${session.usuario.id}">—</strong>
+    </div>
+  </div>
+
+  <!-- ACESSO ATUAL -->
+  <div class="acesso-atual-wrap">
+    <div class="acesso-atual-label">Nível de acesso atual</div>
+    <span class="acesso-atual-badge"
+          th:classappend="'badge-' + ${session.usuario.acesso}"
+          th:text="${session.usuario.acesso}">ACESSO</span>
+  </div>
+
+  <!-- FORM DE EDIÇÃO -->
+  <!--
+    POST /Admin/usuario/acesso
+    Envia: id (Long) + acesso (String com novo nível)
+  -->
+  <div class="form-card">
+    <div class="form-title">
+      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+      Selecionar novo nível de acesso
+    </div>
+
+    <form th:action="@{../editar_acesso_usuario}" method="post">
+      <!-- id do usuário sendo editado -->
+      <input type="hidden" name="id" th:value="${session.usuario.id}">
+
+      <div class="acesso-options">
+
+        <!-- USUARIO -->
+        <label class="acesso-option"
+               th:classappend="${session.usuario.acesso.name() == 'USUARIO'} ? 'selected' : ''">
+          <input type="radio" name="acesso" value="USUARIO"
+                 th:checked="${session.usuario.acesso.name() == 'USUARIO'}">
+          <div class="radio-circle"></div>
+          <div class="acesso-option-info">
+            <div class="acesso-option-name" style="color: var(--muted)">USUARIO</div>
+            <div class="acesso-option-desc">Acesso básico. Pode visualizar produtos e publicações.</div>
+          </div>
+          <div class="acesso-option-dot" style="background: var(--muted)"></div>
+        </label>
+
+        <!-- PUBLICANTE -->
+        <label class="acesso-option"
+               th:classappend="${session.usuario.acesso.name() == 'PUBLICANTE'} ? 'selected' : ''">
+          <input type="radio" name="acesso" value="PUBLICANTE"
+                 th:checked="${session.usuario.acesso.name() == 'PUBLICANTE'}">
+          <div class="radio-circle"></div>
+          <div class="acesso-option-info">
+            <div class="acesso-option-name" style="color: var(--blue)">PUBLICANTE</div>
+            <div class="acesso-option-desc">Pode criar e gerenciar publicações na plataforma.</div>
+          </div>
+          <div class="acesso-option-dot" style="background: var(--blue)"></div>
+        </label>
+
+        <!-- ADMIN -->
+        <label class="acesso-option"
+               th:classappend="${session.usuario.acesso.name() == 'ADMIN'} ? 'selected' : ''">
+          <input type="radio" name="acesso" value="ADMIN"
+                 th:checked="${session.usuario.acesso.name() == 'ADMIN'}">
+          <div class="radio-circle"></div>
+          <div class="acesso-option-info">
+            <div class="acesso-option-name" style="color: var(--accent)">ADMIN</div>
+            <div class="acesso-option-desc">Acesso total ao painel administrativo da plataforma.</div>
+          </div>
+          <div class="acesso-option-dot" style="background: var(--accent)"></div>
+        </label>
+
+      </div>
+
+      <div class="form-actions">
+        <button type="submit" class="btn-save">Salvar Alteração</button>
+        <a th:href="@{../Admin/users}" class="btn-cancel">Cancelar</a>
+      </div>
+    </form>
+  </div>
+
+</div>
+
+<script>
+  const cur = document.getElementById('cursor');
+  const ring = document.getElementById('cursorRing');
+  document.addEventListener('mousemove', e => {
+    cur.style.left = e.clientX+'px'; cur.style.top = e.clientY+'px';
+    setTimeout(()=>{ ring.style.left = e.clientX+'px'; ring.style.top = e.clientY+'px'; },60);
+  });
+
+  // highlight visual ao clicar nas opções
+  document.querySelectorAll('.acesso-option').forEach(opt => {
+    opt.addEventListener('click', () => {
+      document.querySelectorAll('.acesso-option').forEach(o => o.classList.remove('selected'));
+      opt.classList.add('selected');
+    });
+  });
+</script>
+</body>
+</html>

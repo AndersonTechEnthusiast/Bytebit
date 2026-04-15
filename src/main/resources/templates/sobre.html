@@ -1,0 +1,846 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NEXVAULT — Sobre</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;1,9..40,300&display=swap" rel="stylesheet">
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+:root {
+  --black:#0d0c0b; --charcoal:#1a1816; --card-bg:#141210; --card2:#181614;
+  --border:rgba(255,255,255,0.06); --border2:rgba(255,255,255,0.04);
+  --white:#ffffff; --gray-100:#e8e5e0;
+  --gray-300:#b0ada8; --gray-500:#78746f; --gray-700:#3a3835; --gray-800:#252220;
+  --accent:#c8a96e; --accent-l:#e8d5a8; --accent-d:#a0824a;
+  --glow:rgba(200,169,110,.18);
+  --nav-h:68px; --font-d:'Syne',sans-serif; --font-b:'DM Sans',sans-serif;
+  --max:1200px;
+}
+html { scroll-behavior:smooth; }
+body { font-family:var(--font-b); background:var(--black); color:var(--white); overflow-x:hidden; cursor:none; }
+
+/* CURSOR */
+.cur  { position:fixed; width:9px; height:9px; background:var(--accent); border-radius:50%; pointer-events:none; z-index:9999; transform:translate(-50%,-50%); mix-blend-mode:screen; transition:width .25s,height .25s; }
+.curR { position:fixed; width:36px; height:36px; border:1px solid rgba(200,169,110,.45); border-radius:50%; pointer-events:none; z-index:9998; transform:translate(-50%,-50%); transition:width .35s cubic-bezier(.23,1,.32,1),height .35s,border-color .3s; }
+.cur.h { width:5px; height:5px; } .curR.h { width:52px; height:52px; border-color:var(--accent); }
+::-webkit-scrollbar { width:3px; } ::-webkit-scrollbar-track { background:var(--black); } ::-webkit-scrollbar-thumb { background:var(--accent); border-radius:2px; }
+
+/* NAV */
+nav { position:fixed; top:0; left:0; right:0; height:var(--nav-h); z-index:1000; display:flex; align-items:center; padding:0 48px; background:rgba(13,12,11,.88); backdrop-filter:blur(20px); -webkit-backdrop-filter:blur(20px); border-bottom:1px solid var(--border); }
+.nav-logo { font-family:var(--font-d); font-size:19px; font-weight:800; letter-spacing:.12em; text-transform:uppercase; text-decoration:none; color:var(--white); }
+.nav-logo span { color:var(--accent); }
+.nav-links { display:flex; gap:32px; list-style:none; margin:0 auto; }
+.nav-links a { font-size:12px; font-weight:400; letter-spacing:.08em; text-transform:uppercase; color:var(--gray-300); text-decoration:none; position:relative; transition:color .3s; }
+.nav-links a::after { content:''; position:absolute; bottom:-3px; left:0; width:0; height:1px; background:var(--accent); transition:width .35s cubic-bezier(.23,1,.32,1); }
+.nav-links a:hover { color:var(--white); } .nav-links a:hover::after { width:100%; }
+.nav-login { font-size:12px; font-weight:500; letter-spacing:.08em; text-transform:uppercase; color:var(--charcoal); background:var(--accent); padding:8px 22px; border-radius:100px; text-decoration:none; transition:background .3s,box-shadow .3s,transform .2s; }
+.nav-login:hover { background:var(--accent-l); box-shadow:0 0 24px var(--glow); transform:translateY(-1px); }
+
+/* FADE IN */
+.fi { opacity:0; transform:translateY(28px); transition:opacity .7s cubic-bezier(.23,1,.32,1), transform .7s cubic-bezier(.23,1,.32,1); }
+.fi.v { opacity:1; transform:translateY(0); }
+.fi.d1 { transition-delay:.08s; } .fi.d2 { transition-delay:.16s; } .fi.d3 { transition-delay:.24s; }
+.fi.d4 { transition-delay:.32s; } .fi.d5 { transition-delay:.40s; }
+
+/* ── HERO SOBRE ── */
+.hero-sobre {
+  padding-top:calc(var(--nav-h) + 80px);
+  padding-bottom:0;
+  position:relative;
+  overflow:hidden;
+  min-height:92vh;
+  display:flex;
+  flex-direction:column;
+  justify-content:center;
+}
+.hero-bg {
+  position:absolute; inset:0;
+  background:
+    radial-gradient(ellipse 80% 60% at 50% 30%, rgba(200,169,110,.06) 0%, transparent 65%),
+    radial-gradient(ellipse 40% 40% at 20% 80%, rgba(100,80,40,.04) 0%, transparent 60%);
+}
+.hero-grid-lines {
+  position:absolute; inset:0;
+  background-image:
+    linear-gradient(rgba(255,255,255,.018) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255,255,255,.018) 1px, transparent 1px);
+  background-size:80px 80px;
+  mask-image:radial-gradient(ellipse 100% 80% at 50% 50%, black, transparent 85%);
+}
+.hero-inner {
+  position:relative; z-index:2;
+  max-width:var(--max); margin:0 auto; padding:0 48px;
+  display:grid; grid-template-columns:1fr 1fr; gap:80px; align-items:center;
+}
+.hero-text { display:flex; flex-direction:column; gap:28px; }
+.hero-eyebrow { font-size:11px; font-weight:500; letter-spacing:.3em; color:var(--accent); text-transform:uppercase; display:flex; align-items:center; gap:12px; }
+.hero-eyebrow::before { content:''; display:block; width:28px; height:1px; background:var(--accent); opacity:.6; }
+.hero-title { font-family:var(--font-d); font-size:clamp(42px,5.5vw,72px); font-weight:800; letter-spacing:-.03em; line-height:1.0; }
+.hero-title em { font-style:normal; background:linear-gradient(135deg,var(--accent),var(--accent-l),var(--accent)); -webkit-background-clip:text; background-clip:text; -webkit-text-fill-color:transparent; }
+.hero-lead { font-size:17px; font-weight:300; line-height:1.8; color:var(--gray-300); max-width:480px; }
+.hero-cta-row { display:flex; gap:16px; align-items:center; flex-wrap:wrap; }
+.btn-primary { font-family:var(--font-b); font-size:12px; font-weight:500; letter-spacing:.1em; text-transform:uppercase; color:var(--charcoal); background:var(--accent); border:none; padding:14px 32px; border-radius:100px; cursor:none; text-decoration:none; display:inline-flex; align-items:center; gap:8px; transition:background .3s,box-shadow .3s,transform .25s; }
+.btn-primary:hover { background:var(--accent-l); box-shadow:0 8px 32px rgba(200,169,110,.35); transform:translateY(-2px); }
+.btn-primary svg { width:13px; height:13px; transition:transform .3s; } .btn-primary:hover svg { transform:translateX(3px); }
+.btn-ghost { font-family:var(--font-b); font-size:12px; font-weight:400; letter-spacing:.08em; text-transform:uppercase; color:var(--gray-300); text-decoration:none; display:inline-flex; align-items:center; gap:8px; transition:color .3s; }
+.btn-ghost:hover { color:var(--white); }
+
+/* hero visual */
+.hero-visual-box {
+  position:relative; display:flex; align-items:center; justify-content:center;
+  aspect-ratio:1;
+}
+.hero-ring { position:absolute; border-radius:50%; border:1px solid rgba(200,169,110,.1); }
+.hr1 { width:88%; height:88%; animation:spinR 28s linear infinite; }
+.hr2 { width:66%; height:66%; animation:spinR 20s linear infinite reverse; }
+.hr3 { width:42%; height:42%; animation:spinR 14s linear infinite; }
+@keyframes spinR { to { transform:rotate(360deg); } }
+.hero-logo-big {
+  font-family:var(--font-d); font-size:clamp(48px,7vw,96px); font-weight:800;
+  letter-spacing:.08em; text-transform:uppercase;
+  background:linear-gradient(135deg,rgba(200,169,110,.9),rgba(232,213,168,.6),rgba(200,169,110,.4));
+  -webkit-background-clip:text; background-clip:text; -webkit-text-fill-color:transparent;
+  position:relative; z-index:2;
+  animation:pulse 4s ease-in-out infinite;
+  text-align:center; line-height:1;
+}
+.hero-logo-big small { display:block; font-size:.28em; letter-spacing:.4em; opacity:.5; margin-top:6px; }
+@keyframes pulse { 0%,100%{filter:drop-shadow(0 0 20px rgba(200,169,110,.2));} 50%{filter:drop-shadow(0 0 40px rgba(200,169,110,.4));} }
+
+/* ── SECTION UTILITY ── */
+.section { max-width:var(--max); margin:0 auto; padding:100px 48px; }
+.section-divider { max-width:var(--max); margin:0 auto; padding:0 48px; }
+.divider { height:1px; background:linear-gradient(90deg,transparent,var(--border),transparent); }
+.sec-eyebrow { font-size:11px; font-weight:500; letter-spacing:.3em; color:var(--accent); text-transform:uppercase; margin-bottom:14px; display:flex; align-items:center; gap:12px; }
+.sec-eyebrow::before { content:''; display:block; width:20px; height:1px; background:var(--accent); opacity:.6; }
+.sec-title { font-family:var(--font-d); font-size:clamp(28px,3.5vw,46px); font-weight:800; letter-spacing:-.02em; line-height:1.15; margin-bottom:20px; }
+.sec-title em { font-style:normal; background:linear-gradient(135deg,var(--accent),var(--accent-l)); -webkit-background-clip:text; background-clip:text; -webkit-text-fill-color:transparent; }
+.sec-body { font-size:16px; font-weight:300; line-height:1.85; color:var(--gray-300); max-width:640px; }
+.sec-body + .sec-body { margin-top:16px; }
+
+/* ── NÚMEROS / STATS ── */
+.stats-strip {
+  background:rgba(255,255,255,.018); border-top:1px solid var(--border); border-bottom:1px solid var(--border);
+}
+.stats-inner { max-width:var(--max); margin:0 auto; padding:48px; display:grid; grid-template-columns:repeat(4,1fr); gap:2px; }
+.stat-block { padding:32px 24px; border-right:1px solid var(--border); text-align:center; transition:background .3s; }
+.stat-block:last-child { border-right:none; }
+.stat-block:hover { background:rgba(200,169,110,.04); }
+.stat-num { font-family:var(--font-d); font-size:clamp(36px,4vw,56px); font-weight:800; letter-spacing:-.03em; color:var(--white); line-height:1; }
+.stat-num em { font-style:normal; color:var(--accent); }
+.stat-label { font-size:11px; font-weight:400; letter-spacing:.2em; text-transform:uppercase; color:var(--gray-500); margin-top:10px; }
+.stat-desc { font-size:12px; font-weight:300; color:var(--gray-700); margin-top:6px; line-height:1.5; }
+
+/* ── MISSÃO / VISÃO / VALORES ── */
+.mvv-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:2px; margin-top:48px; }
+.mvv-card { background:var(--card-bg); border:1px solid var(--border); padding:40px 36px; transition:background .35s, border-color .35s; position:relative; overflow:hidden; }
+.mvv-card::before { content:''; position:absolute; top:0; left:0; right:0; height:2px; background:linear-gradient(90deg,transparent,var(--accent),transparent); opacity:0; transition:opacity .4s; }
+.mvv-card:hover { background:rgba(200,169,110,.04); border-color:rgba(200,169,110,.2); }
+.mvv-card:hover::before { opacity:1; }
+.mvv-icon { width:48px; height:48px; border:1px solid rgba(200,169,110,.25); border-radius:12px; display:flex; align-items:center; justify-content:center; color:var(--accent); margin-bottom:24px; transition:border-color .3s, box-shadow .3s; }
+.mvv-card:hover .mvv-icon { border-color:var(--accent); box-shadow:0 0 16px var(--glow); }
+.mvv-title { font-family:var(--font-d); font-size:20px; font-weight:700; letter-spacing:-.01em; color:var(--white); margin-bottom:14px; }
+.mvv-text { font-size:14px; font-weight:300; line-height:1.8; color:var(--gray-500); }
+
+/* ── HISTÓRIA TIMELINE ── */
+.timeline { margin-top:56px; display:flex; flex-direction:column; gap:0; position:relative; }
+.timeline::before { content:''; position:absolute; left:0; top:0; bottom:0; width:1px; background:linear-gradient(to bottom, transparent, var(--accent-d), var(--accent), var(--accent-d), transparent); opacity:.4; }
+.tl-item { display:grid; grid-template-columns:140px 1fr; gap:40px; padding:40px 0 40px 40px; border-bottom:1px solid var(--border2); position:relative; }
+.tl-item:last-child { border-bottom:none; }
+.tl-item::before { content:''; position:absolute; left:-4px; top:48px; width:9px; height:9px; border-radius:50%; background:var(--accent); box-shadow:0 0 12px var(--glow); }
+.tl-year { font-family:var(--font-d); font-size:28px; font-weight:800; color:var(--accent); letter-spacing:-.02em; line-height:1; padding-top:4px; }
+.tl-year small { display:block; font-size:11px; font-weight:500; letter-spacing:.2em; text-transform:uppercase; color:var(--gray-700); margin-top:4px; }
+.tl-content {}
+.tl-title { font-family:var(--font-d); font-size:18px; font-weight:700; color:var(--white); margin-bottom:10px; letter-spacing:-.01em; }
+.tl-text { font-size:14px; font-weight:300; line-height:1.8; color:var(--gray-500); }
+.tl-chips { display:flex; gap:8px; flex-wrap:wrap; margin-top:14px; }
+.tl-chip { font-size:9px; font-weight:600; letter-spacing:.15em; text-transform:uppercase; padding:4px 10px; background:rgba(200,169,110,.08); border:1px solid rgba(200,169,110,.2); border-radius:100px; color:var(--accent); }
+
+/* ── TECNOLOGIA ── */
+.tech-grid { display:grid; grid-template-columns:repeat(2,1fr); gap:2px; margin-top:48px; }
+.tech-card { background:var(--card-bg); border:1px solid var(--border); padding:36px 32px; display:flex; gap:24px; transition:background .35s, border-color .35s; }
+.tech-card:hover { background:rgba(200,169,110,.03); border-color:rgba(200,169,110,.18); }
+.tech-icon { width:44px; height:44px; flex-shrink:0; border:1px solid rgba(200,169,110,.2); border-radius:10px; display:flex; align-items:center; justify-content:center; color:var(--accent); }
+.tech-info {}
+.tech-title { font-family:var(--font-d); font-size:16px; font-weight:700; color:var(--white); margin-bottom:8px; }
+.tech-text { font-size:13px; font-weight:300; line-height:1.7; color:var(--gray-500); }
+
+/* ── EQUIPE ── */
+.team-grid { display:grid; grid-template-columns:repeat(4,1fr); gap:2px; margin-top:48px; }
+.team-card { background:var(--card-bg); border:1px solid var(--border); padding:32px 24px; text-align:center; transition:background .35s, border-color .35s, transform .35s cubic-bezier(.23,1,.32,1); position:relative; overflow:hidden; }
+.team-card::before { content:''; position:absolute; top:0; left:0; right:0; height:1px; background:linear-gradient(90deg,transparent,var(--accent),transparent); opacity:0; transition:opacity .4s; }
+.team-card:hover { background:rgba(200,169,110,.04); border-color:rgba(200,169,110,.2); transform:translateY(-4px); }
+.team-card:hover::before { opacity:1; }
+.team-avatar { width:72px; height:72px; border-radius:50%; border:2px solid rgba(200,169,110,.25); margin:0 auto 18px; display:flex; align-items:center; justify-content:center; font-family:var(--font-d); font-size:22px; font-weight:800; color:var(--accent); background:rgba(200,169,110,.06); transition:border-color .3s, box-shadow .3s; }
+.team-card:hover .team-avatar { border-color:var(--accent); box-shadow:0 0 20px var(--glow); }
+.team-name { font-family:var(--font-d); font-size:15px; font-weight:700; color:var(--white); margin-bottom:4px; }
+.team-role { font-size:11px; font-weight:500; letter-spacing:.15em; text-transform:uppercase; color:var(--accent); opacity:.7; margin-bottom:12px; }
+.team-bio { font-size:12px; font-weight:300; line-height:1.7; color:var(--gray-500); }
+
+/* ── VALORES ── */
+.values-list { display:grid; grid-template-columns:repeat(2,1fr); gap:24px; margin-top:48px; }
+.value-item { display:flex; gap:20px; align-items:flex-start; padding:28px; background:var(--card-bg); border:1px solid var(--border); border-radius:12px; transition:background .3s, border-color .3s; }
+.value-item:hover { background:rgba(200,169,110,.04); border-color:rgba(200,169,110,.18); }
+.value-num { font-family:var(--font-d); font-size:32px; font-weight:800; color:rgba(200,169,110,.2); line-height:1; flex-shrink:0; width:44px; }
+.value-content {}
+.value-title { font-family:var(--font-d); font-size:16px; font-weight:700; color:var(--white); margin-bottom:8px; }
+.value-text { font-size:13px; font-weight:300; line-height:1.7; color:var(--gray-500); }
+
+/* ── TECNOLOGIA DE FABRICAÇÃO ── */
+.process-steps { display:grid; grid-template-columns:repeat(5,1fr); gap:0; margin-top:48px; position:relative; }
+.process-steps::before { content:''; position:absolute; top:32px; left:10%; right:10%; height:1px; background:linear-gradient(90deg,transparent,rgba(200,169,110,.3),rgba(200,169,110,.3),transparent); }
+.step { text-align:center; padding:0 16px; position:relative; }
+.step-num { width:64px; height:64px; border-radius:50%; border:1px solid rgba(200,169,110,.3); background:var(--card-bg); display:flex; align-items:center; justify-content:center; font-family:var(--font-d); font-size:20px; font-weight:800; color:var(--accent); margin:0 auto 20px; position:relative; z-index:1; transition:border-color .3s, box-shadow .3s; }
+.step:hover .step-num { border-color:var(--accent); box-shadow:0 0 20px var(--glow); }
+.step-title { font-family:var(--font-d); font-size:13px; font-weight:700; color:var(--white); margin-bottom:8px; }
+.step-text { font-size:11px; font-weight:300; line-height:1.6; color:var(--gray-500); }
+
+/* ── CERTIFICAÇÕES ── */
+.certs-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:2px; margin-top:48px; }
+.cert-card { background:var(--card-bg); border:1px solid var(--border); padding:32px; display:flex; align-items:center; gap:20px; transition:background .3s, border-color .3s; }
+.cert-card:hover { background:rgba(200,169,110,.03); border-color:rgba(200,169,110,.18); }
+.cert-badge-box { width:52px; height:52px; border-radius:12px; background:rgba(200,169,110,.08); border:1px solid rgba(200,169,110,.2); display:flex; align-items:center; justify-content:center; flex-shrink:0; color:var(--accent); font-family:var(--font-d); font-size:11px; font-weight:800; letter-spacing:.05em; text-align:center; line-height:1.2; }
+.cert-info {}
+.cert-name { font-family:var(--font-d); font-size:14px; font-weight:700; color:var(--white); margin-bottom:4px; }
+.cert-desc { font-size:12px; font-weight:300; color:var(--gray-500); line-height:1.5; }
+
+/* ── PARCEIROS ── */
+.partners-strip { background:rgba(255,255,255,.015); border-top:1px solid var(--border); border-bottom:1px solid var(--border); padding:48px; }
+.partners-inner { max-width:var(--max); margin:0 auto; }
+.partners-title { font-size:11px; font-weight:500; letter-spacing:.3em; text-transform:uppercase; color:var(--gray-700); text-align:center; margin-bottom:32px; }
+.partners-logos { display:grid; grid-template-columns:repeat(6,1fr); gap:2px; }
+.partner-box { background:var(--card-bg); border:1px solid var(--border); padding:24px 20px; display:flex; align-items:center; justify-content:center; transition:background .3s, border-color .3s; }
+.partner-box:hover { background:rgba(200,169,110,.04); border-color:rgba(200,169,110,.18); }
+.partner-name { font-family:var(--font-d); font-size:13px; font-weight:700; letter-spacing:.08em; color:var(--gray-700); text-transform:uppercase; transition:color .3s; }
+.partner-box:hover .partner-name { color:var(--accent); }
+
+/* ── CONTATO CTA ── */
+.cta-section { background:rgba(200,169,110,.04); border-top:1px solid rgba(200,169,110,.1); border-bottom:1px solid rgba(200,169,110,.1); }
+.cta-inner { max-width:var(--max); margin:0 auto; padding:80px 48px; display:grid; grid-template-columns:1fr auto; gap:48px; align-items:center; }
+.cta-text {}
+.cta-title { font-family:var(--font-d); font-size:clamp(24px,3vw,38px); font-weight:800; letter-spacing:-.02em; color:var(--white); margin-bottom:12px; }
+.cta-sub { font-size:15px; font-weight:300; color:var(--gray-500); line-height:1.6; }
+.cta-buttons { display:flex; gap:12px; flex-shrink:0; }
+
+/* FOOTER */
+footer { border-top:1px solid var(--border); padding:36px 48px; display:flex; align-items:center; justify-content:space-between; }
+.footer-logo { font-family:var(--font-d); font-size:16px; font-weight:800; letter-spacing:.12em; text-transform:uppercase; }
+.footer-logo span { color:var(--accent); }
+.footer-copy { font-size:12px; color:var(--gray-700); }
+
+/* RESPONSIVE */
+@media(max-width:1000px){
+  .hero-inner{ grid-template-columns:1fr; } .hero-visual-box{ display:none; }
+  .mvv-grid,.team-grid,.tech-grid,.certs-grid{ grid-template-columns:repeat(2,1fr); }
+  .stats-inner{ grid-template-columns:repeat(2,1fr); }
+  .process-steps{ grid-template-columns:repeat(3,1fr); }
+  .process-steps::before{ display:none; }
+  .partners-logos{ grid-template-columns:repeat(3,1fr); }
+  .values-list{ grid-template-columns:1fr; }
+  .cta-inner{ grid-template-columns:1fr; }
+}
+@media(max-width:700px){
+  nav{ padding:0 20px; } .nav-links{ display:none; }
+  .section{ padding:64px 20px; }
+  .mvv-grid,.team-grid,.tech-grid,.certs-grid,.stats-inner{ grid-template-columns:1fr; }
+  .tl-item{ grid-template-columns:80px 1fr; gap:20px; padding-left:28px; }
+  .partners-logos{ grid-template-columns:repeat(2,1fr); }
+  footer{ padding:28px 20px; flex-direction:column; gap:12px; text-align:center; }
+}
+</style>
+</head>
+<body>
+
+<div class="cur" id="cur"></div>
+<div class="curR" id="curR"></div>
+
+<!-- NAV -->
+<nav>
+  <a href="/" class="nav-logo" th:href="@{/}">NEX<span>VAULT</span></a>
+  <ul class="nav-links">
+    <li><a href="#" th:href="@{/}">Home</a></li>
+    <li><a href="#" th:href="@{/produtos}">Produtos</a></li>
+    <li><a href="#" th:href="@{/destaques}">Destaques</a></li>
+    <li><a href="#" th:href="@{/experiencias}">Experiências</a></li>
+    <li><a href="#" th:href="@{/sobre}" style="color:var(--white)">Sobre</a></li>
+    <li><a href="#" th:href="@{/FAQ}">FAQ</a></li>
+  </ul>
+  <a class="nav-login" th:href="@{/singin}">Login</a>
+</nav>
+
+<!-- ══════════════════════════════
+     HERO
+════════════════════════════════ -->
+<section class="hero-sobre">
+  <div class="hero-bg"></div>
+  <div class="hero-grid-lines"></div>
+  <div class="hero-inner">
+
+    <div class="hero-text">
+      <p class="hero-eyebrow fi">Fundada em 2018 · Brasília, Brasil</p>
+      <h1 class="hero-title fi d1">A empresa por trás do<br><em>armazenamento</em><br>do futuro.</h1>
+      <p class="hero-lead fi d2">A NexVault nasceu da convicção de que hardware premium não precisa ser acessível apenas a grandes corporações. Construímos tecnologia de armazenamento de classe mundial para criadores, profissionais e entusiastas que exigem o melhor.</p>
+      <div class="hero-cta-row fi d3">
+        <a href="#missao" class="btn-primary">
+          Nossa Missão
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+        </a>
+        <a href="#historia" class="btn-ghost">
+          Ver nossa história
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+        </a>
+      </div>
+    </div>
+
+    <div class="hero-visual-box fi d2">
+      <div class="hero-ring hr1"></div>
+      <div class="hero-ring hr2"></div>
+      <div class="hero-ring hr3"></div>
+      <div class="hero-logo-big">NEX<br>VAULT<small>since 2018</small></div>
+    </div>
+
+  </div>
+</section>
+
+<!-- ══════════════════════════════
+     STATS
+════════════════════════════════ -->
+<div class="stats-strip">
+  <div class="stats-inner">
+    <div class="stat-block fi">
+      <div class="stat-num">300<em>+</em></div>
+      <div class="stat-label">Produtos no catálogo</div>
+      <div class="stat-desc">SSDs, discos, mídias, hubs e acessórios</div>
+    </div>
+    <div class="stat-block fi d1">
+      <div class="stat-num">48<em>k</em></div>
+      <div class="stat-label">Clientes satisfeitos</div>
+      <div class="stat-desc">Brasil e mercado internacional</div>
+    </div>
+    <div class="stat-block fi d2">
+      <div class="stat-num">4<em>.9</em></div>
+      <div class="stat-label">Avaliação média</div>
+      <div class="stat-desc">Baseada em +120 mil avaliações verificadas</div>
+    </div>
+    <div class="stat-block fi d3">
+      <div class="stat-num">7<em>+</em></div>
+      <div class="stat-label">Anos de inovação</div>
+      <div class="stat-desc">Desde 2018 redefinindo o padrão</div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════
+     MISSÃO / VISÃO / VALORES
+════════════════════════════════ -->
+<section class="section" id="missao">
+  <div class="fi">
+    <p class="sec-eyebrow">Propósito</p>
+    <h2 class="sec-title">O que nos <em>move</em></h2>
+    <p class="sec-body">Acreditamos que a tecnologia de armazenamento é a espinha dorsal de tudo o que criamos, trabalhamos e preservamos no mundo digital. Cada produto NexVault é projetado com uma pergunta central: <em>como podemos tornar isso mais rápido, mais seguro e mais duradouro?</em></p>
+  </div>
+
+  <div class="mvv-grid">
+
+    <div class="mvv-card fi d1">
+      <div class="mvv-icon">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="12" r="10"/><path d="M12 8v4l3 3"/></svg>
+      </div>
+      <div class="mvv-title">Missão</div>
+      <div class="mvv-text">Democratizar o acesso a hardware de armazenamento premium, combinando engenharia de ponta com preços justos e suporte técnico de excelência para todo o Brasil.</div>
+    </div>
+
+    <div class="mvv-card fi d2">
+      <div class="mvv-icon">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+      </div>
+      <div class="mvv-title">Visão</div>
+      <div class="mvv-text">Ser a marca de armazenamento mais confiada por profissionais criativos, desenvolvedores e entusiastas de tecnologia na América Latina até 2030, reconhecida pela qualidade intransigente.</div>
+    </div>
+
+    <div class="mvv-card fi d3">
+      <div class="mvv-icon">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+      </div>
+      <div class="mvv-title">Propósito</div>
+      <div class="mvv-text">Cada byte armazenado representa uma criação, uma memória ou um negócio. Nossa responsabilidade é garantir que esses dados estejam sempre seguros, acessíveis e protegidos para as próximas gerações.</div>
+    </div>
+
+  </div>
+</section>
+
+<div class="section-divider"><div class="divider"></div></div>
+
+<!-- ══════════════════════════════
+     HISTÓRIA TIMELINE
+════════════════════════════════ -->
+<section class="section" id="historia">
+  <div class="fi">
+    <p class="sec-eyebrow">Trajetória</p>
+    <h2 class="sec-title">Nossa <em>história</em></h2>
+    <p class="sec-body">De uma garagem em Brasília a uma das marcas mais respeitadas de armazenamento do Brasil. Cada etapa foi construída com determinação, engenharia séria e foco absoluto no cliente.</p>
+  </div>
+
+  <div class="timeline fi d1">
+
+    <div class="tl-item">
+      <div class="tl-year">2018<small>Fundação</small></div>
+      <div class="tl-content">
+        <div class="tl-title">O início — "Por que o bom hardware custa tão caro?"</div>
+        <div class="tl-text">Anderson e dois engenheiros fundam a NexVault em Brasília com uma missão clara: criar SSDs de alto desempenho com preço acessível ao mercado brasileiro. O primeiro protótipo, o NX-1, alcança 2.800 MB/s de leitura usando componentes importados diretamente do fabricante — sem intermediários.</div>
+        <div class="tl-chips">
+          <span class="tl-chip">Fundação</span><span class="tl-chip">Primeiro protótipo</span><span class="tl-chip">Brasília, DF</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="tl-item">
+      <div class="tl-year">2019<small>Primeiro produto</small></div>
+      <div class="tl-content">
+        <div class="tl-title">Lançamento do NX-3 Lite — 500 unidades esgotadas em 72h</div>
+        <div class="tl-text">O primeiro SSD comercial NexVault, o NX-3 Lite 512GB, é lançado em pré-venda exclusiva. O estoque inicial de 500 unidades se esgota em 72 horas. A repercussão nas comunidades tech brasileiras confirma que existe demanda por hardware premium com procedência e suporte local.</div>
+        <div class="tl-chips">
+          <span class="tl-chip">NX-3 Lite</span><span class="tl-chip">500 unidades</span><span class="tl-chip">SATA III</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="tl-item">
+      <div class="tl-year">2020<small>Expansão</small></div>
+      <div class="tl-content">
+        <div class="tl-title">Linha NVMe e expansão para discos externos</div>
+        <div class="tl-text">Com a adoção massiva de NVMe no mercado, a NexVault lança sua primeira linha PCIe Gen3. Paralelamente, adquire um parceiro fabricante de gabinetes para iniciar a linha NX-Drive — discos externos portáteis com foco em criadores de conteúdo. A equipe cresce para 18 pessoas.</div>
+        <div class="tl-chips">
+          <span class="tl-chip">NVMe Gen3</span><span class="tl-chip">NX-Drive</span><span class="tl-chip">18 colaboradores</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="tl-item">
+      <div class="tl-year">2021<small>Certificações</small></div>
+      <div class="tl-content">
+        <div class="tl-title">Certificação ANATEL e entrada no varejo físico</div>
+        <div class="tl-text">A NexVault obtém a certificação ANATEL para toda a linha de produtos, abrindo as portas para distribuição em redes de varejo físico em 12 estados. Lançamento do NX-5 Core NVMe Gen3, que se torna o SSD mais vendido da empresa por 18 meses consecutivos.</div>
+        <div class="tl-chips">
+          <span class="tl-chip">ANATEL</span><span class="tl-chip">Varejo físico</span><span class="tl-chip">12 estados</span><span class="tl-chip">NX-5 Core</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="tl-item">
+      <div class="tl-year">2022<small>PCIe Gen4</small></div>
+      <div class="tl-content">
+        <div class="tl-title">Geração 4 e parceria com OEM asiático</div>
+        <div class="tl-text">A NexVault firma parceria estratégica com um fabricante taiwanês de controladores NVMe customizados, permitindo o desenvolvimento do NX-7 Pro com PCIe Gen4 e 6.500 MB/s de leitura. É o primeiro SSD brasileiro a superar a barreira dos 6 GB/s. A empresa fecha o ano com 12 mil clientes ativos.</div>
+        <div class="tl-chips">
+          <span class="tl-chip">PCIe Gen4</span><span class="tl-chip">6.500 MB/s</span><span class="tl-chip">Parceria OEM Taiwan</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="tl-item">
+      <div class="tl-year">2023<small>Thunderbolt 4</small></div>
+      <div class="tl-content">
+        <div class="tl-title">Linha de acessórios e hubs Thunderbolt 4</div>
+        <div class="tl-text">Lançamento da linha NX-Hub com certificação oficial Thunderbolt 4 da Intel — a primeira marca brasileira a obter tal certificação. A linha de cabos NX-Cable é introduzida, completando o ecossistema NexVault. A equipe atinge 42 colaboradores entre engenharia, suporte e logística.</div>
+        <div class="tl-chips">
+          <span class="tl-chip">TB4 Certificado</span><span class="tl-chip">NX-Hub</span><span class="tl-chip">42 colaboradores</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="tl-item">
+      <div class="tl-year">2024<small>Gen5</small></div>
+      <div class="tl-content">
+        <div class="tl-title">PCIe 5.0 — 7.400 MB/s e o NX-9 Ultra</div>
+        <div class="tl-text">O lançamento do NX-9 Ultra 2TB com PCIe 5.0 marca o ingresso da NexVault na geração de SSDs mais rápidos do mundo. Com controlador proprietário NX-C5 e NAND 3D de 232 camadas, o produto recebe o prêmio de Melhor SSD Custo-Benefício do Brasil pela revista PC Master. A plataforma digital supera 48 mil clientes ativos.</div>
+        <div class="tl-chips">
+          <span class="tl-chip">PCIe 5.0</span><span class="tl-chip">7.400 MB/s</span><span class="tl-chip">NX-9 Ultra</span><span class="tl-chip">48k clientes</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="tl-item">
+      <div class="tl-year">2025<small>Hoje</small></div>
+      <div class="tl-content">
+        <div class="tl-title">300 produtos, nova plataforma e expansão internacional</div>
+        <div class="tl-text">Com um catálogo de 300 produtos cobrindo SSDs, discos externos, pen drives, cartões de memória, mídias ópticas, hubs e cabos, a NexVault inicia sua expansão para o mercado latino-americano. O lançamento desta nova plataforma digital marca o próximo capítulo — mais rápida, mais rica em informação e totalmente integrada com Spring Boot.</div>
+        <div class="tl-chips">
+          <span class="tl-chip">300 produtos</span><span class="tl-chip">Expansão LATAM</span><span class="tl-chip">Spring Boot</span><span class="tl-chip">Nova plataforma</span>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<div class="section-divider"><div class="divider"></div></div>
+
+<!-- ══════════════════════════════
+     TECNOLOGIA
+════════════════════════════════ -->
+<section class="section">
+  <div class="fi">
+    <p class="sec-eyebrow">Engenharia</p>
+    <h2 class="sec-title">A tecnologia por <em>dentro</em></h2>
+    <p class="sec-body">Cada produto NexVault passa por um processo rigoroso de seleção de componentes, validação térmica e testes de durabilidade antes de chegar ao cliente. Não vendemos peças — vendemos soluções de armazenamento.</p>
+  </div>
+
+  <div class="tech-grid">
+
+    <div class="tech-card fi d1">
+      <div class="tech-icon">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg>
+      </div>
+      <div class="tech-info">
+        <div class="tech-title">Controladores Proprietários NX-C</div>
+        <div class="tech-text">A linha NX-C de controladores NVMe foi desenvolvida em parceria com engenheiros taiwaneses, permitindo otimizações de firmware exclusivas para o mercado brasileiro — incluindo correção de erros ECC avançada e gerenciamento térmico adaptativo.</div>
+      </div>
+    </div>
+
+    <div class="tech-card fi d2">
+      <div class="tech-icon">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/></svg>
+      </div>
+      <div class="tech-info">
+        <div class="tech-title">NAND 3D de Última Geração</div>
+        <div class="tech-text">Todos os SSDs da linha NX-7 e NX-9 utilizam NAND 3D TLC de 232 camadas, produzida pelos maiores fabricantes mundiais (Micron, SK Hynix, Samsung). Isso garante densidade máxima, velocidade e vida útil superior a 1.400 TBW para modelos de 2TB.</div>
+      </div>
+    </div>
+
+    <div class="tech-card fi d3">
+      <div class="tech-icon">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+      </div>
+      <div class="tech-info">
+        <div class="tech-title">Criptografia AES-256 em Hardware</div>
+        <div class="tech-text">A criptografia AES-256 é implementada diretamente no controlador, garantindo proteção máxima sem qualquer impacto no desempenho. Todos os produtos da linha Pro e Ultra suportam TCG Opal 2.0 e Microsoft eDrive.</div>
+      </div>
+    </div>
+
+    <div class="tech-card fi d4">
+      <div class="tech-icon">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+      </div>
+      <div class="tech-info">
+        <div class="tech-title">NexVault Dashboard — Monitoramento Inteligente</div>
+        <div class="tech-text">O app NexVault Dashboard (Windows / macOS / Linux) oferece diagnóstico em tempo real: temperatura, saúde NAND, IOPS, latência e alertas preditivos. Integração com NAS e servidores via SNMP para uso corporativo.</div>
+      </div>
+    </div>
+
+    <div class="tech-card fi d1">
+      <div class="tech-icon">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="12" r="3"/><path d="M12 1v4M12 19v4M4.22 4.22l2.83 2.83M16.95 16.95l2.83 2.83M1 12h4M19 12h4M4.22 19.78l2.83-2.83M16.95 7.05l2.83-2.83"/></svg>
+      </div>
+      <div class="tech-info">
+        <div class="tech-title">Dissipação Térmica Passiva</div>
+        <div class="tech-text">O dissipador de alumínio aeroespacial da linha NX-9 foi projetado com canais de ar otimizados por CFD (Computational Fluid Dynamics), mantendo o SSD abaixo de 65°C mesmo em workloads de escrita sequencial contínua por 30 minutos.</div>
+      </div>
+    </div>
+
+    <div class="tech-card fi d2">
+      <div class="tech-icon">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M21 16V8a2 2 0 00-1-1.73l-7-4a2 2 0 00-2 0l-7 4A2 2 0 003 8v8a2 2 0 001 1.73l7 4a2 2 0 002 0l7-4A2 2 0 0021 16z"/></svg>
+      </div>
+      <div class="tech-info">
+        <div class="tech-title">Firmware NX-OS Atualizado OTA</div>
+        <div class="tech-text">O firmware NX-OS recebe atualizações automáticas via Over-the-Air através do NexVault Dashboard. Cada atualização traz melhorias de desempenho, correções de compatibilidade e novos recursos de segurança — sem necessidade de RMA ou envio do produto.</div>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<div class="section-divider"><div class="divider"></div></div>
+
+<!-- ══════════════════════════════
+     PROCESSO DE FABRICAÇÃO
+════════════════════════════════ -->
+<section class="section">
+  <div class="fi">
+    <p class="sec-eyebrow">Fabricação</p>
+    <h2 class="sec-title">Do chip ao <em>cliente</em></h2>
+    <p class="sec-body">Cada produto NexVault percorre um processo de qualidade rigoroso com 5 etapas antes de chegar às suas mãos. Zero compromissos em nenhuma delas.</p>
+  </div>
+
+  <div class="process-steps fi d1">
+    <div class="step">
+      <div class="step-num">01</div>
+      <div class="step-title">Seleção de Componentes</div>
+      <div class="step-text">Apenas chips NAND de grau A com BER inferior a 10⁻¹⁵ são aprovados para a linha NexVault.</div>
+    </div>
+    <div class="step">
+      <div class="step-num">02</div>
+      <div class="step-title">Montagem SMT</div>
+      <div class="step-text">Montagem em linhas SMT automatizadas com inspeção óptica 3D (AOI) em 100% das placas produzidas.</div>
+    </div>
+    <div class="step">
+      <div class="step-num">03</div>
+      <div class="step-title">Flash de Firmware</div>
+      <div class="step-text">Gravação do NX-OS e calibração de células NAND com testes de escrita/leitura em temperatura de -20°C a +85°C.</div>
+    </div>
+    <div class="step">
+      <div class="step-num">04</div>
+      <div class="step-title">Burn-in & Stress Test</div>
+      <div class="step-text">72 horas de escrita contínua sequencial e aleatória para detecção de falhas precoces antes do empacotamento.</div>
+    </div>
+    <div class="step">
+      <div class="step-num">05</div>
+      <div class="step-title">QA Final & Embalagem</div>
+      <div class="step-text">Inspeção visual, teste de velocidade final, lacre inviolável e embalagem reciclável com número de série rastreável.</div>
+    </div>
+  </div>
+</section>
+
+<div class="section-divider"><div class="divider"></div></div>
+
+<!-- ══════════════════════════════
+     VALORES
+════════════════════════════════ -->
+<section class="section">
+  <div class="fi">
+    <p class="sec-eyebrow">Cultura</p>
+    <h2 class="sec-title">Os valores que nos <em>definem</em></h2>
+    <p class="sec-body">Mais do que regras, nossos valores são decisões tomadas todos os dias por cada pessoa da equipe NexVault — da engenharia ao suporte ao cliente.</p>
+  </div>
+
+  <div class="values-list">
+    <div class="value-item fi d1">
+      <div class="value-num">01</div>
+      <div class="value-content">
+        <div class="value-title">Transparência absoluta</div>
+        <div class="value-text">Publicamos benchmarks reais, condições de garantia completas e não usamos métricas de marketing enganosas. Se nosso produto não é o melhor para o seu caso, vamos te dizer.</div>
+      </div>
+    </div>
+    <div class="value-item fi d2">
+      <div class="value-num">02</div>
+      <div class="value-content">
+        <div class="value-title">Qualidade sem negociação</div>
+        <div class="value-text">Preferimos lançar um produto 6 meses depois do prazo a lançar algo que não atenda nosso padrão. O NX-9 Ultra foi adiado duas vezes antes de estar pronto para nossos clientes.</div>
+      </div>
+    </div>
+    <div class="value-item fi d3">
+      <div class="value-num">03</div>
+      <div class="value-content">
+        <div class="value-title">Suporte de verdade</div>
+        <div class="value-text">Nosso suporte técnico é formado por engenheiros, não por roteiros de atendimento. Todo problema recebe uma resposta técnica real em até 4 horas úteis — em português.</div>
+      </div>
+    </div>
+    <div class="value-item fi d4">
+      <div class="value-num">04</div>
+      <div class="value-content">
+        <div class="value-title">Inovação com propósito</div>
+        <div class="value-text">Não adotamos tecnologias novas apenas por serem novas. Cada feature precisa resolver um problema real do cliente. PCIe 5.0 entrou porque os criadores de conteúdo 8K precisavam disso.</div>
+      </div>
+    </div>
+    <div class="value-item fi d1">
+      <div class="value-num">05</div>
+      <div class="value-content">
+        <div class="value-title">Sustentabilidade real</div>
+        <div class="value-text">100% das embalagens são feitas com material reciclado e reciclável. Nosso programa de recompra de produtos antigos garante descarte correto de componentes eletrônicos no Brasil.</div>
+      </div>
+    </div>
+    <div class="value-item fi d2">
+      <div class="value-num">06</div>
+      <div class="value-content">
+        <div class="value-title">Comunidade em primeiro lugar</div>
+        <div class="value-text">Os primeiros produtos NexVault foram vendidos para a comunidade tech brasileira. Eles ainda têm desconto vitalício, acesso beta a novos produtos e voz ativa no roadmap de desenvolvimento.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="section-divider"><div class="divider"></div></div>
+
+<!-- ══════════════════════════════
+     EQUIPE
+════════════════════════════════ -->
+<section class="section">
+  <div class="fi">
+    <p class="sec-eyebrow">Pessoas</p>
+    <h2 class="sec-title">Quem faz a <em>NexVault</em></h2>
+    <p class="sec-body">Uma equipe de 42 engenheiros, designers, especialistas em logística e atendimento, todos com uma obsessão em comum: fazer o melhor produto de armazenamento do Brasil.</p>
+  </div>
+
+  <div class="team-grid">
+
+    <div class="team-card fi d1">
+      <div class="team-avatar">AN</div>
+      <div class="team-name">Anderson Neves</div>
+      <div class="team-role">CEO &amp; Co-fundador</div>
+      <div class="team-bio">Engenheiro de hardware com 12 anos de experiência em projeto de PCBs e sistemas de armazenamento. Idealizador da linha NX-C de controladores proprietários.</div>
+    </div>
+
+    <div class="team-card fi d2">
+      <div class="team-avatar">RC</div>
+      <div class="team-name">Renata Carvalho</div>
+      <div class="team-role">CTO</div>
+      <div class="team-bio">Doutora em microeletrônica pela USP. Responsável pela arquitetura do firmware NX-OS e pelo programa de certificação Thunderbolt 4. Autora de 3 patentes em ECC para NAND.</div>
+    </div>
+
+    <div class="team-card fi d3">
+      <div class="team-avatar">FM</div>
+      <div class="team-name">Felipe Martins</div>
+      <div class="team-role">Head de Produto</div>
+      <div class="team-bio">Ex-engenheiro de produto na Kingston Technology. Na NexVault, lidera o roadmap de novos produtos, desde a pesquisa de mercado até o lançamento comercial.</div>
+    </div>
+
+    <div class="team-card fi d4">
+      <div class="team-avatar">JS</div>
+      <div class="team-name">Juliana Santos</div>
+      <div class="team-role">Head de Suporte Técnico</div>
+      <div class="team-bio">Especialista em diagnóstico de falhas em sistemas de armazenamento. Criou o processo de atendimento técnico da NexVault que garante resposta em até 4 horas úteis para qualquer cliente.</div>
+    </div>
+
+    <div class="team-card fi d1">
+      <div class="team-avatar">LO</div>
+      <div class="team-name">Lucas Oliveira</div>
+      <div class="team-role">Engenheiro de Firmware</div>
+      <div class="team-bio">Responsável pelo desenvolvimento do módulo de criptografia AES-256 e das rotinas de gerenciamento de desgaste NAND no NX-OS. Contribui com projetos open-source de NVMe Linux.</div>
+    </div>
+
+    <div class="team-card fi d2">
+      <div class="team-avatar">CB</div>
+      <div class="team-name">Camila Borges</div>
+      <div class="team-role">Designer de Produto</div>
+      <div class="team-bio">Formada em Design Industrial pela ESDI-UERJ. Responsável pela identidade visual e design industrial de toda a linha NexVault, incluindo o dissipador aerodinâmico do NX-9 Ultra.</div>
+    </div>
+
+    <div class="team-card fi d3">
+      <div class="team-avatar">PT</div>
+      <div class="team-name">Paulo Teixeira</div>
+      <div class="team-role">Gerente de Logística</div>
+      <div class="team-bio">15 anos em supply chain de eletrônicos. Estruturou a rede de distribuição NexVault para 12 estados e gerencia o processo de importação direta dos componentes asiáticos sem intermediários.</div>
+    </div>
+
+    <div class="team-card fi d4">
+      <div class="team-avatar">VR</div>
+      <div class="team-name">Vanessa Rocha</div>
+      <div class="team-role">Head de Marketing</div>
+      <div class="team-bio">Especialista em growth para marcas de tecnologia. Responsável pela estratégia digital que levou a NexVault de zero a 48 mil clientes ativos em 7 anos, com foco em comunidades tech autênticas.</div>
+    </div>
+
+  </div>
+</section>
+
+<div class="section-divider"><div class="divider"></div></div>
+
+<!-- ══════════════════════════════
+     CERTIFICAÇÕES
+════════════════════════════════ -->
+<section class="section">
+  <div class="fi">
+    <p class="sec-eyebrow">Conformidade</p>
+    <h2 class="sec-title">Certificações &amp; <em>Conformidades</em></h2>
+    <p class="sec-body">Todos os produtos NexVault passam por certificação obrigatória e voluntária nas principais normas internacionais e brasileiras, garantindo segurança, compatibilidade e conformidade legal.</p>
+  </div>
+
+  <div class="certs-grid fi d1">
+    <div class="cert-card">
+      <div class="cert-badge-box">ANATEL</div>
+      <div class="cert-info">
+        <div class="cert-name">ANATEL — Homologação Nacional</div>
+        <div class="cert-desc">Todos os produtos eletrônicos NexVault possuem homologação ANATEL válida, obrigatória para comercialização no Brasil.</div>
+      </div>
+    </div>
+    <div class="cert-card">
+      <div class="cert-badge-box">TB4<br>INTEL</div>
+      <div class="cert-info">
+        <div class="cert-name">Thunderbolt 4 — Certificado Intel</div>
+        <div class="cert-desc">A linha NX-Hub detém a certificação oficial Thunderbolt 4 da Intel, garantindo 40Gbps e compatibilidade total com dispositivos Apple e PC.</div>
+      </div>
+    </div>
+    <div class="cert-card">
+      <div class="cert-badge-box">CE</div>
+      <div class="cert-info">
+        <div class="cert-name">CE — Conformidade Europeia</div>
+        <div class="cert-desc">Certificação CE para exportação ao mercado europeu, atestando conformidade com as diretivas de segurança, saúde e meio ambiente da UE.</div>
+      </div>
+    </div>
+    <div class="cert-card">
+      <div class="cert-badge-box">RoHS</div>
+      <div class="cert-info">
+        <div class="cert-name">RoHS — Restrição de Substâncias</div>
+        <div class="cert-desc">Conformidade com a diretiva RoHS, garantindo ausência de chumbo, mercúrio, cádmio e outros materiais nocivos em todos os componentes.</div>
+      </div>
+    </div>
+    <div class="cert-card">
+      <div class="cert-badge-box">ISO<br>9001</div>
+      <div class="cert-info">
+        <div class="cert-name">ISO 9001:2015 — Gestão da Qualidade</div>
+        <div class="cert-desc">O processo de fabricação e controle de qualidade NexVault é certificado ISO 9001:2015, cobrindo do recebimento de componentes à entrega ao cliente.</div>
+      </div>
+    </div>
+    <div class="cert-card">
+      <div class="cert-badge-box">FCC</div>
+      <div class="cert-info">
+        <div class="cert-name">FCC — Mercado Norte-Americano</div>
+        <div class="cert-desc">Certificação FCC para exportação aos EUA, atestando que as emissões eletromagnéticas dos produtos NexVault estão dentro dos limites regulatórios americanos.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════════════════════
+     PARCEIROS
+════════════════════════════════ -->
+<div class="partners-strip fi">
+  <div class="partners-inner">
+    <div class="partners-title">Parceiros e fornecedores estratégicos</div>
+    <div class="partners-logos">
+      <div class="partner-box"><span class="partner-name">Micron</span></div>
+      <div class="partner-box"><span class="partner-name">SK Hynix</span></div>
+      <div class="partner-box"><span class="partner-name">Phison</span></div>
+      <div class="partner-box"><span class="partner-name">ASMedia</span></div>
+      <div class="partner-box"><span class="partner-name">Intel</span></div>
+      <div class="partner-box"><span class="partner-name">Realtek</span></div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════
+     CTA FINAL
+════════════════════════════════ -->
+<div class="cta-section fi">
+  <div class="cta-inner">
+    <div class="cta-text">
+      <div class="cta-title">Pronto para experimentar o melhor armazenamento do Brasil?</div>
+      <div class="cta-sub">Explore nosso catálogo completo com 300 produtos ou conheça os destaques selecionados pela equipe NexVault.</div>
+    </div>
+    <div class="cta-buttons">
+      <a href="#" class="btn-primary" th:href="@{/produtos}">
+        Ver Produtos
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+      </a>
+      <a href="#" class="btn-ghost" th:href="@{/destaques}">Ver Destaques</a>
+    </div>
+  </div>
+</div>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-logo">NEX<span>VAULT</span></div>
+  <div class="footer-copy">© 2025 NexVault Technology. Todos os direitos reservados.</div>
+</footer>
+
+<script>
+/* CURSOR */
+const cur=document.getElementById('cur'),curR=document.getElementById('curR');
+let mx=0,my=0,rx=0,ry=0;
+document.addEventListener('mousemove',e=>{mx=e.clientX;my=e.clientY;});
+(function animC(){rx+=(mx-rx)*.12;ry+=(my-ry)*.12;cur.style.left=mx+'px';cur.style.top=my+'px';curR.style.left=rx+'px';curR.style.top=ry+'px';requestAnimationFrame(animC);})();
+document.addEventListener('mouseover',e=>{
+  const h=e.target.closest('a,button,.mvv-card,.tech-card,.team-card,.cert-card,.value-item,.partner-box,.step,.tl-item,.stat-block');
+  cur.classList.toggle('h',!!h); curR.classList.toggle('h',!!h);
+});
+
+/* INTERSECTION OBSERVER — fade in */
+const io=new IntersectionObserver(entries=>{
+  entries.forEach(e=>{ if(e.isIntersecting) e.target.classList.add('v'); });
+},{threshold:.07});
+document.querySelectorAll('.fi').forEach(el=>io.observe(el));
+</script>
+</body>
+</html>

@@ -1,0 +1,434 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NEXVAULT — Publicação Descurtida</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700;800&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;1,9..40,300&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg:       #080a0e;
+    --bg-card:  #0d1018;
+    --bg-hover: #111520;
+    --border:   rgba(255,255,255,0.07);
+    --accent:   #c8a96e;
+    --accent2:  #e8c98e;
+    --text:     #eaeaea;
+    --muted:    #6b7280;
+    --muted2:   #9ca3af;
+    --danger:   #f87171;
+    --danger2:  rgba(248,113,113,0.08);
+    --danger3:  rgba(248,113,113,0.18);
+    --font-head: 'Syne', sans-serif;
+    --font-body: 'DM Sans', sans-serif;
+    --radius:   12px;
+    --radius-lg: 20px;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--font-body);
+    font-size: 15px;
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+    min-height: 100vh;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+  }
+
+  /* ── CURSOR ── */
+  .cursor {
+    position: fixed; width: 8px; height: 8px;
+    background: var(--accent); border-radius: 50%;
+    pointer-events: none; z-index: 9999;
+    transform: translate(-50%,-50%);
+    transition: transform .1s, background .2s;
+  }
+  .cursor-ring {
+    position: fixed; width: 32px; height: 32px;
+    border: 1px solid rgba(200,169,110,0.5); border-radius: 50%;
+    pointer-events: none; z-index: 9998;
+    transform: translate(-50%,-50%);
+    transition: transform .15s ease, width .3s, height .3s, border-color .3s;
+  }
+
+  /* ── NAV ── */
+  nav {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 1000;
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 20px 48px;
+    background: rgba(8,10,14,0.85);
+    backdrop-filter: blur(20px);
+    border-bottom: 1px solid var(--border);
+  }
+  .nav-logo {
+    font-family: var(--font-head);
+    font-size: 18px; font-weight: 800; letter-spacing: .12em;
+    text-decoration: none; color: var(--text);
+  }
+  .nav-logo span { color: var(--accent); }
+
+  /* ── BACKGROUND DECORATIVO ── */
+  .bg-glow-1 {
+    position: fixed; top: -200px; left: 50%;
+    transform: translateX(-50%);
+    width: 900px; height: 900px;
+    background: radial-gradient(circle, rgba(248,113,113,0.04) 0%, transparent 65%);
+    pointer-events: none; z-index: 0;
+  }
+  .bg-glow-2 {
+    position: fixed; bottom: -300px; right: -200px;
+    width: 700px; height: 700px;
+    background: radial-gradient(circle, rgba(200,169,110,0.05) 0%, transparent 65%);
+    pointer-events: none; z-index: 0;
+  }
+  .bg-grid {
+    position: fixed; inset: 0; z-index: 0; pointer-events: none;
+    background-image:
+      linear-gradient(rgba(255,255,255,0.018) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(255,255,255,0.018) 1px, transparent 1px);
+    background-size: 48px 48px;
+  }
+
+  /* ── WRAPPER CENTRAL ── */
+  .page-wrap {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 100px 24px 60px;
+    position: relative;
+    z-index: 1;
+  }
+
+  /* ── CARD PRINCIPAL ── */
+  .success-card {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 24px;
+    padding: 64px 72px;
+    max-width: 540px;
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    gap: 0;
+    position: relative;
+    overflow: hidden;
+    animation: cardIn .7s cubic-bezier(.22,.68,0,1.2) both;
+  }
+
+  .success-card::before {
+    content: '';
+    position: absolute; top: 0; left: 10%; right: 10%;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, rgba(248,113,113,0.5), transparent);
+  }
+
+  .success-card::after {
+    content: '';
+    position: absolute; top: -80px; left: 50%;
+    transform: translateX(-50%);
+    width: 320px; height: 320px;
+    background: radial-gradient(circle, rgba(248,113,113,0.06) 0%, transparent 65%);
+    pointer-events: none;
+  }
+
+  @keyframes cardIn {
+    from { opacity: 0; transform: translateY(32px) scale(.97); }
+    to   { opacity: 1; transform: translateY(0) scale(1); }
+  }
+
+  /* ── ÍCONE ── */
+  .icon-wrap {
+    width: 88px; height: 88px;
+    border-radius: 50%;
+    background: var(--danger2);
+    border: 1px solid rgba(248,113,113,0.22);
+    display: flex; align-items: center; justify-content: center;
+    position: relative; z-index: 1;
+    margin-bottom: 32px;
+    animation: iconPop .6s cubic-bezier(.22,.68,0,1.4) .25s both;
+  }
+
+  .icon-wrap::before {
+    content: '';
+    position: absolute; inset: -8px;
+    border-radius: 50%;
+    border: 1px solid rgba(248,113,113,0.1);
+    animation: ringPulse 2.4s ease-in-out infinite;
+  }
+  .icon-wrap::after {
+    content: '';
+    position: absolute; inset: -18px;
+    border-radius: 50%;
+    border: 1px solid rgba(248,113,113,0.05);
+    animation: ringPulse 2.4s ease-in-out .4s infinite;
+  }
+
+  @keyframes iconPop {
+    from { opacity: 0; transform: scale(.5); }
+    to   { opacity: 1; transform: scale(1); }
+  }
+  @keyframes ringPulse {
+    0%,100% { opacity: 1; transform: scale(1); }
+    50%     { opacity: .3; transform: scale(1.08); }
+  }
+
+  .icon-wrap svg {
+    width: 38px; height: 38px;
+    color: var(--danger);
+    animation: iconDrop .5s ease .55s both;
+  }
+  @keyframes iconDrop {
+    from { opacity: 0; transform: scale(.7) rotate(10deg); }
+    to   { opacity: 1; transform: scale(1) rotate(0deg); }
+  }
+
+  /* ── EYEBROW ── */
+  .eyebrow {
+    font-family: var(--font-head);
+    font-size: 10px; font-weight: 600;
+    letter-spacing: .22em; text-transform: uppercase;
+    color: var(--danger);
+    display: flex; align-items: center; gap: 8px;
+    margin-bottom: 14px;
+    animation: fadeUp .5s ease .35s both;
+    position: relative; z-index: 1;
+  }
+  .eyebrow::before, .eyebrow::after {
+    content: '';
+    width: 20px; height: 1px;
+    background: rgba(248,113,113,0.4);
+  }
+
+  /* ── TÍTULO ── */
+  .success-title {
+    font-family: var(--font-head);
+    font-size: clamp(28px, 4vw, 36px);
+    font-weight: 800;
+    line-height: 1.1;
+    letter-spacing: -.01em;
+    color: var(--text);
+    margin-bottom: 16px;
+    animation: fadeUp .5s ease .42s both;
+    position: relative; z-index: 1;
+  }
+  .success-title em {
+    font-style: normal;
+    background: linear-gradient(90deg, var(--danger), #fca5a5);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+
+  /* ── SUBTÍTULO ── */
+  .success-sub {
+    font-size: 13.5px;
+    color: var(--muted2);
+    line-height: 1.7;
+    max-width: 340px;
+    margin-bottom: 40px;
+    animation: fadeUp .5s ease .5s both;
+    position: relative; z-index: 1;
+    font-weight: 300;
+  }
+
+  /* ── DIVIDER ── */
+  .divider {
+    width: 100%; height: 1px;
+    background: linear-gradient(90deg, transparent, var(--border), transparent);
+    margin-bottom: 40px;
+    animation: fadeUp .4s ease .55s both;
+    position: relative; z-index: 1;
+  }
+
+  /* ── BOTÃO VOLTAR ── */
+  .btn-back {
+    display: inline-flex; align-items: center; gap: 10px;
+    background: transparent;
+    color: var(--text);
+    font-family: var(--font-head);
+    font-size: 13px; font-weight: 700;
+    letter-spacing: .08em; text-transform: uppercase;
+    text-decoration: none;
+    padding: 14px 32px;
+    border-radius: 10px;
+    border: 1px solid var(--border);
+    cursor: pointer;
+    transition: border-color .25s, background .25s, transform .25s, box-shadow .25s, color .25s;
+    animation: fadeUp .5s ease .62s both;
+    position: relative; z-index: 1;
+  }
+  .btn-back:hover {
+    border-color: var(--accent);
+    background: rgba(200,169,110,0.06);
+    transform: translateY(-2px);
+    box-shadow: 0 8px 24px rgba(200,169,110,0.1);
+    color: var(--accent);
+  }
+  .btn-back svg {
+    width: 15px; height: 15px;
+    transition: transform .25s;
+  }
+  .btn-back:hover svg { transform: translateX(-3px); }
+
+  /* ── PARTÍCULAS FLUTUANTES ── */
+  .particles {
+    position: fixed; inset: 0; pointer-events: none; z-index: 0; overflow: hidden;
+  }
+  .particle {
+    position: absolute;
+    border-radius: 50%;
+    opacity: 0;
+    animation: particleFly linear infinite;
+  }
+  @keyframes particleFly {
+    0%   { opacity: 0; transform: translateY(0) scale(0); }
+    10%  { opacity: .5; transform: translateY(-20px) scale(1); }
+    90%  { opacity: .15; }
+    100% { opacity: 0; transform: translateY(-180px) scale(.3); }
+  }
+
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(16px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  /* ── RODAPÉ ── */
+  footer {
+    position: relative; z-index: 1;
+    border-top: 1px solid var(--border);
+    padding: 24px 48px;
+    display: flex; align-items: center; justify-content: space-between;
+  }
+  .footer-logo {
+    font-family: var(--font-head); font-size: 15px; font-weight: 800;
+    letter-spacing: .12em; color: var(--text);
+  }
+  .footer-logo span { color: var(--accent); }
+  .footer-copy { font-size: 11px; color: var(--muted); }
+
+  @media (max-width: 600px) {
+    nav { padding: 16px 24px; }
+    .success-card { padding: 48px 28px; }
+    footer { padding: 20px 24px; flex-direction: column; gap: 6px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="cursor" id="cursor"></div>
+<div class="cursor-ring" id="cursorRing"></div>
+
+<!-- DECORATIVO -->
+<div class="bg-grid"></div>
+<div class="bg-glow-1"></div>
+<div class="bg-glow-2"></div>
+<div class="particles" id="particles"></div>
+
+<!-- NAV -->
+<nav>
+  <a href="/" class="nav-logo">NEX<span>VAULT</span></a>
+</nav>
+
+<!-- CONTEÚDO CENTRAL -->
+<div class="page-wrap">
+  <div class="success-card">
+
+    <!-- ícone de dislike -->
+    <div class="icon-wrap">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"
+           stroke-linecap="round" stroke-linejoin="round">
+        <path d="M10 15v4a3 3 0 0 0 3 3l4-9V2H5.72a2 2 0 0 0-2 1.7l-1.38 9a2 2 0 0 0 2 2.3H10z"/>
+        <path d="M17 2h2.67A2.31 2.31 0 0 1 22 4v7a2.31 2.31 0 0 1-2.33 2H17"/>
+      </svg>
+    </div>
+
+    <div class="eyebrow">Ação Registrada</div>
+
+    <h1 class="success-title">
+      Publicação<br><em>Descurtida!</em>
+    </h1>
+
+    <p class="success-sub">
+      Seu feedback foi registrado com sucesso.<br>
+      Obrigado por nos ajudar a melhorar o conteúdo da plataforma.
+    </p>
+
+    <div class="divider"></div>
+
+    <a th:href="@{../produtos}" class="btn-back">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+           stroke-linecap="round" stroke-linejoin="round">
+        <path d="M19 12H5M12 5l-7 7 7 7"/>
+      </svg>
+      Voltar
+    </a>
+
+  </div>
+</div>
+
+<!-- RODAPÉ -->
+<footer>
+  <div class="footer-logo">NEX<span>VAULT</span></div>
+  <div class="footer-copy">© 2025 NexVault Technology. Todos os direitos reservados.</div>
+</footer>
+
+<script>
+  /* ── CURSOR ── */
+  const cursor     = document.getElementById('cursor');
+  const cursorRing = document.getElementById('cursorRing');
+  let mx = 0, my = 0, rx = 0, ry = 0;
+  document.addEventListener('mousemove', e => {
+    mx = e.clientX; my = e.clientY;
+    cursor.style.left = mx + 'px';
+    cursor.style.top  = my + 'px';
+  });
+  (function animRing() {
+    rx += (mx - rx) * 0.12;
+    ry += (my - ry) * 0.12;
+    cursorRing.style.left = rx + 'px';
+    cursorRing.style.top  = ry + 'px';
+    requestAnimationFrame(animRing);
+  })();
+  document.querySelectorAll('a, button').forEach(el => {
+    el.addEventListener('mouseenter', () => {
+      cursorRing.style.width  = '52px';
+      cursorRing.style.height = '52px';
+      cursorRing.style.borderColor = 'rgba(200,169,110,0.8)';
+    });
+    el.addEventListener('mouseleave', () => {
+      cursorRing.style.width  = '32px';
+      cursorRing.style.height = '32px';
+      cursorRing.style.borderColor = 'rgba(200,169,110,0.5)';
+    });
+  });
+
+  /* ── PARTÍCULAS ── */
+  const container = document.getElementById('particles');
+  const colors = ['#f87171','#fca5a5','#c8a96e','#fb923c'];
+  for (let i = 0; i < 28; i++) {
+    const p = document.createElement('div');
+    p.className = 'particle';
+    p.style.cssText = `
+      left: ${Math.random() * 100}%;
+      top: ${60 + Math.random() * 40}%;
+      background: ${colors[Math.floor(Math.random() * colors.length)]};
+      width: ${2 + Math.random() * 3}px;
+      height: ${2 + Math.random() * 3}px;
+      animation-duration: ${3 + Math.random() * 5}s;
+      animation-delay: ${Math.random() * 4}s;
+      opacity: 0;
+    `;
+    container.appendChild(p);
+  }
+</script>
+</body>
+</html>

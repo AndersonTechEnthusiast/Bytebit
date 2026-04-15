@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NEXVAULT — Ver Usuário</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700;800&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;1,9..40,300&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #080808; --bg2: #0e0e0e; --bg3: #141414;
+    --border: rgba(255,255,255,0.07);
+    --accent: #c8a96e; --accent2: rgba(200,169,110,0.12); --accent3: rgba(200,169,110,0.06);
+    --text: #f0ece4; --muted: rgba(240,236,228,0.4);
+    --success: #5ce07a; --blue: #6ea8c8;
+  }
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: var(--bg); color: var(--text); font-family: 'DM Sans', sans-serif; min-height: 100vh; overflow-x: hidden; }
+  .cursor { width: 6px; height: 6px; background: var(--accent); border-radius: 50%; position: fixed; pointer-events: none; z-index: 9999; transform: translate(-50%,-50%); transition: transform .1s; }
+  .cursor-ring { width: 28px; height: 28px; border: 1px solid rgba(200,169,110,0.5); border-radius: 50%; position: fixed; pointer-events: none; z-index: 9998; transform: translate(-50%,-50%); transition: transform .15s ease; }
+  .topbar { height: 64px; border-bottom: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; padding: 0 48px; background: var(--bg2); position: sticky; top: 0; z-index: 50; }
+  .topbar-left { display: flex; align-items: center; gap: 20px; }
+  .topbar-logo { font-family: 'Syne', sans-serif; font-weight: 800; font-size: 16px; letter-spacing: .12em; color: var(--text); text-decoration: none; }
+  .topbar-logo span { color: var(--accent); }
+  .topbar-sep { width: 1px; height: 20px; background: var(--border); }
+  .topbar-title { font-family: 'Syne', sans-serif; font-size: 12px; letter-spacing: .1em; color: var(--muted); text-transform: uppercase; }
+  .topbar-title span { color: var(--accent); }
+  .badge-live { display: flex; align-items: center; gap: 6px; background: rgba(92,224,122,0.1); border: 1px solid rgba(92,224,122,0.2); border-radius: 20px; padding: 4px 10px; font-size: 11px; color: var(--success); font-family: 'Syne', sans-serif; letter-spacing: .06em; }
+  .badge-live::before { content: ''; width: 6px; height: 6px; background: var(--success); border-radius: 50%; animation: pulse 2s infinite; }
+  @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:.4} }
+  .content { max-width: 900px; margin: 0 auto; padding: 48px 24px 80px; }
+  .breadcrumb { display: flex; align-items: center; gap: 8px; margin-bottom: 32px; font-size: 12px; color: var(--muted); animation: fadeUp .4s ease both; }
+  .breadcrumb a { color: var(--muted); text-decoration: none; transition: color .2s; }
+  .breadcrumb a:hover { color: var(--accent); }
+  .breadcrumb span { color: var(--accent); }
+  .breadcrumb-sep { opacity: .4; }
+  .profile-hero { background: var(--bg2); border: 1px solid var(--border); border-radius: 20px; padding: 40px; margin-bottom: 20px; display: flex; align-items: center; gap: 36px; position: relative; overflow: hidden; animation: fadeUp .5s ease both; animation-delay: .05s; }
+  .profile-hero::before { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 2px; background: linear-gradient(90deg, transparent, var(--accent), transparent); }
+  .profile-hero::after { content: ''; position: absolute; top: -80px; right: -80px; width: 260px; height: 260px; background: radial-gradient(circle, rgba(200,169,110,0.05) 0%, transparent 70%); pointer-events: none; }
+  .profile-avatar-wrap { position: relative; flex-shrink: 0; }
+  .profile-avatar { width: 100px; height: 100px; border-radius: 50%; object-fit: cover; border: 2px solid rgba(200,169,110,0.3); background: var(--bg3); }
+  .profile-avatar-placeholder { width: 100px; height: 100px; border-radius: 50%; background: var(--accent3); border: 2px solid rgba(200,169,110,0.3); display: flex; align-items: center; justify-content: center; font-family: 'Syne', sans-serif; font-size: 34px; color: var(--accent); }
+  .online-dot { position: absolute; bottom: 4px; right: 4px; width: 18px; height: 18px; background: var(--success); border: 2px solid var(--bg2); border-radius: 50%; }
+  .profile-info { flex: 1; min-width: 0; }
+  .profile-eyebrow { font-size: 10px; letter-spacing: .2em; text-transform: uppercase; color: var(--accent); font-family: 'Syne', sans-serif; margin-bottom: 6px; }
+  .profile-nome { font-family: 'Syne', sans-serif; font-size: 28px; font-weight: 700; letter-spacing: -.01em; margin-bottom: 4px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .profile-email { font-size: 13px; color: var(--muted); margin-bottom: 16px; }
+  .profile-badges { display: flex; gap: 8px; flex-wrap: wrap; }
+  .badge { display: inline-flex; align-items: center; gap: 6px; border-radius: 20px; padding: 5px 14px; font-size: 10.5px; font-family: 'Syne', sans-serif; letter-spacing: .08em; font-weight: 600; border: 1px solid transparent; }
+  .badge::before { content: ''; width: 5px; height: 5px; border-radius: 50%; }
+  .badge-USUARIO { background: rgba(255,255,255,0.04); border-color: rgba(255,255,255,0.08); color: var(--muted); }
+  .badge-USUARIO::before { background: var(--muted); }
+  .badge-PUBLICANTE { background: rgba(110,168,200,0.1); border-color: rgba(110,168,200,0.25); color: var(--blue); }
+  .badge-PUBLICANTE::before { background: var(--blue); }
+  .badge-ADMIN { background: var(--accent2); border-color: rgba(200,169,110,0.3); color: var(--accent); }
+  .badge-ADMIN::before { background: var(--accent); }
+  .badge-neutral { background: rgba(255,255,255,0.04); border-color: var(--border); color: var(--muted); }
+  .badge-neutral::before { display: none; }
+  .profile-id { margin-left: auto; font-family: 'Syne', sans-serif; font-size: 11px; color: var(--muted); letter-spacing: .1em; background: rgba(255,255,255,0.03); border: 1px solid var(--border); border-radius: 8px; padding: 8px 16px; white-space: nowrap; align-self: flex-start; }
+  .profile-id strong { color: var(--accent); font-size: 14px; display: block; margin-top: 2px; font-family: 'Syne', sans-serif; }
+  .info-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 16px; }
+  .card { background: var(--bg2); border: 1px solid var(--border); border-radius: 16px; padding: 28px; animation: fadeUp .5s ease both; transition: border-color .3s; }
+  .card:hover { border-color: rgba(200,169,110,0.18); }
+  .card-title { font-family: 'Syne', sans-serif; font-size: 10px; letter-spacing: .18em; text-transform: uppercase; color: var(--muted); margin-bottom: 20px; display: flex; align-items: center; gap: 8px; }
+  .card-title svg { color: var(--accent); }
+  .info-row { display: flex; align-items: center; justify-content: space-between; padding: 11px 0; border-bottom: 1px solid rgba(255,255,255,0.04); }
+  .info-row:last-child { border-bottom: none; padding-bottom: 0; }
+  .info-row:first-of-type { padding-top: 0; }
+  .info-label { font-size: 12px; color: var(--muted); }
+  .info-value { font-size: 13px; font-weight: 500; text-align: right; max-width: 60%; word-break: break-all; }
+  .info-value.accent { color: var(--accent); font-family: 'Syne', sans-serif; }
+  .info-value.muted { color: var(--muted); font-weight: 400; font-style: italic; }
+  .info-value.green { color: var(--success); }
+  .storage-card { background: var(--bg2); border: 1px solid var(--border); border-radius: 16px; padding: 28px; margin-bottom: 16px; animation: fadeUp .5s ease both; animation-delay: .3s; transition: border-color .3s; }
+  .storage-card:hover { border-color: rgba(200,169,110,0.18); }
+  .storage-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 24px; }
+  .storage-title { font-family: 'Syne', sans-serif; font-size: 10px; letter-spacing: .18em; text-transform: uppercase; color: var(--muted); display: flex; align-items: center; gap: 8px; }
+  .storage-title svg { color: var(--accent); }
+  .storage-highlight { font-family: 'Syne', sans-serif; font-size: 13px; color: var(--accent); }
+  .storage-units { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
+  .storage-unit { background: var(--bg3); border: 1px solid var(--border); border-radius: 12px; padding: 18px 14px; text-align: center; transition: all .2s; }
+  .storage-unit:hover { border-color: rgba(200,169,110,0.2); background: var(--accent3); }
+  .storage-unit-label { font-size: 9px; letter-spacing: .16em; color: var(--muted); font-family: 'Syne', sans-serif; text-transform: uppercase; margin-bottom: 8px; }
+  .storage-unit-value { font-family: 'Syne', sans-serif; font-size: 18px; font-weight: 700; color: var(--text); }
+  .storage-unit-value.zero { color: rgba(240,236,228,0.15); }
+  .btn-back { display: inline-flex; align-items: center; gap: 8px; background: var(--bg2); border: 1px solid var(--border); border-radius: 10px; padding: 11px 22px; color: var(--muted); font-size: 13px; font-family: 'DM Sans', sans-serif; text-decoration: none; transition: all .2s; animation: fadeUp .5s ease both; animation-delay: .4s; }
+  .btn-back:hover { color: var(--accent); border-color: rgba(200,169,110,0.3); background: var(--accent3); }
+  @keyframes fadeUp { from{opacity:0;transform:translateY(14px)} to{opacity:1;transform:translateY(0)} }
+  .fd2{animation-delay:.12s} .fd3{animation-delay:.19s}
+  ::-webkit-scrollbar{width:4px}::-webkit-scrollbar-track{background:transparent}::-webkit-scrollbar-thumb{background:rgba(200,169,110,0.2);border-radius:2px}
+</style>
+</head>
+<body>
+
+<div class="cursor" id="cursor"></div>
+<div class="cursor-ring" id="cursorRing"></div>
+
+<header class="topbar">
+  <div class="topbar-left">
+    <a th:href="@{/Admin/home}" class="topbar-logo">NEX<span>VAULT</span></a>
+    <div class="topbar-sep"></div>
+    <div class="topbar-title">Usuários / <span>Perfil</span></div>
+  </div>
+  <div class="badge-live">Sistema Online</div>
+</header>
+
+<div class="content">
+
+  <!-- BREADCRUMB — session.usuario.nome -->
+  <div class="breadcrumb">
+    <a th:href="@{/Admin/home}">Dashboard</a>
+    <span class="breadcrumb-sep">›</span>
+    <a th:href="@{/Admin/users}">Usuários</a>
+    <span class="breadcrumb-sep">›</span>
+    <span th:text="${session.usuario.nome}">Nome</span>
+  </div>
+
+  <!-- HERO -->
+  <!--
+    session.usuario → user salvo via session.setAttribute("usuario", usuario.get())
+    session.foto    → String base64 ou "null" salvo via session.setAttribute("foto", ...)
+  -->
+  <div class="profile-hero">
+    <div class="profile-avatar-wrap">
+      <!-- session.foto != "null" → exibe foto real -->
+      <img th:if="${session.foto != null and session.foto != 'null'}"
+           class="profile-avatar"
+           th:src="'data:image/jpeg;base64,' + ${session.foto}"
+           th:alt="${session.usuario.nome}">
+      <!-- session.foto == "null" → inicial do nome -->
+      <div th:if="${session.foto == null or session.foto == 'null'}"
+           class="profile-avatar-placeholder"
+           th:text="${#strings.substring(session.usuario.nome, 0, 1)}">
+      </div>
+      <div class="online-dot"></div>
+    </div>
+
+    <div class="profile-info">
+      <div class="profile-eyebrow">Perfil do Usuário</div>
+      <!-- session.usuario.getNome() -->
+      <div class="profile-nome" th:text="${session.usuario.nome}">Nome</div>
+      <!-- session.usuario.getEmail() -->
+      <div class="profile-email" th:text="${session.usuario.email}">email</div>
+      <div class="profile-badges">
+        <!-- session.usuario.getAcesso() -->
+        <span class="badge"
+              th:classappend="'badge-' + ${session.usuario.acesso}"
+              th:text="${session.usuario.acesso}">ACESSO</span>
+        <!-- session.usuario.getTipo() -->
+        <span th:if="${session.usuario.tipo != null}"
+              class="badge badge-neutral"
+              th:text="${session.usuario.tipo}">tipo</span>
+      </div>
+    </div>
+
+    <!-- session.usuario.getId() -->
+    <div class="profile-id">
+      Identificador
+      <strong th:text="'#' + ${session.usuario.id}">—</strong>
+    </div>
+  </div>
+
+  <!-- GRID -->
+  <div class="info-grid">
+
+    <!-- Dados Pessoais -->
+    <div class="card fd2">
+      <div class="card-title">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+        Dados Pessoais
+      </div>
+      <div class="info-row">
+        <span class="info-label">Nome completo</span>
+        <!-- session.usuario.getNome() -->
+        <span class="info-value" th:text="${session.usuario.nome}">—</span>
+      </div>
+      <div class="info-row">
+        <span class="info-label">E-mail</span>
+        <!-- session.usuario.getEmail() -->
+        <span class="info-value" th:text="${session.usuario.email}">—</span>
+      </div>
+      <div class="info-row">
+        <span class="info-label">Nível de acesso</span>
+        <!-- session.usuario.getAcesso() -->
+        <span class="info-value accent" th:text="${session.usuario.acesso}">—</span>
+      </div>
+      <div class="info-row">
+        <span class="info-label">ID do sistema</span>
+        <!-- session.usuario.getId() -->
+        <span class="info-value accent" th:text="'#' + ${session.usuario.id}">—</span>
+      </div>
+      <div class="info-row">
+        <span class="info-label">Tipo de conta</span>
+        <!-- session.usuario.getTipo() -->
+        <span class="info-value"
+              th:text="${session.usuario.tipo != null} ? ${session.usuario.tipo} : 'Não informado'"
+              th:classappend="${session.usuario.tipo == null} ? 'muted' : ''">—</span>
+      </div>
+    </div>
+
+    <!-- Foto de Perfil -->
+    <div class="card fd3">
+      <div class="card-title">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
+        Foto de Perfil
+      </div>
+      <div class="info-row">
+        <span class="info-label">Foto cadastrada</span>
+        <!-- session.foto != "null" -->
+        <span class="info-value"
+              th:text="${session.foto != null and session.foto != 'null'} ? 'Sim' : 'Não'"
+              th:classappend="${session.foto != null and session.foto != 'null'} ? 'green' : 'muted'">—</span>
+      </div>
+      <div class="info-row">
+        <span class="info-label">Nome do arquivo</span>
+        <!-- session.usuario.getNomeDaFoto() -->
+        <span class="info-value"
+              th:text="${session.usuario.nomeDaFoto != null} ? ${session.usuario.nomeDaFoto} : 'Sem arquivo'"
+              th:classappend="${session.usuario.nomeDaFoto == null} ? 'muted' : ''">—</span>
+      </div>
+      <div class="info-row">
+        <span class="info-label">Tipo do arquivo</span>
+        <!-- session.usuario.getTipo() -->
+        <span class="info-value"
+              th:text="${session.usuario.tipo != null} ? ${session.usuario.tipo} : 'Não informado'"
+              th:classappend="${session.usuario.tipo == null} ? 'muted' : ''">—</span>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- ARMAZENAMENTO -->
+  <!--
+    session.usuario.getBytes() → user.bytes
+    session.usuario.getKB()    → user.KB
+    session.usuario.getMB()    → user.MB
+    session.usuario.getGB()    → user.GB
+  -->
+  <div class="storage-card">
+    <div class="storage-header">
+      <div class="storage-title">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"/><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/></svg>
+        Armazenamento Utilizado
+      </div>
+      <div class="storage-highlight"
+           th:text="${session.usuario.GB != null and session.usuario.GB > 0} ? ${session.usuario.GB} + ' GB' :
+                     (${session.usuario.MB != null and session.usuario.MB > 0} ? ${session.usuario.MB} + ' MB' :
+                     (${session.usuario.KB != null and session.usuario.KB > 0} ? ${session.usuario.KB} + ' KB' :
+                     (${session.usuario.bytes != null and session.usuario.bytes > 0} ? ${session.usuario.bytes} + ' bytes' : '0 bytes')))">
+      </div>
+    </div>
+    <div class="storage-units">
+      <div class="storage-unit">
+        <div class="storage-unit-label">Bytes</div>
+        <div class="storage-unit-value"
+             th:classappend="${session.usuario.bytes == null or session.usuario.bytes == 0} ? 'zero' : ''"
+             th:text="${session.usuario.bytes != null} ? ${session.usuario.bytes} : '0'">0</div>
+      </div>
+      <div class="storage-unit">
+        <div class="storage-unit-label">KB</div>
+        <div class="storage-unit-value"
+             th:classappend="${session.usuario.KB == null or session.usuario.KB == 0} ? 'zero' : ''"
+             th:text="${session.usuario.KB != null} ? ${session.usuario.KB} : '0'">0</div>
+      </div>
+      <div class="storage-unit">
+        <div class="storage-unit-label">MB</div>
+        <div class="storage-unit-value"
+             th:classappend="${session.usuario.MB == null or session.usuario.MB == 0} ? 'zero' : ''"
+             th:text="${session.usuario.MB != null} ? ${session.usuario.MB} : '0'">0</div>
+      </div>
+      <div class="storage-unit">
+        <div class="storage-unit-label">GB</div>
+        <div class="storage-unit-value"
+             th:classappend="${session.usuario.GB == null or session.usuario.GB == 0} ? 'zero' : ''"
+             th:text="${session.usuario.GB != null} ? ${session.usuario.GB} : '0'">0</div>
+      </div>
+    </div>
+  </div>
+
+  <a th:href="@{../Admin/users}" class="btn-back">
+    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="15 18 9 12 15 6"/></svg>
+    Voltar para Usuários
+  </a>
+
+</div>
+
+<script>
+  const cur = document.getElementById('cursor');
+  const ring = document.getElementById('cursorRing');
+  document.addEventListener('mousemove', e => {
+    cur.style.left = e.clientX+'px'; cur.style.top = e.clientY+'px';
+    setTimeout(()=>{ ring.style.left = e.clientX+'px'; ring.style.top = e.clientY+'px'; },60);
+  });
+</script>
+</body>
+</html>

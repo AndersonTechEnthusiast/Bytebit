@@ -1,0 +1,668 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NEXVAULT — Comentar</title>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700;800&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;1,9..40,300&display=swap" rel="stylesheet">
+
+<style>
+  :root {
+    --bg:        #080a0e;
+    --bg-card:   #0d1018;
+    --bg-hover:  #111520;
+    --border:    rgba(255,255,255,0.07);
+    --border-hover: rgba(200,169,110,0.3);
+    --accent:    #c8a96e;
+    --accent2:   #e8c98e;
+    --text:      #eaeaea;
+    --muted:     #6b7280;
+    --muted2:    #9ca3af;
+    --font-head: 'Syne', sans-serif;
+    --font-body: 'DM Sans', sans-serif;
+    --radius:    12px;
+    --radius-lg: 20px;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--font-body);
+    font-size: 15px;
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* ── CURSOR ── */
+  .cursor {
+    position: fixed; width: 8px; height: 8px;
+    background: var(--accent); border-radius: 50%;
+    pointer-events: none; z-index: 9999;
+    transform: translate(-50%,-50%);
+    transition: transform .1s, background .2s;
+  }
+  .cursor-ring {
+    position: fixed; width: 32px; height: 32px;
+    border: 1px solid rgba(200,169,110,0.5); border-radius: 50%;
+    pointer-events: none; z-index: 9998;
+    transform: translate(-50%,-50%);
+    transition: transform .15s ease, width .3s, height .3s, border-color .3s;
+  }
+
+  /* ── NAV ── */
+  nav {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 1000;
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 20px 48px;
+    background: rgba(8,10,14,0.85);
+    backdrop-filter: blur(20px);
+    border-bottom: 1px solid var(--border);
+    transition: padding .3s;
+  }
+  .nav-logo {
+    font-family: var(--font-head);
+    font-size: 18px; font-weight: 800; letter-spacing: .12em;
+    text-decoration: none; color: var(--text);
+  }
+  .nav-logo span { color: var(--accent); }
+
+  /* ── FUNDO DECORATIVO ── */
+  .bg-decoration {
+    position: fixed; inset: 0; pointer-events: none; z-index: 0;
+    overflow: hidden;
+  }
+  .bg-decoration::before {
+    content: '';
+    position: absolute; top: -200px; left: 50%; transform: translateX(-50%);
+    width: 900px; height: 900px;
+    background: radial-gradient(ellipse, rgba(200,169,110,0.04) 0%, transparent 65%);
+  }
+  .bg-grid {
+    position: absolute; inset: 0;
+    background-image:
+      linear-gradient(rgba(255,255,255,0.018) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(255,255,255,0.018) 1px, transparent 1px);
+    background-size: 48px 48px;
+  }
+  /* linhas diagonais decorativas */
+  .bg-lines {
+    position: absolute; inset: 0; overflow: hidden;
+  }
+  .bg-lines::before, .bg-lines::after {
+    content: '';
+    position: absolute;
+    width: 1px; height: 100%;
+    background: linear-gradient(180deg, transparent 0%, rgba(200,169,110,0.12) 40%, rgba(200,169,110,0.12) 60%, transparent 100%);
+  }
+  .bg-lines::before { left: 15%; }
+  .bg-lines::after  { right: 15%; }
+
+  /* ── WRAPPER CENTRAL ── */
+  .page-wrapper {
+    position: relative; z-index: 1;
+    min-height: 100vh;
+    display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+    padding: 120px 24px 80px;
+  }
+
+  /* ── CONTAINER DO FORMULÁRIO ── */
+  .comment-container {
+    width: 100%; max-width: 680px;
+  }
+
+  /* ── TOPO: eyebrow + título ── */
+  .comment-header {
+    margin-bottom: 40px;
+    opacity: 0; animation: fadeInUp .6s ease .1s forwards;
+  }
+  .comment-eyebrow {
+    display: flex; align-items: center; gap: 10px;
+    font-size: 11px; font-weight: 500; letter-spacing: .16em;
+    text-transform: uppercase; color: var(--accent);
+    margin-bottom: 14px;
+  }
+  .comment-eyebrow::before {
+    content: '';
+    width: 28px; height: 1px; background: var(--accent); opacity: .6;
+  }
+  .comment-eyebrow::after {
+    content: '';
+    flex: 1; height: 1px;
+    background: linear-gradient(90deg, rgba(200,169,110,0.3), transparent);
+  }
+  .comment-title {
+    font-family: var(--font-head);
+    font-size: clamp(32px, 5vw, 52px);
+    font-weight: 800; line-height: 1.05;
+    letter-spacing: -.02em; color: var(--text);
+  }
+  .comment-title em {
+    font-style: normal;
+    background: linear-gradient(90deg, var(--accent), var(--accent2));
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+  }
+  .comment-subtitle {
+    margin-top: 12px;
+    font-size: 14px; color: var(--muted2); line-height: 1.7;
+    max-width: 480px;
+  }
+
+  /* ── CARD DO FORMULÁRIO ── */
+  .comment-card {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    overflow: hidden;
+    position: relative;
+    opacity: 0; animation: fadeInUp .6s ease .25s forwards;
+  }
+
+  /* brilho dourado no topo do card */
+  .comment-card::before {
+    content: '';
+    position: absolute; top: 0; left: 0; right: 0; height: 1px;
+    background: linear-gradient(90deg, transparent, var(--accent), var(--accent2), var(--accent), transparent);
+    opacity: .7;
+  }
+
+  /* glow interno sutil */
+  .comment-card::after {
+    content: '';
+    position: absolute; top: -80px; right: -60px;
+    width: 300px; height: 300px;
+    background: radial-gradient(circle, rgba(200,169,110,0.05) 0%, transparent 65%);
+    pointer-events: none;
+  }
+
+  /* ── CABEÇALHO DO CARD ── */
+  .card-top {
+    padding: 28px 36px 24px;
+    border-bottom: 1px solid var(--border);
+    display: flex; align-items: center; gap: 14px;
+  }
+  .card-top-icon {
+    width: 40px; height: 40px; flex-shrink: 0;
+    background: linear-gradient(135deg, rgba(200,169,110,0.15), rgba(200,169,110,0.05));
+    border: 1px solid rgba(200,169,110,0.2);
+    border-radius: 10px;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .card-top-icon svg { width: 18px; height: 18px; stroke: var(--accent); }
+  .card-top-text {}
+  .card-top-label {
+    font-family: var(--font-head);
+    font-size: 13px; font-weight: 700;
+    letter-spacing: .06em; text-transform: uppercase;
+    color: var(--text);
+  }
+  .card-top-sub {
+    font-size: 12px; color: var(--muted); margin-top: 2px;
+  }
+
+  /* ── CORPO DO FORMULÁRIO ── */
+  .card-body {
+    padding: 36px;
+  }
+
+  /* ── PRODUTO REFERENCIADO (opcional, estético) ── */
+  .product-ref {
+    display: flex; align-items: center; gap: 14px;
+    padding: 14px 18px;
+    background: var(--bg-hover);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    margin-bottom: 28px;
+    transition: border-color .2s;
+  }
+  .product-ref:hover { border-color: var(--border-hover); }
+  .product-ref-thumb {
+    width: 44px; height: 44px; flex-shrink: 0;
+    border-radius: 8px;
+    background: linear-gradient(135deg, #141820, #1a2030);
+    border: 1px solid rgba(200,169,110,0.12);
+    display: flex; align-items: center; justify-content: center;
+    overflow: hidden;
+  }
+  .product-ref-thumb img {
+    width: 100%; height: 100%; object-fit: cover;
+    display: none; /* mostra se tiver imagem real via th:style */
+  }
+  .product-ref-thumb svg { width: 18px; height: 18px; opacity: .25; }
+  .product-ref-info {}
+  .product-ref-label {
+    font-size: 10px; font-weight: 500; letter-spacing: .1em;
+    text-transform: uppercase; color: var(--muted); margin-bottom: 3px;
+  }
+  .product-ref-name {
+    font-family: var(--font-head);
+    font-size: 13px; font-weight: 700; color: var(--text);
+  }
+  .product-ref-arrow {
+    margin-left: auto;
+    color: var(--muted); opacity: .4;
+  }
+  .product-ref-arrow svg { width: 14px; height: 14px; }
+
+  /* ── CAMPO DE COMENTÁRIO ── */
+  .field-group {
+    display: flex; flex-direction: column; gap: 8px;
+    margin-bottom: 28px;
+  }
+  .field-label {
+    font-size: 11px; font-weight: 600; letter-spacing: .1em;
+    text-transform: uppercase; color: var(--muted);
+    display: flex; align-items: center; gap: 8px;
+  }
+  .field-label::after {
+    content: ''; flex: 1; height: 1px; background: var(--border);
+  }
+  .field-label .required {
+    color: var(--accent); font-size: 14px; line-height: 1;
+  }
+
+  /* wrapper com borda animada */
+  .textarea-wrap {
+    position: relative;
+    border-radius: var(--radius);
+    background: var(--bg);
+    border: 1px solid var(--border);
+    transition: border-color .25s, box-shadow .25s;
+  }
+  .textarea-wrap:focus-within {
+    border-color: rgba(200,169,110,0.45);
+    box-shadow: 0 0 0 3px rgba(200,169,110,0.07), 0 4px 24px rgba(0,0,0,0.3);
+  }
+
+  /* linha dourada animada no topo do textarea ao focar */
+  .textarea-wrap::before {
+    content: '';
+    position: absolute; top: 0; left: 10%; right: 10%; height: 1px;
+    background: linear-gradient(90deg, transparent, var(--accent), transparent);
+    opacity: 0; transition: opacity .3s;
+    border-radius: 1px;
+  }
+  .textarea-wrap:focus-within::before { opacity: 1; }
+
+  textarea {
+    width: 100%;
+    min-height: 200px;
+    resize: vertical;
+    background: transparent;
+    border: none; outline: none;
+    color: var(--text);
+    font-family: var(--font-body);
+    font-size: 14px; line-height: 1.75;
+    padding: 20px 20px 16px;
+    caret-color: var(--accent);
+  }
+  textarea::placeholder { color: var(--muted); opacity: .6; }
+
+  /* rodapé do textarea: contador de chars */
+  .textarea-footer {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 10px 20px 14px;
+    border-top: 1px solid var(--border);
+  }
+  .char-hint {
+    font-size: 11px; color: var(--muted); letter-spacing: .03em;
+  }
+  .char-count {
+    font-size: 11px; color: var(--muted); font-family: var(--font-head);
+    transition: color .2s;
+  }
+  .char-count.warn { color: #fbbf24; }
+  .char-count.danger { color: #f87171; }
+
+  /* ── AVISO / DICA ── */
+  .field-hint {
+    display: flex; align-items: flex-start; gap: 8px;
+    padding: 12px 16px;
+    background: rgba(200,169,110,0.04);
+    border: 1px solid rgba(200,169,110,0.1);
+    border-radius: 8px;
+    font-size: 12px; color: var(--muted2); line-height: 1.6;
+  }
+  .field-hint svg { width: 14px; height: 14px; stroke: var(--accent); flex-shrink: 0; margin-top: 2px; }
+
+  /* ── SEPARADOR ── */
+  .divider {
+    height: 1px; background: var(--border);
+    margin: 28px 0;
+  }
+
+  /* ── AÇÕES ── */
+  .card-actions {
+    display: flex; align-items: center; gap: 12px; flex-wrap: wrap;
+  }
+
+  .btn-primary {
+    display: inline-flex; align-items: center; gap: 9px;
+    background: var(--accent); color: #080a0e;
+    font-family: var(--font-head); font-size: 13px; font-weight: 700;
+    letter-spacing: .07em; text-transform: uppercase;
+    padding: 14px 28px; border-radius: 8px;
+    border: none; cursor: pointer;
+    transition: background .2s, transform .2s, box-shadow .2s;
+    position: relative; overflow: hidden;
+  }
+  /* shimmer no hover */
+  .btn-primary::after {
+    content: '';
+    position: absolute; top: 0; left: -100%;
+    width: 60%; height: 100%;
+    background: linear-gradient(90deg, transparent, rgba(255,255,255,0.15), transparent);
+    transform: skewX(-20deg);
+    transition: left .5s;
+  }
+  .btn-primary:hover::after { left: 160%; }
+  .btn-primary:hover {
+    background: var(--accent2);
+    transform: translateY(-2px);
+    box-shadow: 0 8px 28px rgba(200,169,110,0.28);
+  }
+  .btn-primary:active { transform: translateY(0); }
+  .btn-primary svg { width: 16px; height: 16px; }
+
+  .btn-ghost {
+    display: inline-flex; align-items: center; gap: 8px;
+    background: transparent; color: var(--muted2);
+    font-family: var(--font-head); font-size: 13px; font-weight: 600;
+    letter-spacing: .06em; text-transform: uppercase;
+    text-decoration: none; padding: 13px 20px; border-radius: 8px;
+    border: 1px solid var(--border); cursor: pointer;
+    transition: border-color .2s, color .2s, background .2s, transform .2s;
+  }
+  .btn-ghost:hover {
+    border-color: var(--border-hover);
+    color: var(--text);
+    background: rgba(200,169,110,0.05);
+    transform: translateY(-2px);
+  }
+  .btn-ghost svg { width: 15px; height: 15px; }
+
+  /* ── RODAPÉ DO CARD: info de usuário ── */
+  .card-footer {
+    padding: 20px 36px;
+    border-top: 1px solid var(--border);
+    display: flex; align-items: center; gap: 12px;
+    background: rgba(255,255,255,0.015);
+  }
+  .user-avatar {
+    width: 32px; height: 32px; border-radius: 50%;
+    background: linear-gradient(135deg, var(--accent), #8a6030);
+    display: flex; align-items: center; justify-content: center;
+    font-family: var(--font-head); font-size: 12px; font-weight: 700;
+    color: #080a0e; flex-shrink: 0;
+    border: 1px solid rgba(200,169,110,0.3);
+    overflow: hidden;
+  }
+  .user-avatar img { width: 100%; height: 100%; object-fit: cover; }
+  .user-info {}
+  .user-name {
+    font-size: 13px; font-weight: 500; color: var(--text);
+  }
+  .user-label {
+    font-size: 11px; color: var(--muted); letter-spacing: .04em;
+  }
+  .user-badge {
+    margin-left: auto;
+    display: inline-flex; align-items: center; gap: 5px;
+    font-size: 10px; font-weight: 600; letter-spacing: .1em;
+    text-transform: uppercase; color: var(--accent);
+    padding: 4px 10px; border-radius: 20px;
+    border: 1px solid rgba(200,169,110,0.2);
+    background: rgba(200,169,110,0.06);
+  }
+  .user-badge-dot {
+    width: 5px; height: 5px; border-radius: 50%;
+    background: var(--accent);
+    animation: pulse 2s ease-in-out infinite;
+  }
+  @keyframes pulse {
+    0%,100% { opacity: 1; transform: scale(1); }
+    50% { opacity: .5; transform: scale(.7); }
+  }
+
+  /* ── RODAPÉ DA PÁGINA ── */
+  footer {
+    position: relative; z-index: 1;
+    border-top: 1px solid var(--border);
+    padding: 28px 48px;
+    display: flex; align-items: center; justify-content: space-between;
+  }
+  .footer-logo {
+    font-family: var(--font-head); font-size: 16px; font-weight: 800;
+    letter-spacing: .12em; color: var(--text);
+  }
+  .footer-logo span { color: var(--accent); }
+  .footer-copy { font-size: 12px; color: var(--muted); }
+
+  /* ── ANIMAÇÕES ── */
+  @keyframes fadeInUp {
+    from { opacity: 0; transform: translateY(28px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  /* ── RESPONSIVO ── */
+  @media (max-width: 700px) {
+    nav { padding: 16px 24px; }
+    .page-wrapper { padding: 100px 16px 60px; }
+    .card-top, .card-body, .card-footer { padding-left: 24px; padding-right: 24px; }
+    .card-actions { flex-direction: column; }
+    .btn-primary, .btn-ghost { width: 100%; justify-content: center; }
+    footer { padding: 20px 24px; flex-direction: column; gap: 6px; text-align: center; }
+  }
+</style>
+</head>
+<body>
+
+<!-- ── CURSOR ── -->
+<div class="cursor" id="cursor"></div>
+<div class="cursor-ring" id="cursorRing"></div>
+
+<!-- ── FUNDO DECORATIVO ── -->
+<div class="bg-decoration">
+  <div class="bg-grid"></div>
+  <div class="bg-lines"></div>
+</div>
+
+<!-- ── NAV ── -->
+<nav id="mainNav">
+  <a href="/" class="nav-logo">NEX<span>VAULT</span></a>
+</nav>
+
+<!-- ════════════════════════════════════
+     CONTEÚDO PRINCIPAL
+     ════════════════════════════════════ -->
+<div class="page-wrapper">
+  <div class="comment-container">
+
+    <!-- CABEÇALHO -->
+    <div class="comment-header">
+      <div class="comment-eyebrow">Interação</div>
+      <h1 class="comment-title">Deixe seu <em>Comentário</em></h1>
+      <p class="comment-subtitle">
+        Compartilhe sua experiência ou opinião sobre este produto. Seu comentário contribui com a comunidade NexVault.
+      </p>
+    </div>
+
+    <!-- CARD DO FORMULÁRIO -->
+    <div class="comment-card">
+
+      <!-- topo do card -->
+      <div class="card-top">
+        <div class="card-top-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>
+          </svg>
+        </div>
+        <div class="card-top-text">
+          <div class="card-top-label">Novo Comentário</div>
+          <div class="card-top-sub">Campos marcados com <span style="color:var(--accent)">*</span> são obrigatórios</div>
+        </div>
+      </div>
+
+      <!-- corpo -->
+      <div class="card-body">
+
+        <!-- produto referenciado -->
+        <div class="product-ref">
+          <div class="product-ref-thumb">
+            <img th:src="'data:image/jpeg;base64,' + ${session.imagem_da_publicacao} style="display:block">
+          </div>
+          <div class="product-ref-info">
+            <div class="product-ref-label">Comentando sobre</div>
+            <div class="product-ref-name" th:text="${session.publicacao.nome}">Nome do Produto</div>
+          </div>
+          <div class="product-ref-arrow">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M9 18l6-6-6-6"/>
+            </svg>
+          </div>
+        </div>
+
+        <!-- formulário -->
+        <form th:action="@{/salvar-comentario}" method="post" id="commentForm">
+
+          <input type="hidden" name="idPublicacao" th:value="${session.publicacao.id}">
+          <input type="hidden" name="idDoUsuario"  th:value="${session.usuario_logado.id}">
+          <input type="hidden" name="idDoPublicante" th:value="${session.publicante.id}">
+
+          <!-- textarea -->
+          <div class="field-group">
+            <label class="field-label" for="comentario">
+              Seu comentário <span class="required">*</span>
+            </label>
+            <div class="textarea-wrap">
+              <textarea
+                id="comentario"
+                name="comentario"
+                placeholder="Escreva aqui sua opinião, dúvida ou experiência com o produto..."
+                maxlength="1000"
+                required
+              ></textarea>
+              <div class="textarea-footer">
+                <span class="char-hint">Mínimo 10 caracteres</span>
+                <span class="char-count" id="charCount">0 / 1000</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- dica -->
+          <div class="field-hint">
+            <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/>
+            </svg>
+            Seja respeitoso e objetivo. Comentários que violem as diretrizes da comunidade serão removidos.
+          </div>
+
+          <div class="divider"></div>
+
+          <!-- botões -->
+          <div class="card-actions">
+            <button type="submit" class="btn-primary">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M22 2 11 13M22 2 15 22l-4-9-9-4 20-7z"/>
+              </svg>
+              Enviar Comentário
+            </button>
+
+            <a href="javascript:history.back()" class="btn-ghost">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M19 12H5M12 19l-7-7 7-7"/>
+              </svg>
+              Voltar
+            </a>
+          </div>
+
+        </form>
+      </div>
+      <!-- /card-body -->
+
+      <!-- rodapé do card: info do usuário logado -->
+      <div class="card-footer">
+        <div class="user-avatar">
+          <!-- se tiver foto: <img th:src="..." th:style="'display:block'"> -->
+          <span th:text="${#strings.substring(session.usuario_logado.nome, 0, 1)}">U</span>
+        </div>
+        <div class="user-info">
+          <div class="user-name" th:text="${session.usuario_logado.nome}">Usuário</div>
+          <div class="user-label">Comentando como membro</div>
+        </div>
+        <div class="user-badge">
+          <span class="user-badge-dot"></span>
+          Online
+        </div>
+      </div>
+
+    </div>
+    <!-- /comment-card -->
+
+  </div>
+</div>
+
+<!-- ── RODAPÉ ── -->
+<footer>
+  <div class="footer-logo">NEX<span>VAULT</span></div>
+  <div class="footer-copy">© 2025 NexVault Technology. Todos os direitos reservados.</div>
+</footer>
+
+<script>
+/* ── CURSOR ── */
+const cursor     = document.getElementById('cursor');
+const cursorRing = document.getElementById('cursorRing');
+let mx = 0, my = 0, rx = 0, ry = 0;
+document.addEventListener('mousemove', e => {
+  mx = e.clientX; my = e.clientY;
+  cursor.style.left = mx + 'px';
+  cursor.style.top  = my + 'px';
+});
+(function animRing() {
+  rx += (mx - rx) * 0.12;
+  ry += (my - ry) * 0.12;
+  cursorRing.style.left = rx + 'px';
+  cursorRing.style.top  = ry + 'px';
+  requestAnimationFrame(animRing);
+})();
+document.querySelectorAll('a, button, textarea, .product-ref').forEach(el => {
+  el.addEventListener('mouseenter', () => {
+    cursorRing.style.width  = '52px';
+    cursorRing.style.height = '52px';
+    cursorRing.style.borderColor = 'rgba(200,169,110,0.8)';
+  });
+  el.addEventListener('mouseleave', () => {
+    cursorRing.style.width  = '32px';
+    cursorRing.style.height = '32px';
+    cursorRing.style.borderColor = 'rgba(200,169,110,0.5)';
+  });
+});
+
+/* ── NAV scroll ── */
+const nav = document.getElementById('mainNav');
+window.addEventListener('scroll', () => {
+  nav.style.padding = window.scrollY > 40 ? '14px 48px' : '20px 48px';
+});
+
+/* ── CONTADOR DE CARACTERES ── */
+const textarea  = document.getElementById('comentario');
+const charCount = document.getElementById('charCount');
+const MAX = 1000;
+textarea.addEventListener('input', () => {
+  const len = textarea.value.length;
+  charCount.textContent = len + ' / ' + MAX;
+  charCount.className = 'char-count';
+  if (len > MAX * 0.85) charCount.classList.add('warn');
+  if (len > MAX * 0.95) charCount.classList.add('danger');
+});
+</script>
+
+</body>
+</html>

@@ -1,0 +1,910 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NEXVAULT — Login</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700;800&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;1,9..40,300&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #080808;
+    --surface: #0f0f0f;
+    --surface2: #141414;
+    --border: rgba(255,255,255,0.07);
+    --border-hover: rgba(200,169,110,0.35);
+    --accent: #c8a96e;
+    --accent2: #e8c97e;
+    --accent-dim: rgba(200,169,110,0.12);
+    --text: #f0ece4;
+    --text-muted: #6b6560;
+    --text-sub: #9d9590;
+    --error: #e05858;
+    --error-dim: rgba(224,88,88,0.12);
+    --success: #5ec87a;
+    --success-dim: rgba(94,200,122,0.12);
+    --radius: 12px;
+    --transition: 0.25s cubic-bezier(0.4,0,0.2,1);
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    overflow-x: hidden;
+    cursor: none;
+  }
+
+  /* ── CURSOR ── */
+  #cursor {
+    position: fixed; top: 0; left: 0;
+    width: 6px; height: 6px;
+    background: var(--accent);
+    border-radius: 50%;
+    pointer-events: none;
+    z-index: 9999;
+    transform: translate(-50%,-50%);
+    transition: transform 0.1s, width 0.2s, height 0.2s, background 0.2s;
+  }
+  #cursorRing {
+    position: fixed; top: 0; left: 0;
+    width: 28px; height: 28px;
+    border: 1px solid rgba(200,169,110,0.5);
+    border-radius: 50%;
+    pointer-events: none;
+    z-index: 9998;
+    transform: translate(-50%,-50%);
+    transition: transform 0.12s ease-out, width 0.25s, height 0.25s, border-color 0.2s, opacity 0.2s;
+  }
+  body:has(input:focus) #cursorRing { border-color: var(--accent); }
+
+  /* ── NAV ── */
+  nav {
+    position: fixed; top: 0; left: 0; right: 0;
+    z-index: 100;
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 20px 48px;
+    background: linear-gradient(to bottom, rgba(8,8,8,0.95) 0%, rgba(8,8,8,0) 100%);
+  }
+  .nav-logo {
+    font-family: 'Syne', sans-serif;
+    font-size: 18px; font-weight: 800;
+    letter-spacing: 0.15em;
+    color: var(--text);
+    text-decoration: none;
+  }
+  .nav-logo span { color: var(--accent); }
+  .nav-back {
+    font-size: 13px; font-weight: 400;
+    color: var(--text-sub);
+    text-decoration: none;
+    display: flex; align-items: center; gap: 6px;
+    transition: color var(--transition);
+  }
+  .nav-back:hover { color: var(--accent); }
+  .nav-back svg { width: 14px; height: 14px; }
+
+  /* ── BACKGROUND ── */
+  .bg-orb {
+    position: fixed;
+    border-radius: 50%;
+    filter: blur(120px);
+    pointer-events: none;
+  }
+  .orb-1 {
+    width: 600px; height: 600px;
+    background: radial-gradient(circle, rgba(200,169,110,0.06) 0%, transparent 70%);
+    top: -200px; left: -100px;
+    animation: drift1 12s ease-in-out infinite alternate;
+  }
+  .orb-2 {
+    width: 400px; height: 400px;
+    background: radial-gradient(circle, rgba(80,120,200,0.04) 0%, transparent 70%);
+    bottom: 100px; right: -100px;
+    animation: drift2 15s ease-in-out infinite alternate;
+  }
+  @keyframes drift1 { from { transform: translate(0,0); } to { transform: translate(40px, 60px); } }
+  @keyframes drift2 { from { transform: translate(0,0); } to { transform: translate(-50px, -40px); } }
+
+  .bg-grid {
+    position: fixed; inset: 0;
+    background-image:
+      linear-gradient(rgba(255,255,255,0.018) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(255,255,255,0.018) 1px, transparent 1px);
+    background-size: 64px 64px;
+    pointer-events: none; z-index: 0;
+    mask-image: radial-gradient(ellipse 80% 70% at 50% 50%, black 0%, transparent 100%);
+  }
+
+  /* ── LAYOUT ── */
+  .page {
+    position: relative; z-index: 1;
+    min-height: 100vh;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+  }
+
+  /* ── LEFT PANEL ── */
+  .left-panel {
+    display: flex; flex-direction: column; justify-content: center;
+    padding: 120px 72px 72px 72px;
+    position: relative;
+    border-right: 1px solid var(--border);
+  }
+  .left-panel::before {
+    content: '';
+    position: absolute; inset: 0;
+    background: linear-gradient(135deg, rgba(200,169,110,0.03) 0%, transparent 60%);
+    pointer-events: none;
+  }
+
+  .panel-eyebrow {
+    font-family: 'Syne', sans-serif;
+    font-size: 11px; font-weight: 600;
+    letter-spacing: 0.2em;
+    color: var(--accent);
+    text-transform: uppercase;
+    margin-bottom: 28px;
+    display: flex; align-items: center; gap: 10px;
+  }
+  .panel-eyebrow::before {
+    content: '';
+    width: 24px; height: 1px;
+    background: var(--accent);
+  }
+
+  .panel-title {
+    font-family: 'Syne', sans-serif;
+    font-size: clamp(40px, 4.5vw, 64px);
+    font-weight: 800;
+    line-height: 1.05;
+    letter-spacing: -0.02em;
+    margin-bottom: 24px;
+  }
+  .panel-title em {
+    font-style: italic;
+    color: var(--accent);
+    font-weight: 700;
+  }
+
+  .panel-desc {
+    font-size: 15px;
+    font-weight: 300;
+    color: var(--text-sub);
+    line-height: 1.7;
+    max-width: 380px;
+    margin-bottom: 56px;
+  }
+
+  /* stats grid */
+  .panel-stats {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 2px;
+    margin-bottom: 40px;
+  }
+  .stat-box {
+    background: rgba(255,255,255,0.02);
+    border: 1px solid var(--border);
+    padding: 20px 22px;
+    transition: border-color var(--transition), background var(--transition);
+  }
+  .stat-box:hover {
+    border-color: rgba(200,169,110,0.2);
+    background: rgba(200,169,110,0.03);
+  }
+  .stat-num {
+    font-family: 'Syne', sans-serif;
+    font-size: 28px; font-weight: 800;
+    letter-spacing: -0.02em;
+    color: var(--text);
+    line-height: 1;
+    margin-bottom: 4px;
+  }
+  .stat-num em { font-style: normal; color: var(--accent); }
+  .stat-label {
+    font-size: 11px; font-weight: 400;
+    color: var(--text-muted);
+    letter-spacing: 0.05em;
+  }
+
+  .panel-perks {
+    display: flex; flex-direction: column; gap: 16px;
+  }
+  .perk {
+    display: flex; align-items: flex-start; gap: 14px;
+  }
+  .perk-icon {
+    width: 34px; height: 34px; flex-shrink: 0;
+    background: var(--accent-dim);
+    border: 1px solid rgba(200,169,110,0.2);
+    border-radius: 9px;
+    display: flex; align-items: center; justify-content: center;
+    color: var(--accent);
+  }
+  .perk-text strong {
+    display: block;
+    font-size: 13px; font-weight: 500;
+    margin-bottom: 1px;
+  }
+  .perk-text span {
+    font-size: 12px; color: var(--text-muted);
+    font-weight: 300;
+  }
+
+  .vertical-text {
+    position: absolute;
+    bottom: 80px; left: 24px;
+    writing-mode: vertical-rl;
+    font-family: 'Syne', sans-serif;
+    font-size: 10px; font-weight: 600;
+    letter-spacing: 0.2em;
+    color: rgba(255,255,255,0.08);
+    text-transform: uppercase;
+    user-select: none;
+  }
+
+  /* ── RIGHT PANEL ── */
+  .right-panel {
+    display: flex; flex-direction: column; justify-content: center;
+    padding: 120px 72px 72px 72px;
+    position: relative;
+  }
+
+  .form-header { margin-bottom: 40px; }
+  .form-title {
+    font-family: 'Syne', sans-serif;
+    font-size: 28px; font-weight: 700;
+    letter-spacing: -0.01em;
+    margin-bottom: 8px;
+  }
+  .form-subtitle {
+    font-size: 14px; color: var(--text-sub); font-weight: 300;
+  }
+  .form-subtitle a {
+    color: var(--accent);
+    text-decoration: none;
+    font-weight: 400;
+  }
+  .form-subtitle a:hover { text-decoration: underline; }
+
+  /* ── FIELDS ── */
+  .fields { display: flex; flex-direction: column; gap: 20px; }
+
+  .field {
+    display: flex; flex-direction: column; gap: 7px;
+    position: relative;
+  }
+
+  .field-label {
+    font-size: 12px; font-weight: 500;
+    color: var(--text-sub);
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    display: flex; align-items: center; justify-content: space-between;
+  }
+  .field-label .required { color: var(--accent); margin-left: 2px; }
+  .field-label a {
+    font-size: 11px; font-weight: 400;
+    color: var(--accent);
+    text-decoration: none;
+    text-transform: none;
+    letter-spacing: 0;
+    opacity: 0.8;
+    transition: opacity var(--transition);
+  }
+  .field-label a:hover { opacity: 1; text-decoration: underline; }
+
+  .input-wrap { position: relative; }
+
+  .field-input {
+    width: 100%;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 14px; font-weight: 400;
+    color: var(--text);
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 13px 44px 13px 16px;
+    outline: none;
+    transition: border-color var(--transition), background var(--transition), box-shadow var(--transition);
+    caret-color: var(--accent);
+  }
+  .field-input::placeholder { color: var(--text-muted); }
+  .field-input:hover { border-color: rgba(255,255,255,0.12); }
+  .field-input:focus {
+    border-color: var(--accent);
+    background: rgba(200,169,110,0.04);
+    box-shadow: 0 0 0 3px rgba(200,169,110,0.1);
+  }
+  .field-input.error {
+    border-color: var(--error) !important;
+    background: var(--error-dim) !important;
+    box-shadow: 0 0 0 3px rgba(224,88,88,0.08) !important;
+  }
+  .field-input.valid {
+    border-color: var(--success) !important;
+    box-shadow: 0 0 0 3px rgba(94,200,122,0.08) !important;
+  }
+
+  .input-icon {
+    position: absolute; right: 14px; top: 50%;
+    transform: translateY(-50%);
+    width: 16px; height: 16px;
+    color: var(--text-muted);
+    pointer-events: none;
+    transition: color var(--transition), opacity var(--transition);
+    opacity: 0.5;
+  }
+  .field-input:focus ~ .input-icon { color: var(--accent); opacity: 1; }
+  .field-input.error ~ .input-icon { color: var(--error); opacity: 1; }
+  .field-input.valid ~ .input-icon { color: var(--success); opacity: 1; }
+
+  .toggle-pw {
+    position: absolute; right: 14px; top: 50%;
+    transform: translateY(-50%);
+    background: none; border: none;
+    color: var(--text-muted);
+    cursor: pointer;
+    padding: 0;
+    display: flex; align-items: center;
+    transition: color var(--transition);
+    z-index: 2;
+  }
+  .toggle-pw:hover { color: var(--accent); }
+  .toggle-pw svg { width: 16px; height: 16px; }
+  .field-input.has-toggle { padding-right: 44px; }
+
+  .field-msg {
+    font-size: 11.5px; font-weight: 400;
+    color: transparent;
+    min-height: 16px;
+    display: flex; align-items: center; gap: 5px;
+    transition: color var(--transition);
+  }
+  .field-msg.error { color: var(--error); }
+  .field-msg.success { color: var(--success); }
+  .field-msg svg { width: 12px; height: 12px; flex-shrink: 0; }
+
+  /* ── REMEMBER ME ── */
+  .remember-row {
+    display: flex; align-items: center; justify-content: space-between;
+    gap: 12px;
+  }
+  .checkbox-label {
+    display: flex; align-items: center; gap: 10px;
+    cursor: pointer;
+    user-select: none;
+  }
+  .checkbox-input { display: none; }
+  .checkbox-box {
+    width: 18px; height: 18px;
+    border: 1px solid var(--border);
+    border-radius: 5px;
+    background: var(--surface2);
+    display: flex; align-items: center; justify-content: center;
+    transition: all var(--transition);
+    flex-shrink: 0;
+  }
+  .checkbox-input:checked ~ .checkbox-box {
+    background: var(--accent);
+    border-color: var(--accent);
+  }
+  .checkbox-box svg {
+    width: 10px; height: 10px;
+    color: #0a0805;
+    opacity: 0;
+    transition: opacity var(--transition);
+  }
+  .checkbox-input:checked ~ .checkbox-box svg { opacity: 1; }
+  .checkbox-text {
+    font-size: 13px; font-weight: 300;
+    color: var(--text-sub);
+  }
+
+  /* ── DIVIDER ── */
+  .form-divider {
+    height: 1px;
+    background: var(--border);
+    margin: 4px 0;
+  }
+
+  .divider-or {
+    display: flex; align-items: center; gap: 14px;
+    margin: 4px 0;
+  }
+  .divider-or::before, .divider-or::after {
+    content: '';
+    flex: 1; height: 1px;
+    background: var(--border);
+  }
+  .divider-or span {
+    font-size: 11px; color: var(--text-muted);
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    white-space: nowrap;
+  }
+
+  /* ── SOCIAL BUTTONS ── */
+  .social-row {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 10px;
+  }
+  .btn-social {
+    font-family: 'DM Sans', sans-serif;
+    font-size: 13px; font-weight: 400;
+    color: var(--text-sub);
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 12px 16px;
+    cursor: pointer;
+    display: flex; align-items: center; justify-content: center; gap: 8px;
+    transition: all var(--transition);
+  }
+  .btn-social:hover {
+    border-color: rgba(255,255,255,0.15);
+    color: var(--text);
+    background: rgba(255,255,255,0.04);
+    transform: translateY(-1px);
+  }
+  .btn-social svg { width: 16px; height: 16px; flex-shrink: 0; }
+
+  /* ── SUBMIT BTN ── */
+  .btn-submit {
+    margin-top: 4px;
+    width: 100%;
+    font-family: 'Syne', sans-serif;
+    font-size: 14px; font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: #0a0805;
+    background: linear-gradient(135deg, var(--accent) 0%, var(--accent2) 100%);
+    border: none;
+    border-radius: 10px;
+    padding: 16px 24px;
+    cursor: pointer;
+    display: flex; align-items: center; justify-content: center; gap: 10px;
+    transition: all var(--transition);
+    position: relative;
+    overflow: hidden;
+  }
+  .btn-submit::before {
+    content: '';
+    position: absolute; inset: 0;
+    background: linear-gradient(135deg, rgba(255,255,255,0.15) 0%, transparent 100%);
+    opacity: 0;
+    transition: opacity var(--transition);
+  }
+  .btn-submit:hover::before { opacity: 1; }
+  .btn-submit:hover { transform: translateY(-1px); box-shadow: 0 8px 32px rgba(200,169,110,0.35); }
+  .btn-submit:active { transform: translateY(0); }
+  .btn-submit:disabled {
+    opacity: 0.4; cursor: not-allowed; transform: none; box-shadow: none;
+  }
+  .btn-submit svg { width: 16px; height: 16px; }
+
+  /* ── ERROR SHAKE ── */
+  @keyframes shake {
+    0%,100% { transform: translateX(0); }
+    20%      { transform: translateX(-6px); }
+    40%      { transform: translateX(6px); }
+    60%      { transform: translateX(-4px); }
+    80%      { transform: translateX(4px); }
+  }
+  .shake { animation: shake 0.4s cubic-bezier(0.36,0.07,0.19,0.97); }
+
+  /* ── FOOTER NOTE ── */
+  .form-note {
+    margin-top: 20px;
+    font-size: 12px; color: var(--text-muted);
+    text-align: center; line-height: 1.6;
+  }
+  .form-note a { color: var(--accent); text-decoration: none; }
+  .form-note a:hover { text-decoration: underline; }
+
+  /* ── SPINNER ── */
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .spinner {
+    width: 16px; height: 16px;
+    border: 2px solid rgba(0,0,0,0.2);
+    border-top-color: #000;
+    border-radius: 50%;
+    animation: spin 0.7s linear infinite;
+  }
+
+  /* ── SCROLLBAR ── */
+  ::-webkit-scrollbar { width: 5px; }
+  ::-webkit-scrollbar-track { background: var(--bg); }
+  ::-webkit-scrollbar-thumb { background: rgba(200,169,110,0.25); border-radius: 3px; }
+
+  /* ── RESPONSIVE ── */
+  @media (max-width: 1024px) {
+    .page { grid-template-columns: 1fr; }
+    .left-panel { display: none; }
+    nav { padding: 20px 28px; }
+    .right-panel { padding: 100px 28px 56px; }
+  }
+  @media (max-width: 480px) {
+    .social-row { grid-template-columns: 1fr; }
+  }
+
+  /* ── ANIMATIONS ── */
+  .fade-up {
+    opacity: 0;
+    transform: translateY(24px);
+    animation: fadeUp 0.6s cubic-bezier(0.4,0,0.2,1) forwards;
+  }
+  @keyframes fadeUp { to { opacity: 1; transform: translateY(0); } }
+  .d1 { animation-delay: 0.1s; }
+  .d2 { animation-delay: 0.2s; }
+  .d3 { animation-delay: 0.3s; }
+  .d4 { animation-delay: 0.4s; }
+  .d5 { animation-delay: 0.5s; }
+  .d6 { animation-delay: 0.6s; }
+</style>
+</head>
+<body>
+
+<!-- CURSOR -->
+<div id="cursor"></div>
+<div id="cursorRing"></div>
+
+<!-- BG -->
+<div class="orb-1 bg-orb"></div>
+<div class="orb-2 bg-orb"></div>
+<div class="bg-grid"></div>
+
+<!-- NAV -->
+<nav>
+  <a href="#" class="nav-logo" th:href="@{/}">NEX<span>VAULT</span></a>
+  <a th:href="@{/}" href="#" class="nav-back">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>
+    Voltar ao site
+  </a>
+</nav>
+
+<!-- PAGE -->
+<div class="page">
+
+  <!-- LEFT PANEL -->
+  <div class="left-panel">
+    <div class="vertical-text">NEXVAULT — 2025</div>
+
+    <p class="panel-eyebrow fade-up d1">Área do cliente</p>
+    <h1 class="panel-title fade-up d2">
+      Seu storage,<br>seu <em>controle</em>
+    </h1>
+    <p class="panel-desc fade-up d3">
+      Acesse sua conta para gerenciar pedidos, monitorar seus dispositivos NexVault em tempo real e acompanhar sua garantia.
+    </p>
+
+    <div class="panel-stats fade-up d3">
+      <div class="stat-box">
+        <div class="stat-num">48<em>k</em></div>
+        <div class="stat-label">Clientes ativos</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-num">4<em>.9</em></div>
+        <div class="stat-label">Avaliação média</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-num">5<em>yr</em></div>
+        <div class="stat-label">Garantia linha Pro</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-num">7<em>+</em></div>
+        <div class="stat-label">Anos no mercado</div>
+      </div>
+    </div>
+
+    <div class="panel-perks fade-up d4">
+      <div class="perk">
+        <div class="perk-icon">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/></svg>
+        </div>
+        <div class="perk-text">
+          <strong>Dashboard de monitoramento</strong>
+          <span>S.M.A.R.T., temperatura e saúde dos SSDs</span>
+        </div>
+      </div>
+      <div class="perk">
+        <div class="perk-icon">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+        </div>
+        <div class="perk-text">
+          <strong>Histórico e notas fiscais</strong>
+          <span>Todos os pedidos e NF-e em um lugar</span>
+        </div>
+      </div>
+      <div class="perk">
+        <div class="perk-icon">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+        </div>
+        <div class="perk-text">
+          <strong>Gestão de garantia e RMA</strong>
+          <span>Abra chamados e acompanhe em tempo real</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- RIGHT PANEL -->
+  <div class="right-panel">
+
+    <div class="form-header fade-up d1">
+      <h2 class="form-title">Entrar na conta</h2>
+      <p class="form-subtitle">Não tem uma conta? <a th:href="@{/singin}">Criar conta grátis</a></p>
+    </div>
+
+    <!-- SOCIAL LOGIN -->
+    <div class="social-row fade-up d2">
+      <button class="btn-social" type="button" id="googleBtn">
+        <svg viewBox="0 0 24 24" fill="none">
+          <path d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z" fill="#4285F4"/>
+          <path d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z" fill="#34A853"/>
+          <path d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l3.66-2.84z" fill="#FBBC05"/>
+          <path d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z" fill="#EA4335"/>
+        </svg>
+        Entrar com Google
+      </button>
+      <button class="btn-social" type="button" id="appleBtn">
+        <svg viewBox="0 0 24 24" fill="currentColor" width="16" height="16">
+          <path d="M18.71 19.5c-.83 1.24-1.71 2.45-3.05 2.47-1.34.03-1.77-.79-3.29-.79-1.53 0-2 .77-3.27.82-1.31.05-2.3-1.32-3.14-2.53C4.25 17 2.94 12.45 4.7 9.39c.87-1.52 2.43-2.48 4.12-2.51 1.28-.02 2.5.87 3.29.87.78 0 2.26-1.07 3.8-.91.65.03 2.47.26 3.64 1.98-.09.06-2.17 1.28-2.15 3.81.03 3.02 2.65 4.03 2.68 4.04-.03.07-.42 1.44-1.38 2.83M13 3.5c.73-.83 1.94-1.46 2.94-1.5.13 1.17-.34 2.35-1.04 3.19-.69.85-1.83 1.51-2.95 1.42-.15-1.15.41-2.35 1.05-3.11z"/>
+        </svg>
+        Entrar com Apple
+      </button>
+    </div>
+
+    <div class="divider-or fade-up d2"><span>ou continue com email</span></div>
+
+    <!--
+      FIX 1: name="email" e name="senha" adicionados para o Spring receber os parâmetros corretamente.
+      FIX 2: o submit agora usa e.preventDefault() + animação de loading + e.target.submit()
+              para validar no frontend antes de enviar ao backend.
+    -->
+    <form id="loginForm" method="post" novalidate th:action="@{/entrar}"> 
+      <div class="fields">
+
+        <!-- EMAIL -->
+        <div class="field fade-up d3">
+          <label class="field-label" for="email">
+            Email <span class="required">*</span>
+          </label>
+          <div class="input-wrap">
+            <input
+              type="email"
+              id="email"
+              name="email"
+              class="field-input"
+              placeholder="seu@email.com"
+              autocomplete="email"
+            >
+            <svg class="input-icon" id="emailIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+              <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/>
+            </svg>
+          </div>
+          <span class="field-msg" id="emailMsg"></span>
+        </div>
+
+        <!-- PASSWORD -->
+        <div class="field fade-up d4">
+          <label class="field-label" for="password">
+            <span>Senha <span class="required">*</span></span>
+            <a href="#">Esqueci minha senha</a>
+          </label>
+          <div class="input-wrap">
+            <input
+              type="password"
+              id="password"
+              name="senha"
+              class="field-input has-toggle"
+              placeholder="Sua senha"
+              autocomplete="current-password"
+            >
+            <button type="button" class="toggle-pw" id="togglePw" tabindex="-1" aria-label="Mostrar senha">
+              <svg id="eyeIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/>
+              </svg>
+            </button>
+          </div>
+          <span class="field-msg" id="passwordMsg"></span>
+        </div>
+
+        <!-- REMEMBER ME -->
+        <div class="remember-row fade-up d4">
+          <label class="checkbox-label">
+            <input type="checkbox" class="checkbox-input" id="rememberMe">
+            <div class="checkbox-box">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg>
+            </div>
+            <span class="checkbox-text">Manter conectado</span>
+          </label>
+        </div>
+
+        <!-- SUBMIT -->
+        <div class="fade-up d5">
+          <div class="form-divider" style="margin-bottom:12px;"></div>
+          <button type="submit" class="btn-submit" id="submitBtn" disabled>
+            <span id="submitText">Entrar</span>
+            <svg id="submitIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M15 3h4a2 2 0 012 2v14a2 2 0 01-2 2h-4"/><polyline points="10 17 15 12 10 7"/><line x1="15" y1="12" x2="3" y2="12"/>
+            </svg>
+          </button>
+        </div>
+
+      </div>
+    </form>
+
+    <p class="form-note fade-up d6">
+      Ao entrar você concorda com os <a href="#">Termos de Uso</a> e a <a href="#">Política de Privacidade</a> da NexVault.
+    </p>
+
+  </div>
+</div>
+
+<script>
+// ── CURSOR ──────────────────────────────────────────────────────────────────
+const cursor = document.getElementById('cursor');
+const cursorRing = document.getElementById('cursorRing');
+let mx = 0, my = 0, rx = 0, ry = 0;
+
+document.addEventListener('mousemove', e => { mx = e.clientX; my = e.clientY; });
+
+(function animCursor() {
+  cursor.style.left = mx + 'px'; cursor.style.top = my + 'px';
+  rx += (mx - rx) * 0.14; ry += (my - ry) * 0.14;
+  cursorRing.style.left = rx + 'px'; cursorRing.style.top = ry + 'px';
+  requestAnimationFrame(animCursor);
+})();
+
+document.querySelectorAll('a,button,.checkbox-label').forEach(el => {
+  el.addEventListener('mouseenter', () => {
+    cursor.style.width = '10px'; cursor.style.height = '10px';
+    cursorRing.style.width = '40px'; cursorRing.style.height = '40px';
+    cursorRing.style.borderColor = 'var(--accent)';
+  });
+  el.addEventListener('mouseleave', () => {
+    cursor.style.width = '6px'; cursor.style.height = '6px';
+    cursorRing.style.width = '28px'; cursorRing.style.height = '28px';
+    cursorRing.style.borderColor = 'rgba(200,169,110,0.5)';
+  });
+});
+
+// ── HELPERS ──────────────────────────────────────────────────────────────────
+function setFieldState(inputEl, msgEl, state, msg) {
+  inputEl.classList.remove('error', 'valid');
+  if (state) inputEl.classList.add(state);
+
+  if (msgEl) {
+    msgEl.className = 'field-msg ' + state;
+    const icon = state === 'valid'
+      ? `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg>`
+      : state === 'error'
+        ? `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>`
+        : '';
+    msgEl.innerHTML = icon + (msg || '');
+  }
+}
+
+function checkFormValidity() {
+  document.getElementById('submitBtn').disabled = !(emailValid && passwordValid);
+}
+
+// ── EMAIL ─────────────────────────────────────────────────────────────────────
+let emailValid = false;
+const emailInput = document.getElementById('email');
+const emailMsg   = document.getElementById('emailMsg');
+
+function isValidEmail(v) {
+  return /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v);
+}
+
+emailInput.addEventListener('input', () => {
+  const val = emailInput.value.trim();
+  if (!val) {
+    setFieldState(emailInput, emailMsg, '', '');
+    emailValid = false;
+  } else if (!isValidEmail(val)) {
+    setFieldState(emailInput, emailMsg, 'error', 'Insira um email válido');
+    emailValid = false;
+  } else {
+    setFieldState(emailInput, emailMsg, 'valid', 'Email reconhecido');
+    emailValid = true;
+  }
+  checkFormValidity();
+});
+
+emailInput.addEventListener('blur', () => {
+  if (!emailInput.value.trim()) {
+    setFieldState(emailInput, emailMsg, 'error', 'Email é obrigatório');
+    emailValid = false;
+    checkFormValidity();
+  }
+});
+
+// ── PASSWORD ──────────────────────────────────────────────────────────────────
+let passwordValid = false;
+const passwordInput = document.getElementById('password');
+const passwordMsg   = document.getElementById('passwordMsg');
+const togglePw      = document.getElementById('togglePw');
+const eyeIcon       = document.getElementById('eyeIcon');
+
+passwordInput.addEventListener('input', () => {
+  const val = passwordInput.value;
+  if (!val) {
+    setFieldState(passwordInput, passwordMsg, '', '');
+    passwordValid = false;
+  } else if (val.length < 4) {
+    setFieldState(passwordInput, passwordMsg, 'error', 'Senha muito curta');
+    passwordValid = false;
+  } else {
+    setFieldState(passwordInput, passwordMsg, 'valid', '');
+    passwordValid = true;
+  }
+  checkFormValidity();
+});
+
+passwordInput.addEventListener('blur', () => {
+  if (!passwordInput.value) {
+    setFieldState(passwordInput, passwordMsg, 'error', 'Senha é obrigatória');
+    passwordValid = false;
+    checkFormValidity();
+  }
+});
+
+// toggle visibility
+togglePw.addEventListener('click', () => {
+  const isText = passwordInput.type === 'text';
+  passwordInput.type = isText ? 'password' : 'text';
+  eyeIcon.innerHTML = isText
+    ? `<path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/>`
+    : `<path d="M17.94 17.94A10.07 10.07 0 0112 20c-7 0-11-8-11-8a18.45 18.45 0 015.06-5.94M9.9 4.24A9.12 9.12 0 0112 4c7 0 11 8 11 8a18.5 18.5 0 01-2.16 3.19m-6.72-1.07a3 3 0 11-4.24-4.24"/><line x1="1" y1="1" x2="23" y2="23"/>`;
+  passwordInput.focus();
+});
+
+// ── SOCIAL BUTTONS ────────────────────────────────────────────────────────────
+document.getElementById('googleBtn').addEventListener('click', () => {
+  const btn = document.getElementById('googleBtn');
+  btn.style.borderColor = 'rgba(66,133,244,0.5)';
+  btn.style.color = 'var(--text)';
+  setTimeout(() => { btn.style.borderColor = ''; btn.style.color = ''; }, 800);
+});
+document.getElementById('appleBtn').addEventListener('click', () => {
+  const btn = document.getElementById('appleBtn');
+  btn.style.borderColor = 'rgba(255,255,255,0.25)';
+  btn.style.color = 'var(--text)';
+  setTimeout(() => { btn.style.borderColor = ''; btn.style.color = ''; }, 800);
+});
+
+// ── SUBMIT ────────────────────────────────────────────────────────────────────
+// FIX: e.preventDefault() bloqueia o envio imediato do browser.
+//      Após a animação de loading, e.target.submit() envia de verdade para o Spring.
+document.getElementById('loginForm').addEventListener('submit', async e => {
+  e.preventDefault(); // <-- impede o envio prematuro
+
+  if (!emailValid || !passwordValid) return;
+
+  const form = e.target;
+  const btn  = document.getElementById('submitBtn');
+  const txt  = document.getElementById('submitText');
+  const ico  = document.getElementById('submitIcon');
+
+  // estado de loading
+  btn.disabled = true;
+  txt.textContent = 'Verificando...';
+  ico.innerHTML = `<div class="spinner"></div>`;
+  ico.style.cssText = 'display:flex;align-items:center;';
+
+  // pequeno delay para mostrar a animação de loading
+  await new Promise(r => setTimeout(r, 600));
+
+  // envia o formulário de verdade para o backend Spring
+  form.submit();
+});
+</script>
+</body>
+</html>

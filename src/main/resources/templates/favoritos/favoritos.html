@@ -1,0 +1,796 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Meus Favoritos — NexVault</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700;800&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;1,9..40,300&display=swap" rel="stylesheet">
+<style>
+  /* ─── RESET & TOKENS ─────────────────────────── */
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg:         #080808;
+    --surface:    #0f0f0f;
+    --card:       #141414;
+    --card-hover: #191919;
+    --border:     rgba(255,255,255,0.07);
+    --border-hl:  rgba(200,169,110,0.35);
+    --accent:     #c8a96e;
+    --accent-dim: rgba(200,169,110,0.12);
+    --accent-glow:rgba(200,169,110,0.18);
+    --text:       #f0ece4;
+    --text-sub:   #8a8680;
+    --text-muted: #4a4845;
+    --danger:     #e05a5a;
+    --success:    #6db87a;
+    --radius:     16px;
+    --radius-sm:  10px;
+    --nav-h:      72px;
+  }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* ─── CURSOR ─────────────────────────────────── */
+  .cursor {
+    width: 8px; height: 8px;
+    background: var(--accent);
+    border-radius: 50%;
+    position: fixed; top: 0; left: 0;
+    pointer-events: none; z-index: 9999;
+    transform: translate(-50%,-50%);
+    transition: transform .1s;
+  }
+  .cursor-ring {
+    width: 36px; height: 36px;
+    border: 1px solid rgba(200,169,110,0.5);
+    border-radius: 50%;
+    position: fixed; top: 0; left: 0;
+    pointer-events: none; z-index: 9998;
+    transform: translate(-50%,-50%);
+    transition: transform .18s, width .2s, height .2s, border-color .2s;
+  }
+
+  /* ─── NAV ────────────────────────────────────── */
+  nav#mainNav {
+    position: fixed; top: 0; left: 0; right: 0;
+    height: var(--nav-h);
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 0 48px;
+    background: rgba(8,8,8,0.82);
+    backdrop-filter: blur(20px);
+    border-bottom: 1px solid var(--border);
+    z-index: 100;
+  }
+  .nav-logo {
+    font-family: 'Syne', sans-serif;
+    font-weight: 800; font-size: 1.25rem;
+    letter-spacing: 0.12em;
+    color: var(--text); text-decoration: none;
+  }
+  .nav-logo span { color: var(--accent); }
+  .nav-links { display: flex; gap: 36px; list-style: none; }
+  .nav-links a {
+    font-size: .82rem; letter-spacing: .06em; text-transform: uppercase;
+    color: var(--text-sub); text-decoration: none;
+    transition: color .2s;
+  }
+  .nav-links a:hover { color: var(--text); }
+  .nav-login {
+    font-size: .82rem; letter-spacing: .06em; text-transform: uppercase;
+    color: var(--accent); text-decoration: none;
+    border: 1px solid var(--border-hl);
+    padding: 8px 20px; border-radius: 40px;
+    transition: background .2s, color .2s;
+  }
+  .nav-login:hover { background: var(--accent); color: var(--bg); }
+
+  /* ─── PAGE HEADER ────────────────────────────── */
+  .page-header {
+    padding: calc(var(--nav-h) + 64px) 64px 48px;
+    position: relative;
+    overflow: hidden;
+  }
+  .page-header::before {
+    content: '';
+    position: absolute; top: 0; left: -200px; right: -200px;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, var(--accent), transparent);
+    opacity: .3;
+  }
+  .header-eyebrow {
+    font-size: .72rem; letter-spacing: .2em; text-transform: uppercase;
+    color: var(--accent); margin-bottom: 12px;
+    display: flex; align-items: center; gap: 10px;
+  }
+  .header-eyebrow::before {
+    content: '';
+    display: inline-block; width: 24px; height: 1px;
+    background: var(--accent);
+  }
+  .page-title {
+    font-family: 'Syne', sans-serif;
+    font-size: clamp(2.2rem, 5vw, 3.8rem);
+    font-weight: 800; line-height: 1.05;
+    letter-spacing: -.02em;
+    margin-bottom: 16px;
+  }
+  .page-title em {
+    font-style: normal;
+    background: linear-gradient(135deg, var(--accent) 0%, #e8c98e 100%);
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+  }
+  .page-subtitle {
+    color: var(--text-sub); font-size: .95rem; line-height: 1.6;
+    max-width: 460px;
+  }
+
+  /* ─── CONTROLS BAR ───────────────────────────── */
+  .controls-bar {
+    padding: 0 64px 40px;
+    display: flex; align-items: center; justify-content: space-between;
+    flex-wrap: wrap; gap: 16px;
+  }
+  .count-badge {
+    font-size: .78rem; letter-spacing: .1em; text-transform: uppercase;
+    color: var(--text-sub);
+    background: var(--accent-dim);
+    border: 1px solid var(--border-hl);
+    padding: 6px 16px; border-radius: 40px;
+  }
+  .count-badge span { color: var(--accent); font-weight: 600; }
+  .view-toggles {
+    display: flex; gap: 4px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 4px;
+  }
+  .view-btn {
+    background: none; border: none; cursor: pointer;
+    padding: 8px 12px; border-radius: 7px;
+    color: var(--text-muted);
+    transition: background .2s, color .2s;
+  }
+  .view-btn.active, .view-btn:hover {
+    background: var(--card); color: var(--accent);
+  }
+  .view-btn svg { display: block; }
+
+  /* ─── GRID LAYOUT ────────────────────────────── */
+  .favorites-grid {
+    padding: 0 64px 80px;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(360px, 1fr));
+    gap: 24px;
+  }
+  .favorites-grid.list-view {
+    grid-template-columns: 1fr;
+  }
+
+  /* ─── CARD ───────────────────────────────────── */
+  .fav-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    overflow: hidden;
+    position: relative;
+    transition: border-color .3s, transform .3s, box-shadow .3s;
+    cursor: default;
+    display: flex; flex-direction: column;
+  }
+  .fav-card:hover {
+    border-color: var(--border-hl);
+    transform: translateY(-4px);
+    box-shadow: 0 24px 60px rgba(0,0,0,0.5), 0 0 0 1px var(--border-hl);
+  }
+  .fav-card::after {
+    content: '';
+    position: absolute; top: 0; left: 0; right: 0;
+    height: 2px;
+    background: linear-gradient(90deg, transparent, var(--accent), transparent);
+    opacity: 0; transition: opacity .3s;
+  }
+  .fav-card:hover::after { opacity: 1; }
+
+  /* List-view card override */
+  .favorites-grid.list-view .fav-card {
+    flex-direction: row;
+    max-height: 200px;
+  }
+  .favorites-grid.list-view .card-images {
+    width: 200px; min-width: 200px;
+    max-height: 200px;
+  }
+  .favorites-grid.list-view .card-body {
+    flex: 1;
+  }
+
+  /* ── Card Images ── */
+  .card-images {
+    position: relative;
+    background: #0c0c0c;
+    overflow: hidden;
+    aspect-ratio: 16/9;
+  }
+  .card-images img {
+    width: 100%; height: 100%;
+    object-fit: cover;
+    transition: transform .5s ease;
+  }
+  .fav-card:hover .card-images img { transform: scale(1.04); }
+  .img-count-badge {
+    position: absolute; bottom: 10px; right: 10px;
+    background: rgba(0,0,0,0.75);
+    backdrop-filter: blur(8px);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 3px 10px;
+    font-size: .7rem; letter-spacing: .05em;
+    color: var(--text-sub);
+  }
+  .img-placeholder {
+    width: 100%; height: 100%;
+    display: flex; align-items: center; justify-content: center;
+    color: var(--text-muted);
+  }
+  .img-placeholder svg { opacity: .4; }
+
+  /* ── Image Carousel dots ── */
+  .img-nav {
+    position: absolute; bottom: 10px; left: 50%;
+    transform: translateX(-50%);
+    display: flex; gap: 5px;
+  }
+  .img-nav-dot {
+    width: 5px; height: 5px;
+    border-radius: 50%; background: rgba(255,255,255,0.3);
+    cursor: pointer; transition: background .2s, transform .2s;
+    border: none;
+  }
+  .img-nav-dot.active { background: var(--accent); transform: scale(1.3); }
+
+  /* ── Card Body ── */
+  .card-body { padding: 20px 22px 18px; flex: 1; display: flex; flex-direction: column; gap: 14px; }
+
+  /* ── Publisher row ── */
+  .publisher-row {
+    display: flex; align-items: center; gap: 10px;
+  }
+  .pub-avatar {
+    width: 36px; height: 36px;
+    border-radius: 50%;
+    border: 1.5px solid var(--border-hl);
+    object-fit: cover;
+    background: var(--surface);
+  }
+  .pub-info { flex: 1; min-width: 0; }
+  .pub-name {
+    font-family: 'Syne', sans-serif;
+    font-size: .82rem; font-weight: 600;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+  .pub-email {
+    font-size: .7rem; color: var(--text-muted);
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+  .saved-badge {
+    font-size: .62rem; letter-spacing: .1em; text-transform: uppercase;
+    color: var(--accent); background: var(--accent-dim);
+    border: 1px solid var(--border-hl);
+    padding: 3px 9px; border-radius: 20px;
+    white-space: nowrap;
+  }
+
+  /* ── Post title ── */
+  .post-title {
+    font-family: 'Syne', sans-serif;
+    font-size: 1rem; font-weight: 700;
+    line-height: 1.3;
+    display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+  .post-desc {
+    font-size: .82rem; color: var(--text-sub);
+    line-height: 1.55;
+    display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical;
+    overflow: hidden;
+    flex: 1;
+  }
+
+  /* ── Comments preview ── */
+  .comments-preview {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 12px 14px;
+    display: flex; flex-direction: column; gap: 7px;
+    max-height: 0; overflow: hidden;
+    transition: max-height .4s ease, padding .3s;
+  }
+  .comments-preview.open { max-height: 180px; overflow-y: auto; }
+  .comment-item {
+    font-size: .77rem; color: var(--text-sub);
+    line-height: 1.45;
+    padding-bottom: 7px;
+    border-bottom: 1px solid var(--border);
+  }
+  .comment-item:last-child { border-bottom: none; padding-bottom: 0; }
+  .comment-item::before {
+    content: '"';
+    color: var(--accent); font-size: 1rem;
+    font-family: Georgia, serif; margin-right: 3px;
+  }
+  .comments-preview::-webkit-scrollbar { width: 3px; }
+  .comments-preview::-webkit-scrollbar-track { background: transparent; }
+  .comments-preview::-webkit-scrollbar-thumb { background: var(--border-hl); border-radius: 3px; }
+
+  /* ── Card footer ── */
+  .card-footer {
+    padding: 14px 22px;
+    border-top: 1px solid var(--border);
+    display: flex; align-items: center; justify-content: space-between;
+    gap: 12px;
+  }
+  .reactions {
+    display: flex; align-items: center; gap: 14px;
+  }
+  .reaction {
+    display: flex; align-items: center; gap: 5px;
+    font-size: .78rem; color: var(--text-sub);
+    transition: color .2s;
+  }
+  .reaction svg { flex-shrink: 0; }
+  .reaction.likes:hover { color: var(--success); }
+  .reaction.dislikes:hover { color: var(--danger); }
+  .reaction.comments-btn {
+    cursor: pointer;
+    background: none; border: none; padding: 0;
+    color: var(--text-sub);
+  }
+  .reaction.comments-btn:hover { color: var(--accent); }
+
+  .card-date {
+    font-size: .68rem; color: var(--text-muted);
+    letter-spacing: .04em;
+    display: flex; align-items: center; gap: 5px;
+  }
+
+  /* ─── EMPTY STATE ────────────────────────────── */
+  .empty-state {
+    display: flex; flex-direction: column; align-items: center;
+    justify-content: center;
+    padding: 80px 40px;
+    gap: 20px; text-align: center;
+  }
+  .empty-icon {
+    width: 80px; height: 80px;
+    border-radius: 50%;
+    background: var(--accent-dim);
+    border: 1px solid var(--border-hl);
+    display: flex; align-items: center; justify-content: center;
+  }
+  .empty-icon svg { color: var(--accent); }
+  .empty-title {
+    font-family: 'Syne', sans-serif; font-size: 1.5rem; font-weight: 700;
+  }
+  .empty-sub { color: var(--text-sub); font-size: .9rem; }
+
+  /* ─── NOISE OVERLAY ──────────────────────────── */
+  body::before {
+    content: '';
+    position: fixed; inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.035'/%3E%3C/svg%3E");
+    pointer-events: none; z-index: 9997; opacity: .5;
+  }
+
+  /* ─── MARQUEE ────────────────────────────────── */
+  .marquee-section {
+    border-top: 1px solid var(--border);
+    border-bottom: 1px solid var(--border);
+    overflow: hidden; padding: 12px 0;
+    background: var(--surface);
+    margin-bottom: 0;
+  }
+  .marquee-track {
+    display: flex; gap: 40px;
+    animation: marquee 28s linear infinite;
+    width: max-content;
+  }
+  .marquee-item {
+    font-family: 'Syne', sans-serif;
+    font-size: .7rem; font-weight: 600;
+    letter-spacing: .18em; text-transform: uppercase;
+    color: var(--text-muted); white-space: nowrap;
+  }
+  .marquee-item::before {
+    content: '◆';
+    color: var(--accent); margin-right: 16px; font-size: .5rem;
+  }
+  @keyframes marquee { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+
+  /* ─── FOOTER ─────────────────────────────────── */
+  footer {
+    border-top: 1px solid var(--border);
+    padding: 40px 64px;
+    display: flex; align-items: center; justify-content: space-between;
+  }
+  .footer-logo {
+    font-family: 'Syne', sans-serif; font-weight: 800;
+    font-size: 1.1rem; letter-spacing: .12em;
+  }
+  .footer-logo span { color: var(--accent); }
+  .footer-copy { font-size: .78rem; color: var(--text-muted); }
+
+  /* ─── ANIMATIONS ─────────────────────────────── */
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(28px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+  .fade-up { opacity: 0; animation: fadeUp .55s ease forwards; }
+  .fade-up:nth-child(1)  { animation-delay: .05s; }
+  .fade-up:nth-child(2)  { animation-delay: .12s; }
+  .fade-up:nth-child(3)  { animation-delay: .19s; }
+  .fade-up:nth-child(4)  { animation-delay: .26s; }
+  .fade-up:nth-child(5)  { animation-delay: .33s; }
+  .fade-up:nth-child(6)  { animation-delay: .40s; }
+  .fade-up:nth-child(7)  { animation-delay: .47s; }
+  .fade-up:nth-child(8)  { animation-delay: .54s; }
+  .fade-up:nth-child(9)  { animation-delay: .61s; }
+  .fade-up:nth-child(10) { animation-delay: .68s; }
+
+  /* ─── RESPONSIVE ─────────────────────────────── */
+  @media (max-width: 768px) {
+    nav#mainNav { padding: 0 24px; }
+    .nav-links { display: none; }
+    .page-header, .controls-bar, .favorites-grid, footer { padding-left: 24px; padding-right: 24px; }
+    .favorites-grid { grid-template-columns: 1fr; }
+    .favorites-grid.list-view .fav-card { flex-direction: column; max-height: none; }
+    .favorites-grid.list-view .card-images { width: 100%; min-width: unset; max-height: unset; }
+  }
+</style>
+</head>
+<body>
+
+<!-- CURSOR -->
+<div class="cursor" id="cursor"></div>
+<div class="cursor-ring" id="cursorRing"></div>
+
+<!-- ─── NAV ─────────────────────────────────── -->
+<nav id="mainNav">
+  <a href="/" class="nav-logo">NEX<span>VAULT</span></a>
+  <ul class="nav-links">
+    <li><a href="/">Home</a></li>
+    <li><a href="/produtos">Produtos</a></li>
+    <li><a href="/destaques">Destaques</a></li>
+    <li><a href="/experiencias">Experiências</a></li>
+    <li><a href="/sobre">Sobre</a></li>
+    <li><a href="/FAQ">FAQ</a></li>
+  </ul>
+  <a th:href="@{/perfil}" class="nav-login" th:text="${session.usuario_logado?.getNome() ?: 'Perfil'}">Perfil</a>
+</nav>
+
+<!-- MARQUEE -->
+<div class="marquee-section" style="margin-top: var(--nav-h);">
+  <div class="marquee-track">
+    <span class="marquee-item">Meus Favoritos</span>
+    <span class="marquee-item">Posts Salvos</span>
+    <span class="marquee-item">Coleção Pessoal</span>
+    <span class="marquee-item">Conteúdo Curado</span>
+    <span class="marquee-item">Suas Escolhas</span>
+    <span class="marquee-item">Meus Favoritos</span>
+    <span class="marquee-item">Posts Salvos</span>
+    <span class="marquee-item">Coleção Pessoal</span>
+    <span class="marquee-item">Conteúdo Curado</span>
+    <span class="marquee-item">Suas Escolhas</span>
+  </div>
+</div>
+
+<!-- ─── PAGE HEADER ───────────────────────────── -->
+<header class="page-header">
+  <p class="header-eyebrow">Área Pessoal</p>
+  <h1 class="page-title">Meus <em>Favoritos</em></h1>
+  <p class="page-subtitle">Todos os posts que você salvou em um só lugar. Revisitue e compartilhe as publicações que mais te inspiraram.</p>
+</header>
+
+<!-- ─── CONTROLS BAR ──────────────────────────── -->
+<div class="controls-bar">
+  <div class="count-badge">
+    <span th:text="${session.favoritos != null ? session.favoritos.size() : 0}">0</span> publicações salvas
+  </div>
+  <div class="view-toggles">
+    <button class="view-btn active" id="btnGrid" title="Grade" onclick="setView('grid')">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/>
+        <rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/>
+      </svg>
+    </button>
+    <button class="view-btn" id="btnList" title="Lista" onclick="setView('list')">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/>
+        <line x1="8" y1="18" x2="21" y2="18"/>
+        <circle cx="3" cy="6" r="1" fill="currentColor"/><circle cx="3" cy="12" r="1" fill="currentColor"/><circle cx="3" cy="18" r="1" fill="currentColor"/>
+      </svg>
+    </button>
+  </div>
+</div>
+
+<!-- ─── FAVORITES GRID ────────────────────────── -->
+<!--
+  Lista por posição a partir do FIM (tail fixo de 8 elementos):
+    size - 8 = usuario
+    size - 7 = publicante
+    size - 6 = publicacao
+    size - 5 = curtidas
+    size - 4 = descurtidas
+    size - 3 = dataHora
+    size - 2 = fotoUsuario
+    size - 1 = fotoPublicante
+  Do índice 0 até (size - 9): imagens Base64
+  Entre as imagens e o tail: comentários (Strings que não são imagens)
+-->
+<main class="favorites-grid" id="favGrid"
+      th:if="${session.favoritos != null and !session.favoritos.isEmpty()}">
+
+  <div class="fav-card fade-up" th:each="entry : ${session.favoritos}"
+       th:if="${entry.value != null and entry.value.size() >= 8}">
+
+    <th:block th:with="
+      lista       = ${entry.value},
+      sz          = ${entry.value.size()},
+      usuario     = ${entry.value.get(entry.value.size() - 8)},
+      publicante  = ${entry.value.get(entry.value.size() - 7)},
+      pub         = ${entry.value.get(entry.value.size() - 6)},
+      curtidas    = ${entry.value.get(entry.value.size() - 5)},
+      descurtidas = ${entry.value.get(entry.value.size() - 4)},
+      dataHora    = ${entry.value.get(entry.value.size() - 3)},
+      fotoUser    = ${entry.value.get(entry.value.size() - 2)},
+      fotoPub     = ${entry.value.get(entry.value.size() - 1)},
+      numImagens  = ${entry.value.size() - 8}
+    ">
+
+    <!-- ── Images Carousel ── -->
+    <div class="card-images" th:attr="data-card-id=${entry.key}">
+
+      <!-- Imagem principal (índice 0) -->
+      <img
+        th:if="${numImagens > 0}"
+        th:src="'data:image/jpeg;base64,' + ${lista.get(0)}"
+        th:alt="${pub?.getNome() ?: 'Publicação'}"
+        class="card-main-img"
+      />
+
+      <!-- Placeholder quando não há imagem -->
+      <div class="img-placeholder" th:unless="${numImagens > 0}">
+        <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2">
+          <rect x="3" y="3" width="18" height="18" rx="2"/>
+          <circle cx="8.5" cy="8.5" r="1.5"/>
+          <polyline points="21 15 16 10 5 21"/>
+        </svg>
+      </div>
+
+      <!-- Dots de navegação (só quando há mais de 1 imagem) -->
+      <div class="img-nav" th:if="${numImagens > 1}">
+        <th:block th:each="imgIdx : ${#numbers.sequence(0, numImagens - 1)}">
+          <button
+            class="img-nav-dot"
+            th:classappend="${imgIdx == 0 ? ' active' : ''}"
+            th:attr="
+              data-card=${entry.key},
+              data-idx=${imgIdx},
+              data-src=${'data:image/jpeg;base64,' + lista.get(imgIdx)}
+            "
+            onclick="changeImg(this)"
+          ></button>
+        </th:block>
+      </div>
+
+      <!-- Badge de contagem de imagens -->
+      <div class="img-count-badge" th:if="${numImagens > 1}">
+        <span>1</span> / <span th:text="${numImagens}">1</span>
+      </div>
+    </div>
+
+    <!-- ── Card Body ── -->
+    <div class="card-body">
+
+      <!-- Publisher info row -->
+      <div class="publisher-row">
+        <th:block th:if="${fotoPub != null and !fotoPub.toString().isEmpty()}">
+          <img
+            class="pub-avatar"
+            th:src="'data:image/jpeg;base64,' + ${fotoPub}"
+            th:alt="${publicante?.getNome() ?: 'Publicante'}"
+          />
+        </th:block>
+        <th:block th:unless="${fotoPub != null and !fotoPub.toString().isEmpty()}">
+          <div class="pub-avatar" style="display:flex;align-items:center;justify-content:center;font-family:'Syne',sans-serif;font-size:.75rem;color:var(--accent);background:var(--accent-dim);border:1.5px solid var(--border-hl);">
+            <span th:text="${publicante?.getNome() != null ? publicante.getNome().substring(0,1).toUpperCase() : '?'}">?</span>
+          </div>
+        </th:block>
+        <div class="pub-info">
+          <div class="pub-name" th:text="${publicante?.getNome() ?: 'Usuário'}">Nome do Publicante</div>
+          <div class="pub-email" th:text="${publicante?.getEmail() ?: ''}">email@exemplo.com</div>
+        </div>
+        <span class="saved-badge">★ Salvo</span>
+      </div>
+
+      <!-- Post title & description -->
+      <div class="post-title" th:text="${pub?.getNome() ?: pub?.getTitulo() ?: 'Sem título'}">Título da Publicação</div>
+      <p class="post-desc" th:text="${pub?.getDescricao() ?: pub?.getConteudo() ?: ''}">Descrição da publicação aparece aqui com até 3 linhas visíveis antes do clamp.</p>
+
+      <!-- Comentários (itens entre as imagens e o tail fixo que sejam Strings não-imagem) -->
+      <div class="comments-preview" th:id="'comments-' + ${entry.key}">
+        <th:block th:each="item, stat : ${lista}">
+          <th:block th:if="${stat.index < (sz - 8)
+                            and item != null
+                            and item instanceof T(String)
+                            and !item.toString().startsWith('/9j')
+                            and !item.toString().startsWith('iVBOR')
+                            and !item.toString().startsWith('R0lGOD')
+                            and !item.toString().startsWith('UklGR')}">
+            <div class="comment-item" th:text="${item}">Comentário</div>
+          </th:block>
+        </th:block>
+      </div>
+
+    </div><!-- end .card-body -->
+
+    <!-- ── Card Footer ── -->
+    <div class="card-footer">
+      <div class="reactions">
+        <!-- Likes -->
+        <div class="reaction likes">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M14 9V5a3 3 0 0 0-3-3l-4 9v11h11.28a2 2 0 0 0 2-1.7l1.38-9a2 2 0 0 0-2-2.3H14z"/>
+            <path d="M7 22H4a2 2 0 0 1-2-2v-7a2 2 0 0 1 2-2h3"/>
+          </svg>
+          <span th:text="${curtidas}">0</span>
+        </div>
+
+        <!-- Dislikes -->
+        <div class="reaction dislikes">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M10 15v4a3 3 0 0 0 3 3l4-9V2H5.72a2 2 0 0 0-2 1.7l-1.38 9a2 2 0 0 0 2 2.3H10z"/>
+            <path d="M17 2h2.67A2.31 2.31 0 0 1 22 4v7a2.31 2.31 0 0 1-2.33 2H17"/>
+          </svg>
+          <span th:text="${descurtidas}">0</span>
+        </div>
+
+        <!-- Comments toggle -->
+        <button
+          class="reaction comments-btn"
+          th:onclick="'toggleComments(' + ${entry.key} + ')'"
+          title="Ver comentários"
+        >
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>
+          </svg>
+          <span>Comentários</span>
+        </button>
+      </div>
+
+      <!-- Date -->
+      <div class="card-date">
+        <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <rect x="3" y="4" width="18" height="18" rx="2"/>
+          <line x1="16" y1="2" x2="16" y2="6"/>
+          <line x1="8" y1="2" x2="8" y2="6"/>
+          <line x1="3" y1="10" x2="21" y2="10"/>
+        </svg>
+        <span th:text="${dataHora}">00/00/0000</span>
+      </div>
+    </div><!-- end .card-footer -->
+
+    </th:block><!-- end th:with -->
+  </div><!-- end .fav-card -->
+
+</main>
+
+<!-- ─── EMPTY STATE ───────────────────────────── -->
+<div class="empty-state" th:if="${session.favoritos == null or session.favoritos.isEmpty()}">
+  <div class="empty-icon">
+    <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+      <path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/>
+    </svg>
+  </div>
+  <h2 class="empty-title">Nenhum favorito ainda</h2>
+  <p class="empty-sub">Explore os posts e salve os que mais te inspiraram.</p>
+  <a href="/" style="display:inline-flex;align-items:center;gap:8px;padding:12px 28px;background:var(--accent-dim);border:1px solid var(--border-hl);border-radius:40px;color:var(--accent);text-decoration:none;font-size:.85rem;letter-spacing:.06em;text-transform:uppercase;transition:background .2s"
+     onmouseover="this.style.background='var(--accent)';this.style.color='#080808'"
+     onmouseout="this.style.background='var(--accent-dim)';this.style.color='var(--accent)'">
+    Explorar Posts
+    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+  </a>
+</div>
+
+<!-- ─── FOOTER ────────────────────────────────── -->
+<footer>
+  <div class="footer-logo">NEX<span>VAULT</span></div>
+  <div class="footer-copy">© 2025 NexVault Technology. Todos os direitos reservados.</div>
+</footer>
+
+<!-- ─── SCRIPTS ───────────────────────────────── -->
+<script>
+  /* ── Cursor ── */
+  const cur = document.getElementById('cursor');
+  const ring = document.getElementById('cursorRing');
+  let mx = 0, my = 0, rx = 0, ry = 0;
+  document.addEventListener('mousemove', e => { mx = e.clientX; my = e.clientY; });
+  (function loop() {
+    rx += (mx - rx) * 0.18; ry += (my - ry) * 0.18;
+    if(cur) { cur.style.left = mx + 'px'; cur.style.top = my + 'px'; }
+    if(ring) { ring.style.left = rx + 'px'; ring.style.top = ry + 'px'; }
+    requestAnimationFrame(loop);
+  })();
+  document.querySelectorAll('a, button').forEach(el => {
+    el.addEventListener('mouseenter', () => { ring.style.width = '56px'; ring.style.height = '56px'; ring.style.borderColor = 'var(--accent)'; });
+    el.addEventListener('mouseleave', () => { ring.style.width = '36px'; ring.style.height = '36px'; ring.style.borderColor = 'rgba(200,169,110,0.5)'; });
+  });
+
+  /* ── View toggle ── */
+  function setView(v) {
+    const grid = document.getElementById('favGrid');
+    const btnGrid = document.getElementById('btnGrid');
+    const btnList = document.getElementById('btnList');
+    if (!grid) return;
+    if (v === 'list') {
+      grid.classList.add('list-view');
+      btnList.classList.add('active'); btnGrid.classList.remove('active');
+    } else {
+      grid.classList.remove('list-view');
+      btnGrid.classList.add('active'); btnList.classList.remove('active');
+    }
+  }
+
+  /* ── Image carousel ── */
+  function changeImg(dot) {
+    const cardId = dot.dataset.card;
+    const idx    = parseInt(dot.dataset.idx);
+    const src    = dot.dataset.src;
+    const card   = document.querySelector('[data-card-id="' + cardId + '"]');
+    if (!card) return;
+
+    const img = card.querySelector('.card-main-img');
+    if (img) {
+      img.style.opacity = '0';
+      setTimeout(() => { img.src = src; img.style.opacity = '1'; }, 150);
+    }
+
+    card.querySelectorAll('.img-nav-dot').forEach(d => d.classList.remove('active'));
+    dot.classList.add('active');
+
+    const badge = card.querySelector('.img-count-badge span');
+    if (badge) badge.textContent = idx + 1;
+  }
+
+  document.querySelectorAll('.card-main-img').forEach(img => {
+    img.style.transition = 'opacity .15s ease';
+  });
+
+  /* ── Comments toggle ── */
+  function toggleComments(cardId) {
+    const el = document.getElementById('comments-' + cardId);
+    if (!el) return;
+    el.classList.toggle('open');
+  }
+
+  /* ── Nav scroll ── */
+  window.addEventListener('scroll', () => {
+    const nav = document.getElementById('mainNav');
+    if (nav) nav.style.borderBottomColor = window.scrollY > 20
+      ? 'rgba(200,169,110,0.15)'
+      : 'rgba(255,255,255,0.07)';
+  });
+</script>
+</body>
+</html>

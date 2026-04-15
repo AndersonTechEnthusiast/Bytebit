@@ -1,0 +1,360 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>NexVault — Edição Concluída</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700;800&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;1,9..40,300&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg:      #080808;
+      --surface: #0f0f0f;
+      --surface2:#151515;
+      --surface3:#1c1c1c;
+      --border:  rgba(255,255,255,0.07);
+      --accent:  #c8a96e;
+      --accent2: #e8c97e;
+      --text:    #f0ede8;
+      --muted:   #6b6860;
+      --success: #4caf82;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'DM Sans', sans-serif;
+      font-size: 14px;
+      min-height: 100vh;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* ── NAV ── */
+    nav {
+      position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 0 40px;
+      height: 64px;
+      background: rgba(8,8,8,0.85);
+      backdrop-filter: blur(20px);
+      border-bottom: 1px solid var(--border);
+    }
+    .nav-logo {
+      font-family: 'Syne', sans-serif;
+      font-weight: 800; font-size: 18px;
+      color: var(--text); text-decoration: none; letter-spacing: 0.05em;
+    }
+    .nav-logo span { color: var(--accent); }
+    .nav-breadcrumb {
+      display: flex; align-items: center; gap: 8px;
+      font-size: 12px; color: var(--muted);
+    }
+    .nav-breadcrumb a { color: var(--muted); text-decoration: none; transition: color .2s; }
+    .nav-breadcrumb a:hover { color: var(--accent); }
+    .nav-breadcrumb svg { width: 12px; height: 12px; opacity: .4; }
+    .nav-breadcrumb .current { color: var(--success); }
+
+    /* ── BACKGROUND PARTICLES ── */
+    .bg-grid {
+      position: fixed; inset: 0; z-index: 0;
+      background-image:
+        linear-gradient(rgba(200,169,110,0.03) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(200,169,110,0.03) 1px, transparent 1px);
+      background-size: 60px 60px;
+      animation: gridPulse 8s ease-in-out infinite;
+    }
+    @keyframes gridPulse {
+      0%, 100% { opacity: .5; }
+      50% { opacity: 1; }
+    }
+
+    .glow-orb {
+      position: fixed; z-index: 0; border-radius: 50%;
+      filter: blur(120px); pointer-events: none;
+    }
+    .glow-orb-1 {
+      width: 500px; height: 500px;
+      background: radial-gradient(circle, rgba(76,175,130,0.08), transparent 70%);
+      top: 10%; left: 50%; transform: translateX(-50%);
+      animation: orbFloat 6s ease-in-out infinite;
+    }
+    .glow-orb-2 {
+      width: 300px; height: 300px;
+      background: radial-gradient(circle, rgba(200,169,110,0.06), transparent 70%);
+      bottom: 20%; right: 10%;
+      animation: orbFloat 8s ease-in-out infinite reverse;
+    }
+    @keyframes orbFloat {
+      0%, 100% { transform: translateX(-50%) translateY(0); }
+      50% { transform: translateX(-50%) translateY(-30px); }
+    }
+
+    /* ── MAIN CENTER ── */
+    main {
+      position: relative; z-index: 1;
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding-top: 64px;
+    }
+
+    .success-card {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      max-width: 480px;
+      width: 100%;
+      padding: 56px 48px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      position: relative;
+      overflow: hidden;
+      animation: cardIn .7s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+    @keyframes cardIn {
+      from { opacity: 0; transform: translateY(32px) scale(0.97); }
+      to   { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    /* top accent line */
+    .success-card::before {
+      content: '';
+      position: absolute; top: 0; left: 0; right: 0;
+      height: 2px;
+      background: linear-gradient(90deg, transparent, var(--success), transparent);
+      animation: shimmer 3s ease-in-out infinite;
+    }
+    @keyframes shimmer {
+      0% { opacity: .4; }
+      50% { opacity: 1; }
+      100% { opacity: .4; }
+    }
+
+    /* ── ICON ── */
+    .success-icon-wrap {
+      width: 80px; height: 80px;
+      border-radius: 50%;
+      background: rgba(76,175,130,0.08);
+      border: 1px solid rgba(76,175,130,0.2);
+      display: grid; place-items: center;
+      margin-bottom: 28px;
+      position: relative;
+      animation: iconPop .6s cubic-bezier(0.22, 1, 0.36, 1) .2s both;
+    }
+    @keyframes iconPop {
+      from { opacity: 0; transform: scale(0.5); }
+      to   { opacity: 1; transform: scale(1); }
+    }
+    .success-icon-wrap::after {
+      content: '';
+      position: absolute; inset: -8px;
+      border-radius: 50%;
+      border: 1px solid rgba(76,175,130,0.1);
+      animation: ringPulse 2.5s ease-in-out infinite;
+    }
+    @keyframes ringPulse {
+      0%, 100% { transform: scale(1); opacity: .5; }
+      50% { transform: scale(1.08); opacity: 1; }
+    }
+    .success-icon-wrap svg {
+      width: 36px; height: 36px;
+      color: var(--success);
+      stroke-dasharray: 60;
+      stroke-dashoffset: 60;
+      animation: drawCheck .5s ease .5s forwards;
+    }
+    @keyframes drawCheck {
+      to { stroke-dashoffset: 0; }
+    }
+
+    /* ── TEXT ── */
+    .eyebrow {
+      font-size: 10px; letter-spacing: .16em;
+      text-transform: uppercase;
+      color: var(--success);
+      font-family: 'Syne', sans-serif;
+      margin-bottom: 10px;
+      display: flex; align-items: center; gap: 8px;
+      animation: fadeUp .5s ease .3s both;
+    }
+    .eyebrow::before, .eyebrow::after {
+      content: ''; flex: 1; height: 1px;
+      background: rgba(76,175,130,0.3);
+    }
+
+    .success-title {
+      font-family: 'Syne', sans-serif;
+      font-size: 28px; font-weight: 800;
+      color: var(--text);
+      line-height: 1.15;
+      margin-bottom: 12px;
+      animation: fadeUp .5s ease .4s both;
+    }
+    .success-title em { color: var(--accent); font-style: normal; }
+
+    .success-desc {
+      font-size: 13px; color: var(--muted);
+      line-height: 1.7; font-weight: 300;
+      margin-bottom: 36px;
+      animation: fadeUp .5s ease .5s both;
+    }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(12px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    /* ── META ROW ── */
+    .meta-row {
+      display: flex; gap: 12px; width: 100%;
+      margin-bottom: 32px;
+      animation: fadeUp .5s ease .55s both;
+    }
+    .meta-pill {
+      flex: 1;
+      background: var(--surface3);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px 14px;
+      display: flex; flex-direction: column; gap: 3px;
+      text-align: left;
+    }
+    .meta-pill-label {
+      font-size: 9px; text-transform: uppercase;
+      letter-spacing: .08em; color: var(--muted);
+      font-family: 'Syne', sans-serif;
+    }
+    .meta-pill-val {
+      font-size: 11px; color: var(--text); font-weight: 500;
+    }
+    .meta-pill-val.ok { color: var(--success); }
+
+    /* ── BUTTON ── */
+    .btn-back {
+      display: inline-flex; align-items: center; gap: 10px;
+      background: var(--accent); color: #000;
+      font-family: 'Syne', sans-serif; font-weight: 700;
+      font-size: 12px; letter-spacing: .06em; text-transform: uppercase;
+      padding: 13px 32px; border-radius: 8px;
+      border: none; cursor: pointer; text-decoration: none;
+      transition: background .2s, transform .15s, box-shadow .2s;
+      animation: fadeUp .5s ease .65s both;
+      position: relative; overflow: hidden;
+    }
+    .btn-back::before {
+      content: '';
+      position: absolute; inset: 0;
+      background: linear-gradient(120deg, transparent 30%, rgba(255,255,255,0.15) 50%, transparent 70%);
+      transform: translateX(-100%);
+      transition: transform .5s;
+    }
+    .btn-back:hover::before { transform: translateX(100%); }
+    .btn-back:hover {
+      background: var(--accent2);
+      box-shadow: 0 4px 24px rgba(200,169,110,0.3);
+      transform: translateY(-2px);
+    }
+    .btn-back:active { transform: translateY(0); }
+    .btn-back svg { width: 14px; height: 14px; }
+
+    /* ── STATUS BAR ── */
+    .status-bar {
+      position: fixed; bottom: 0; left: 0; right: 0;
+      height: 44px; z-index: 50;
+      background: var(--surface);
+      border-top: 1px solid var(--border);
+      display: flex; align-items: center;
+      padding: 0 80px; gap: 20px;
+      font-size: 11px; color: var(--muted);
+    }
+    .status-dot {
+      width: 6px; height: 6px; border-radius: 50%;
+      background: var(--success);
+      box-shadow: 0 0 8px var(--success);
+      animation: dotPulse 2s ease-in-out infinite;
+    }
+    @keyframes dotPulse {
+      0%, 100% { box-shadow: 0 0 4px var(--success); }
+      50% { box-shadow: 0 0 12px var(--success); }
+    }
+    .status-bar b { color: var(--text); }
+
+    /* ── SCROLLBAR ── */
+    ::-webkit-scrollbar { width: 4px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.08); border-radius: 2px; }
+  </style>
+</head>
+<body>
+
+
+<!-- BG -->
+<div class="bg-grid"></div>
+<div class="glow-orb glow-orb-1"></div>
+<div class="glow-orb glow-orb-2"></div>
+
+<!-- MAIN -->
+<main>
+  <div class="success-card">
+
+    <!-- Ícone animado -->
+    <div class="success-icon-wrap">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"
+           stroke-linecap="round" stroke-linejoin="round">
+        <polyline points="20 6 9 17 4 12"/>
+      </svg>
+    </div>
+
+    <div class="eyebrow">Operação concluída</div>
+
+    <h1 class="success-title">Produto <em>atualizado</em><br>com sucesso</h1>
+
+    <p class="success-desc">
+      Todas as alterações foram salvas e já estão<br>
+      disponíveis na plataforma.
+    </p>
+
+    <!-- Meta info -->
+    <div class="meta-row">
+      <div class="meta-pill">
+        <span class="meta-pill-label">Status</span>
+        <span class="meta-pill-val ok">✓ Salvo</span>
+      </div>
+      <div class="meta-pill">
+        <span class="meta-pill-label">Operação</span>
+        <span class="meta-pill-val">Edição</span>
+      </div>
+      <div class="meta-pill">
+        <span class="meta-pill-label">Plataforma</span>
+        <span class="meta-pill-val">NexVault</span>
+      </div>
+    </div>
+
+    <!-- Botão voltar -->
+    <a th:href="@{../}" class="btn-back">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+           stroke-linecap="round" stroke-linejoin="round">
+        <path d="M19 12H5M12 5l-7 7 7 7"/>
+      </svg>
+      Voltar à edição
+    </a>
+
+  </div>
+</main>
+
+<!-- STATUS BAR -->
+<div class="status-bar">
+  <div class="status-dot"></div>
+  <span>Produto salvo com <b>sucesso</b></span>
+  <span style="margin-left:auto">Sessão ativa</span>
+</div>
+
+</body>
+</html>

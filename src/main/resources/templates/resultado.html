@@ -1,0 +1,719 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NEXVAULT — Resultados da Busca</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700;800&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;1,9..40,300&display=swap" rel="stylesheet">
+<style>
+  /* ── RESET & TOKENS ─────────────────────────── */
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg:        #080808;
+    --bg2:       #0e0e0e;
+    --bg3:       #141414;
+    --border:    rgba(255,255,255,0.07);
+    --border2:   rgba(255,255,255,0.12);
+    --accent:    #c8a96e;
+    --accent2:   #e8c97e;
+    --text:      #f0ede8;
+    --text2:     #9a9590;
+    --text3:     #5a5550;
+    --green:     #4eca8b;
+    --red:       #e05c5c;
+    --radius:    12px;
+    --radius2:   20px;
+  }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 15px;
+    line-height: 1.6;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* ── CURSOR ─────────────────────────────────── */
+  .cursor {
+    width: 8px; height: 8px;
+    background: var(--accent);
+    border-radius: 50%;
+    position: fixed; top: 0; left: 0;
+    pointer-events: none; z-index: 9999;
+    transform: translate(-50%,-50%);
+    transition: width .15s, height .15s;
+  }
+  .cursor-ring {
+    width: 36px; height: 36px;
+    border: 1px solid rgba(200,169,110,.4);
+    border-radius: 50%;
+    position: fixed; top: 0; left: 0;
+    pointer-events: none; z-index: 9998;
+    transform: translate(-50%,-50%);
+    transition: transform .12s ease, width .2s, height .2s, border-color .2s;
+  }
+
+  /* ── NAV ─────────────────────────────────────── */
+  nav {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 0 48px; height: 68px;
+    background: rgba(8,8,8,.85);
+    backdrop-filter: blur(18px);
+    border-bottom: 1px solid var(--border);
+  }
+  .nav-logo {
+    font-family: 'Syne', sans-serif;
+    font-weight: 800; font-size: 18px;
+    letter-spacing: .12em; color: var(--text);
+    text-decoration: none;
+  }
+  .nav-logo span { color: var(--accent); }
+  .nav-links { display: flex; gap: 32px; list-style: none; }
+  .nav-links a {
+    font-size: 13px; letter-spacing: .04em;
+    color: var(--text2); text-decoration: none;
+    transition: color .2s;
+  }
+  .nav-links a:hover { color: var(--text); }
+  .nav-login {
+    font-size: 13px; letter-spacing: .05em;
+    color: var(--bg); background: var(--accent);
+    padding: 8px 20px; border-radius: 6px;
+    text-decoration: none; font-weight: 500;
+    transition: background .2s;
+  }
+  .nav-login:hover { background: var(--accent2); }
+
+  /* ── PAGE HEADER ─────────────────────────────── */
+  .page-header {
+    padding: 140px 80px 60px;
+    position: relative; overflow: hidden;
+  }
+  .page-header::before {
+    content: '';
+    position: absolute; top: -120px; left: 50%; transform: translateX(-50%);
+    width: 600px; height: 600px;
+    background: radial-gradient(ellipse, rgba(200,169,110,.08) 0%, transparent 70%);
+    pointer-events: none;
+  }
+  .page-header-tag {
+    display: inline-flex; align-items: center; gap: 8px;
+    font-size: 11px; letter-spacing: .14em; text-transform: uppercase;
+    color: var(--accent); margin-bottom: 20px;
+  }
+  .page-header-tag::before {
+    content: '';
+    width: 24px; height: 1px; background: var(--accent);
+  }
+  .page-header h1 {
+    font-family: 'Syne', sans-serif;
+    font-weight: 800; font-size: clamp(32px, 5vw, 60px);
+    line-height: 1.05; letter-spacing: -.02em;
+  }
+  .page-header h1 em { font-style: italic; color: var(--accent); }
+
+  /* ── SUMMARY BAR ─────────────────────────────── */
+  .summary-bar {
+    margin: 0 80px 56px;
+    background: var(--bg3);
+    border: 1px solid var(--border);
+    border-radius: var(--radius2);
+    padding: 24px 36px;
+    display: flex; align-items: center; gap: 40px;
+    flex-wrap: wrap;
+  }
+  .summary-item {
+    display: flex; flex-direction: column; gap: 3px;
+  }
+  .summary-label {
+    font-size: 10px; letter-spacing: .1em; text-transform: uppercase;
+    color: var(--text3);
+  }
+  .summary-value {
+    font-family: 'Syne', sans-serif;
+    font-size: 18px; font-weight: 700; color: var(--accent);
+  }
+  .summary-divider {
+    width: 1px; height: 36px; background: var(--border2);
+  }
+  .summary-count {
+    margin-left: auto;
+    font-size: 13px; color: var(--text2);
+  }
+  .summary-count strong { color: var(--text); font-weight: 600; }
+
+  /* ── EMPTY STATE ─────────────────────────────── */
+  .empty-state {
+    margin: 0 80px 100px;
+    display: flex; flex-direction: column; align-items: center;
+    justify-content: center; gap: 20px;
+    padding: 100px 40px;
+    border: 1px dashed var(--border2); border-radius: var(--radius2);
+    text-align: center;
+  }
+  .empty-icon {
+    width: 64px; height: 64px;
+    border-radius: 16px;
+    background: var(--bg3); border: 1px solid var(--border);
+    display: flex; align-items: center; justify-content: center;
+    color: var(--text3);
+  }
+  .empty-state h3 {
+    font-family: 'Syne', sans-serif;
+    font-size: 22px; font-weight: 700;
+  }
+  .empty-state p { color: var(--text2); max-width: 360px; }
+  .btn-back {
+    display: inline-flex; align-items: center; gap: 8px;
+    padding: 12px 28px; border-radius: 8px;
+    background: var(--accent); color: var(--bg);
+    font-weight: 600; font-size: 14px; text-decoration: none;
+    transition: background .2s;
+  }
+  .btn-back:hover { background: var(--accent2); }
+
+  /* ── RESULTS GRID ────────────────────────────── */
+  .results-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(360px, 1fr));
+    gap: 24px;
+    padding: 0 80px 120px;
+  }
+
+  /* ── PRODUCT CARD ────────────────────────────── */
+  .product-card {
+    background: var(--bg2);
+    border: 1px solid var(--border);
+    border-radius: var(--radius2);
+    overflow: hidden;
+    display: flex; flex-direction: column;
+    transition: border-color .3s, transform .3s;
+    position: relative;
+  }
+  .product-card:hover {
+    border-color: rgba(200,169,110,.35);
+    transform: translateY(-4px);
+  }
+  .product-card::before {
+    content: '';
+    position: absolute; top: 0; left: 0; right: 0; height: 1px;
+    background: linear-gradient(90deg, transparent, var(--accent), transparent);
+    opacity: 0; transition: opacity .3s;
+  }
+  .product-card:hover::before { opacity: 1; }
+
+  /* Image area */
+  .card-image {
+    position: relative; height: 220px;
+    background: var(--bg3);
+    display: flex; align-items: center; justify-content: center;
+    overflow: hidden;
+  }
+  .card-img {
+    width: 100%; height: 100%; object-fit: cover;
+    transition: transform .5s ease;
+    position: absolute; top: 0; left: 0;
+    display: none;
+  }
+  .card-img.active { display: block; }
+  .product-card:hover .card-img.active { transform: scale(1.05); }
+
+  /* placeholder when no image */
+  .card-image-placeholder {
+    display: flex; flex-direction: column; align-items: center; gap: 12px;
+    color: var(--text3);
+  }
+  .card-image-placeholder svg { opacity: .4; }
+  .card-image-placeholder span {
+    font-size: 11px; letter-spacing: .08em;
+    text-transform: uppercase; opacity: .5;
+  }
+
+  /* image carousel dots */
+  .img-dots {
+    position: absolute; bottom: 12px; left: 50%; transform: translateX(-50%);
+    display: flex; gap: 5px; z-index: 3;
+  }
+  .img-dot {
+    width: 5px; height: 5px; border-radius: 50%;
+    background: rgba(255,255,255,.3); cursor: pointer;
+    transition: background .2s, transform .2s;
+  }
+  .img-dot.active { background: var(--accent); transform: scale(1.4); }
+
+  /* image badge */
+  .card-badge {
+    position: absolute; top: 14px; left: 14px;
+    font-size: 9px; letter-spacing: .1em; text-transform: uppercase;
+    background: var(--accent); color: var(--bg);
+    padding: 4px 10px; border-radius: 20px; font-weight: 600;
+    z-index: 3;
+  }
+
+  /* Body */
+  .card-body {
+    padding: 24px; flex: 1;
+    display: flex; flex-direction: column; gap: 16px;
+  }
+  .card-top {
+    display: flex; justify-content: space-between; align-items: flex-start;
+  }
+  .card-name {
+    font-family: 'Syne', sans-serif;
+    font-size: 17px; font-weight: 700; line-height: 1.2;
+    color: var(--text);
+  }
+  .card-category {
+    font-size: 10px; letter-spacing: .1em; text-transform: uppercase;
+    color: var(--text3); margin-top: 4px;
+  }
+  .card-price {
+    font-family: 'Syne', sans-serif;
+    font-size: 22px; font-weight: 800; color: var(--accent);
+    white-space: nowrap;
+  }
+  .card-price small {
+    font-size: 12px; font-weight: 400; color: var(--text3);
+    display: block; text-align: right;
+  }
+
+  /* Specs pills */
+  .card-specs {
+    display: flex; gap: 8px; flex-wrap: wrap;
+  }
+  .spec-pill {
+    font-size: 11px; letter-spacing: .04em;
+    background: rgba(255,255,255,.04); border: 1px solid var(--border);
+    color: var(--text2); padding: 4px 10px; border-radius: 20px;
+  }
+  .spec-pill strong { color: var(--accent); }
+
+  /* description */
+  .card-desc {
+    font-size: 13px; color: var(--text2); line-height: 1.65;
+    display: -webkit-box; -webkit-line-clamp: 3;
+    -webkit-box-orient: vertical; overflow: hidden;
+  }
+
+  /* Reactions */
+  .card-reactions {
+    display: flex; align-items: center; gap: 12px;
+    padding-top: 12px; border-top: 1px solid var(--border);
+  }
+  .reaction-btn {
+    display: flex; align-items: center; gap: 6px;
+    font-size: 12px; color: var(--text2);
+    background: none; border: 1px solid var(--border);
+    border-radius: 20px; padding: 6px 14px;
+    cursor: pointer; transition: border-color .2s, color .2s, background .2s;
+  }
+  .reaction-btn.like:hover {
+    border-color: var(--green); color: var(--green);
+    background: rgba(78,202,139,.06);
+  }
+  .reaction-btn.dislike:hover {
+    border-color: var(--red); color: var(--red);
+    background: rgba(224,92,92,.06);
+  }
+  .reaction-btn svg { flex-shrink: 0; }
+
+  /* like bar */
+  .like-bar-wrap {
+    margin-left: auto; flex: 1; max-width: 80px;
+  }
+  .like-bar-track {
+    height: 3px; background: var(--border);
+    border-radius: 2px; overflow: hidden;
+  }
+  .like-bar-fill {
+    height: 100%; background: linear-gradient(90deg, var(--green), var(--accent));
+    border-radius: 2px; transition: width .8s ease;
+  }
+
+  /* Comments section */
+  .card-comments {
+    border-top: 1px solid var(--border);
+    overflow: hidden;
+    max-height: 0; transition: max-height .4s ease;
+  }
+  .card-comments.open { max-height: 320px; }
+  .comments-inner {
+    padding: 16px 24px 20px;
+    display: flex; flex-direction: column; gap: 10px;
+    overflow-y: auto; max-height: 280px;
+  }
+  .comments-header {
+    font-size: 10px; letter-spacing: .1em; text-transform: uppercase;
+    color: var(--text3); margin-bottom: 4px;
+  }
+  .comment-item {
+    display: flex; gap: 10px; align-items: flex-start;
+  }
+  .comment-avatar {
+    width: 28px; height: 28px; flex-shrink: 0;
+    border-radius: 50%; background: var(--bg3);
+    border: 1px solid var(--border);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 11px; font-weight: 700; color: var(--accent);
+  }
+  .comment-bubble {
+    background: var(--bg3); border: 1px solid var(--border);
+    border-radius: 0 10px 10px 10px;
+    padding: 8px 12px; font-size: 12px; color: var(--text2);
+    line-height: 1.5; flex: 1;
+  }
+
+  /* Comment toggle button */
+  .btn-comments {
+    display: flex; align-items: center; gap: 6px;
+    font-size: 12px; color: var(--text2);
+    background: none; border: none;
+    cursor: pointer; transition: color .2s;
+    padding: 0;
+  }
+  .btn-comments:hover { color: var(--accent); }
+
+  /* ── FOOTER ──────────────────────────────────── */
+  footer {
+    border-top: 1px solid var(--border);
+    padding: 36px 80px;
+    display: flex; align-items: center; justify-content: space-between;
+  }
+  .footer-logo {
+    font-family: 'Syne', sans-serif;
+    font-weight: 800; font-size: 16px; letter-spacing: .12em;
+  }
+  .footer-logo span { color: var(--accent); }
+  .footer-copy { font-size: 12px; color: var(--text3); }
+
+  /* ── SCROLL REVEAL ───────────────────────────── */
+  .reveal {
+    opacity: 0; transform: translateY(28px);
+    transition: opacity .6s ease, transform .6s ease;
+  }
+  .reveal.visible { opacity: 1; transform: none; }
+
+  /* ── RESPONSIVE ──────────────────────────────── */
+  @media (max-width: 900px) {
+    nav { padding: 0 24px; }
+    .nav-links { display: none; }
+    .page-header { padding: 120px 24px 40px; }
+    .summary-bar { margin: 0 24px 40px; }
+    .results-grid { padding: 0 24px 80px; grid-template-columns: 1fr; }
+    footer { padding: 28px 24px; }
+  }
+  .ver-btn { position:relative; width:100%; padding:0; background:none; border:none; cursor:pointer; outline:none; margin-top:8px; }
+  .ver-btn-inner { position:relative; display:flex; align-items:center; justify-content:space-between; padding:14px 20px; border:1px solid rgba(200,169,110,0.3); border-radius:12px; background:rgba(200,169,110,0.04); transition:border-color .25s, background .25s; overflow:hidden; }
+  .ver-btn:hover .ver-btn-inner { border-color:rgba(200,169,110,0.7); background:rgba(200,169,110,0.09); }
+  .ver-btn:active .ver-btn-inner { transform:scale(0.985); }
+  .ver-btn-line { position:absolute; top:0; left:0; right:0; height:1px; background:linear-gradient(90deg,transparent 0%,#c8a96e 50%,transparent 100%); opacity:0; transition:opacity .25s; }
+  .ver-btn:hover .ver-btn-line { opacity:1; }
+  .ver-btn-left { display:flex; align-items:center; gap:10px; }
+  .ver-btn-icon { width:32px; height:32px; border-radius:8px; border:1px solid rgba(200,169,110,0.25); background:rgba(200,169,110,0.07); display:flex; align-items:center; justify-content:center; flex-shrink:0; transition:border-color .25s, background .25s; }
+  .ver-btn:hover .ver-btn-icon { border-color:rgba(200,169,110,0.5); background:rgba(200,169,110,0.14); }
+  .ver-btn-label { display:flex; flex-direction:column; gap:1px; text-align:left; }
+  .ver-btn-title { font-family:'Syne',sans-serif; font-size:13px; font-weight:700; letter-spacing:.1em; text-transform:uppercase; color:#c8a96e; }
+  .ver-btn-sub { font-size:11px; color:var(--text3); letter-spacing:.04em; }
+  .ver-btn-arrow { display:flex; align-items:center; justify-content:center; width:28px; height:28px; border-radius:50%; border:1px solid rgba(200,169,110,0.2); transition:border-color .25s, transform .25s; flex-shrink:0; }
+  .ver-btn:hover .ver-btn-arrow { border-color:rgba(200,169,110,0.55); transform:translateX(3px); }
+</style>
+</head>
+<body>
+
+<!-- CURSOR -->
+<div class="cursor" id="cursor"></div>
+<div class="cursor-ring" id="cursorRing"></div>
+
+
+<!-- PAGE HEADER -->
+<div class="page-header reveal">
+  <p class="page-header-tag">Resultados da Busca</p>
+  <h1>Produtos <em>Encontrados</em><br>Para Você</h1>
+</div>
+
+<!-- SUMMARY BAR -->
+<div class="summary-bar reveal">
+  <div class="summary-item">
+    <span class="summary-label">Capacidade Buscada</span>
+    <span class="summary-value" th:text="${session.capacidade_buscada != null ? session.capacidade_buscada : '—'}">—</span>
+  </div>
+  <div class="summary-divider"></div>
+  <div class="summary-item">
+    <span class="summary-label">Orçamento</span>
+    <span class="summary-value" th:text="${session.orcamento_buscado != null ? 'R$ ' + session.orcamento_buscado : '—'}">—</span>
+  </div>
+  <div class="summary-divider"></div>
+  <div class="summary-item">
+    <span class="summary-label">Compatibilidade</span>
+    <span class="summary-value" style="color: var(--green);">Máxima</span>
+  </div>
+  <p class="summary-count">
+    Exibindo <strong th:text="${session.publicacoes != null ? session.publicacoes.size() : 0}">0</strong> resultado(s)
+  </p>
+</div>
+
+<!-- EMPTY STATE -->
+<div class="empty-state reveal"
+     th:if="${session.publicacoes == null or session.publicacoes.isEmpty()}">
+  <div class="empty-icon">
+    <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+      <circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/>
+    </svg>
+  </div>
+  <h3>Nenhum produto encontrado</h3>
+  <p>Não encontramos produtos compatíveis com os parâmetros informados. Tente ajustar a capacidade ou o orçamento.</p>
+  <a href="/" class="btn-back">
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+      <path d="M19 12H5M12 5l-7 7 7 7"/>
+    </svg>
+    Nova Busca
+  </a>
+</div>
+
+<!-- RESULTS GRID -->
+<div class="results-grid"
+     th:if="${session.publicacoes != null and !session.publicacoes.isEmpty()}">
+
+  <!--
+    CORREÇÃO PRINCIPAL:
+    - idStr é derivado diretamente de entry.key via conversão segura
+    - imgs é resolvido UMA vez via session.imagens.get(idStr) e reutilizado em todo o card
+    - Isso evita que o Thymeleaf falhe ao resolver a chave String dentro de expressões aninhadas
+  -->
+  <div class="product-card reveal"
+       th:each="entry : ${session.publicacoes}"
+       th:with="
+         pub=${entry.value},
+         idStr=${entry.key.toString()},
+         imgs=${session.imagens != null ? session.imagens.get(entry.key) : null},
+         comms=${session.comentarios != null ? session.comentarios.get(entry.key) : null},
+         curtidas=${session.curtidas != null ? session.curtidas.get(entry.key) : 0},
+         naocurtidas=${session.naocurtida != null ? session.naocurtida.get(entry.key) : 0},
+         total=${(session.curtidas != null ? session.curtidas.get(entry.key) : 0) + (session.naocurtida != null ? session.naocurtida.get(entry.key) : 0)},
+         pct=${((session.curtidas != null ? session.curtidas.get(entry.key) : 0) + (session.naocurtida != null ? session.naocurtida.get(entry.key) : 0)) > 0 ? ((session.curtidas != null ? session.curtidas.get(entry.key) : 0) * 100 / ((session.curtidas != null ? session.curtidas.get(entry.key) : 0) + (session.naocurtida != null ? session.naocurtida.get(entry.key) : 0))) : 0}
+       ">
+
+    <!-- ── IMAGE AREA ── -->
+    <div class="card-image">
+
+      <!-- Imagens: cada uma recebe classe 'card-img', a primeira recebe 'active' -->
+      <th:block th:if="${imgs != null and !imgs.isEmpty()}">
+        <img th:each="img, iStat : ${imgs}"
+             th:src="'data:image/jpeg;base64,' + ${img}"
+             th:class="${iStat.index == 0 ? 'card-img active' : 'card-img'}"
+             th:attr="data-card-img=${idStr}, data-img-index=${iStat.index}"
+             alt="Imagem do produto" />
+      </th:block>
+
+      <!-- Placeholder quando não há imagens -->
+      <div class="card-image-placeholder"
+           th:if="${imgs == null or imgs.isEmpty()}">
+        <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1">
+          <rect x="3" y="3" width="18" height="18" rx="2"/>
+          <path d="M8.5 8.5a1 1 0 1 1 2 0 1 1 0 0 1-2 0"/>
+          <path d="m21 15-5-5L5 21"/>
+        </svg>
+        <span>Sem Imagem</span>
+      </div>
+
+      <!-- Dots de navegação (só quando há mais de 1 imagem) -->
+      <div class="img-dots"
+           th:if="${imgs != null and imgs.size() > 1}">
+        <div class="img-dot"
+             th:each="img, iStat : ${imgs}"
+             th:class="${iStat.index == 0 ? 'img-dot active' : 'img-dot'}"
+             th:attr="data-card=${idStr}, data-dot=${iStat.index}">
+        </div>
+      </div>
+
+      <span class="card-badge">Premium</span>
+    </div>
+
+    <!-- ── BODY ── -->
+    <div class="card-body">
+      <div class="card-top">
+        <div>
+          <div class="card-name" th:text="${pub.nome != null ? pub.nome : 'Produto NexVault'}">Produto NexVault</div>
+          <div class="card-category">
+            <span th:text="${pub.categoria != null ? pub.categoria : 'Armazenamento'}">Armazenamento</span>
+            <span th:if="${pub.modelo != null}" th:text="${' · ' + pub.modelo}" style="color:var(--text3)"></span>
+          </div>
+        </div>
+        <div class="card-price">
+          <span th:text="${pub.preco != null ? 'R$ ' + #numbers.formatDecimal(pub.preco, 1, 'POINT', 2, 'COMMA') : '—'}">R$ —</span>
+          <small>à vista</small>
+        </div>
+      </div>
+
+      <!-- Specs pills -->
+      <div class="card-specs">
+        <span class="spec-pill" th:if="${pub.GB != null and pub.GB > 0}" th:text="${pub.GB + ' GB'}">— GB</span>
+        <span class="spec-pill" th:if="${pub.TB != null and pub.TB > 0}" th:text="${pub.TB + ' TB'}">— TB</span>
+        <span class="spec-pill" th:if="${pub.MB != null and pub.MB > 0}" th:text="${pub.MB + ' MB'}">— MB</span>
+        <span class="spec-pill" th:if="${pub.nomeDaInterface != null}" th:text="${pub.nomeDaInterface}">NVMe</span>
+        <span class="spec-pill" th:if="${pub.marca != null}" th:text="${pub.marca}">—</span>
+        <span class="spec-pill" th:if="${pub.garantia != null}" th:text="${'Garantia: ' + pub.garantia}">—</span>
+      </div>
+
+      <!-- Description -->
+      <p class="card-desc"
+         th:if="${pub.descricao != null}"
+         th:text="${pub.descricao}">
+        Descrição do produto.
+      </p>
+
+      <!-- Stock & SKU -->
+      <div style="display:flex; gap:12px; align-items:center; flex-wrap:wrap;">
+        <span th:if="${pub.estoque != null}"
+              th:style="${pub.estoque > 0 ? 'color:var(--green)' : 'color:var(--red)'}"
+              style="font-size:12px; display:flex; align-items:center; gap:5px;">
+          <svg width="8" height="8" viewBox="0 0 8 8"><circle cx="4" cy="4" r="4" fill="currentColor"/></svg>
+          <span th:text="${pub.estoque > 0 ? pub.estoque + ' em estoque' : 'Sem estoque'}">— em estoque</span>
+        </span>
+        <span th:if="${pub.sku != null}"
+              style="font-size:11px; color:var(--text3); letter-spacing:.06em;"
+              th:text="${'SKU: ' + pub.sku}">SKU: —</span>
+      </div>
+
+      <!-- Reactions -->
+      <div class="card-reactions">
+      <form th:action="@{ver_public}" method="post" style="margin-top: 4px;">
+        <input type="hidden" name="id" th:value="${pub.id}">
+        <button type="submit" class="ver-btn">
+          <div class="ver-btn-inner">
+            <div class="ver-btn-line"></div>
+            <div class="ver-btn-left">
+              <div class="ver-btn-icon">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#c8a96e" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/>
+                  <circle cx="12" cy="12" r="3"/>
+                </svg>
+              </div>
+              <div class="ver-btn-label">
+                <span class="ver-btn-title">Ver Produto</span>
+                <span class="ver-btn-sub">Detalhes completos</span>
+              </div>
+            </div>
+            <div class="ver-btn-arrow">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#c8a96e" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M5 12h14M12 5l7 7-7 7"/>
+              </svg>
+            </div>
+          </div>
+        </button>
+      </form>
+      </div>
+    </div><!-- end card-body -->
+
+    <!-- COMMENTS DRAWER -->
+    <div class="card-comments"
+         th:id="'comments-' + ${idStr}"
+         th:if="${comms != null and !comms.isEmpty()}">
+      <div class="comments-inner">
+        <div class="comments-header">Comentários</div>
+        <div class="comment-item"
+             th:each="comment : ${comms}">
+          <div class="comment-avatar"
+               th:text="${#strings.substring(comment, 0, 1).toUpperCase()}">?</div>
+          <div class="comment-bubble" th:text="${comment}">…</div>
+        </div>
+      </div>
+    </div>
+
+  </div><!-- end product-card -->
+</div><!-- end results-grid -->
+
+<!-- BACK BUTTON -->
+<div style="padding: 0 80px 80px; display:flex; justify-content:center;"
+     th:if="${session.publicacoes != null and !session.publicacoes.isEmpty()}">
+  <a th:href="@{/}" class="btn-back">
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+      <path d="M19 12H5M12 5l-7 7 7 7"/>
+    </svg>
+    Fazer Nova Busca
+  </a>
+</div>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-logo">NEX<span>VAULT</span></div>
+  <div class="footer-copy">© 2025 NexVault Technology. Todos os direitos reservados.</div>
+</footer>
+
+<script>
+  // ── Cursor ──────────────────────────────────────
+  const cur = document.getElementById('cursor');
+  const ring = document.getElementById('cursorRing');
+  let mx = 0, my = 0, rx = 0, ry = 0;
+  document.addEventListener('mousemove', e => { mx = e.clientX; my = e.clientY; });
+  (function loop() {
+    rx += (mx - rx) * .14; ry += (my - ry) * .14;
+    cur.style.left = mx + 'px'; cur.style.top = my + 'px';
+    ring.style.left = rx + 'px'; ring.style.top = ry + 'px';
+    requestAnimationFrame(loop);
+  })();
+
+  // ── Scroll reveal ────────────────────────────────
+  const obs = new IntersectionObserver(entries => {
+    entries.forEach(e => { if (e.isIntersecting) { e.target.classList.add('visible'); obs.unobserve(e.target); } });
+  }, { threshold: 0.08 });
+  document.querySelectorAll('.reveal').forEach((el, i) => {
+    el.style.transitionDelay = (i * 0.06) + 's';
+    obs.observe(el);
+  });
+
+  // ── Image carousel ───────────────────────────────
+  document.querySelectorAll('.img-dot').forEach(dot => {
+    dot.addEventListener('click', () => {
+      const cardId = dot.dataset.card;
+      const idx = parseInt(dot.dataset.dot);
+      // Esconde todas as imagens deste card
+      document.querySelectorAll(`[data-card-img="${cardId}"]`).forEach(img => img.classList.remove('active'));
+      // Mostra a imagem alvo
+      const target = document.querySelector(`[data-card-img="${cardId}"][data-img-index="${idx}"]`);
+      if (target) target.classList.add('active');
+      // Atualiza dots
+      document.querySelectorAll(`[data-card="${cardId}"]`).forEach(d => d.classList.remove('active'));
+      dot.classList.add('active');
+    });
+  });
+
+  // ── Comments toggle ──────────────────────────────
+  document.querySelectorAll('.btn-comments').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const drawer = document.getElementById(btn.dataset.target);
+      if (drawer) drawer.classList.toggle('open');
+    });
+  });
+
+  // ── Reaction buttons ──────────────────────────────
+  document.querySelectorAll('.reaction-btn').forEach(btn => {
+    btn.addEventListener('click', function() {
+      const span = this.querySelector('span');
+      const isActive = this.classList.contains('active');
+      this.classList.toggle('active');
+      span.textContent = isActive
+        ? Math.max(0, parseInt(span.textContent) - 1)
+        : parseInt(span.textContent) + 1;
+      if (this.classList.contains('like') && this.classList.contains('active')) {
+        this.style.borderColor = 'var(--green)';
+        this.style.color = 'var(--green)';
+      } else if (this.classList.contains('dislike') && this.classList.contains('active')) {
+        this.style.borderColor = 'var(--red)';
+        this.style.color = 'var(--red)';
+      } else {
+        this.style.borderColor = '';
+        this.style.color = '';
+      }
+    });
+  });
+</script>
+</body>
+</html>

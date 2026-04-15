@@ -1,0 +1,672 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NEXVAULT — Nova Publicação</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700;800&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;1,9..40,300&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg:#080808; --bg2:#0e0e0e; --bg3:#141414;
+    --border:rgba(255,255,255,0.07);
+    --accent:#c8a96e; --accent2:rgba(200,169,110,0.12); --accent3:rgba(200,169,110,0.06);
+    --text:#f0ece4; --muted:rgba(240,236,228,0.4);
+    --danger:#e05c5c; --danger2:rgba(224,92,92,0.1);
+    --success:#5ce07a; --blue:#6ea8c8; --blue2:rgba(110,168,200,0.1);
+  }
+  *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+  body{background:var(--bg);color:var(--text);font-family:'DM Sans',sans-serif;min-height:100vh;display:flex;overflow-x:hidden}
+
+  .cursor{width:6px;height:6px;background:var(--accent);border-radius:50%;position:fixed;pointer-events:none;z-index:9999;transform:translate(-50%,-50%)}
+  .cursor-ring{width:28px;height:28px;border:1px solid rgba(200,169,110,0.5);border-radius:50%;position:fixed;pointer-events:none;z-index:9998;transform:translate(-50%,-50%);transition:transform .15s ease}
+
+  /* SIDEBAR */
+  .sidebar{width:240px;min-height:100vh;background:var(--bg2);border-right:1px solid var(--border);display:flex;flex-direction:column;position:fixed;top:0;left:0;bottom:0;z-index:100;padding:32px 0 24px}
+  .sidebar-logo{font-family:'Syne',sans-serif;font-weight:800;font-size:18px;letter-spacing:.12em;color:var(--text);padding:0 28px 32px;border-bottom:1px solid var(--border);text-decoration:none;display:block}
+  .sidebar-logo span{color:var(--accent)}
+  .sidebar-section{padding:24px 20px 8px;font-size:10px;letter-spacing:.18em;color:var(--muted);text-transform:uppercase;font-family:'Syne',sans-serif}
+  .sidebar-nav{flex:1;padding-top:8px}
+  .nav-item{display:flex;align-items:center;gap:12px;padding:11px 28px;color:var(--muted);text-decoration:none;font-size:13.5px;transition:color .2s,background .2s;border:none;background:none;width:100%;text-align:left;position:relative;cursor:pointer}
+  .nav-item svg{opacity:.7;flex-shrink:0}
+  .nav-item:hover{color:var(--text);background:rgba(255,255,255,0.03)}
+  .nav-item.active{color:var(--accent);background:var(--accent3)}
+  .nav-item.active::before{content:'';position:absolute;left:0;top:0;bottom:0;width:2px;background:var(--accent)}
+  .nav-item.active svg{opacity:1}
+  .nav-badge{margin-left:auto;background:var(--accent2);border:1px solid rgba(200,169,110,0.25);border-radius:20px;padding:2px 8px;font-size:10px;font-family:'Syne',sans-serif;color:var(--accent)}
+  .sidebar-footer{padding:20px 28px 0;border-top:1px solid var(--border);display:flex;align-items:center;gap:12px}
+  .pub-avatar{width:34px;height:34px;background:var(--blue2);border:1px solid rgba(110,168,200,0.3);border-radius:50%;display:flex;align-items:center;justify-content:center;font-family:'Syne',sans-serif;font-size:12px;color:var(--blue);flex-shrink:0;overflow:hidden}
+  .pub-avatar img{width:100%;height:100%;object-fit:cover}
+  .pub-name{font-size:12.5px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .pub-role{font-size:10.5px;color:var(--blue);letter-spacing:.06em;font-family:'Syne',sans-serif}
+
+  /* MAIN */
+  .main{margin-left:240px;flex:1;display:flex;flex-direction:column;min-height:100vh}
+  .topbar{height:64px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;padding:0 40px;background:var(--bg);position:sticky;top:0;z-index:50}
+  .topbar-title{font-family:'Syne',sans-serif;font-size:13px;letter-spacing:.1em;color:var(--muted);text-transform:uppercase}
+  .topbar-title span{color:var(--accent)}
+  .badge-live{display:flex;align-items:center;gap:6px;background:rgba(92,224,122,0.1);border:1px solid rgba(92,224,122,0.2);border-radius:20px;padding:4px 10px;font-size:11px;color:var(--success);font-family:'Syne',sans-serif;letter-spacing:.06em}
+  .badge-live::before{content:'';width:6px;height:6px;background:var(--success);border-radius:50%;animation:pulse 2s infinite}
+  @keyframes pulse{0%,100%{opacity:1}50%{opacity:.4}}
+
+  /* CONTENT */
+  .content{padding:40px;flex:1}
+
+  /* PAGE HEADER */
+  .page-header{margin-bottom:36px;display:flex;align-items:flex-end;justify-content:space-between}
+  .page-eyebrow{font-size:10px;letter-spacing:.2em;text-transform:uppercase;color:var(--accent);font-family:'Syne',sans-serif;margin-bottom:6px}
+  .page-title{font-family:'Syne',sans-serif;font-size:26px;font-weight:700;letter-spacing:-.01em}
+  .page-title em{font-style:italic;color:var(--accent)}
+  .page-sub{font-size:12.5px;color:var(--muted);margin-top:5px;font-weight:300}
+  .btn-back{display:flex;align-items:center;gap:8px;background:transparent;border:1px solid var(--border);border-radius:10px;padding:10px 18px;color:var(--muted);font-family:'DM Sans',sans-serif;font-size:12.5px;cursor:pointer;transition:all .2s;text-decoration:none}
+  .btn-back:hover{color:var(--text);border-color:rgba(200,169,110,0.2)}
+
+  /* LAYOUT */
+  .form-layout{display:grid;grid-template-columns:1fr 380px;gap:20px;align-items:start}
+
+  /* CARD */
+  .card{background:var(--bg2);border:1px solid var(--border);border-radius:14px;overflow:hidden;margin-bottom:20px}
+  .card:last-child{margin-bottom:0}
+  .card-header{padding:20px 26px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:14px}
+  .card-icon{width:34px;height:34px;border-radius:9px;background:var(--accent3);border:1px solid rgba(200,169,110,0.15);display:flex;align-items:center;justify-content:center;color:var(--accent);flex-shrink:0}
+  .card-title{font-family:'Syne',sans-serif;font-size:12.5px;font-weight:700;letter-spacing:.03em}
+  .card-desc-text{font-size:11px;color:var(--muted);margin-top:2px}
+  .card-body{padding:24px 26px}
+
+  /* FORM FIELDS */
+  .form-row{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:14px}
+  .form-row.full{grid-template-columns:1fr;margin-bottom:14px}
+  .form-row.three{grid-template-columns:1fr 1fr 1fr;margin-bottom:14px}
+  .form-group{display:flex;flex-direction:column;gap:7px}
+  .form-label{font-size:10px;letter-spacing:.16em;text-transform:uppercase;color:var(--muted);font-family:'Syne',sans-serif}
+  .form-label span{color:var(--accent)}
+  .form-input{background:var(--bg3);border:1px solid var(--border);border-radius:10px;padding:11px 14px;color:var(--text);font-family:'DM Sans',sans-serif;font-size:13.5px;outline:none;transition:border-color .2s,box-shadow .2s;width:100%}
+  .form-input:focus{border-color:rgba(200,169,110,0.4);box-shadow:0 0 0 3px rgba(200,169,110,0.06)}
+  .form-input::placeholder{color:var(--muted)}
+  .form-textarea{background:var(--bg3);border:1px solid var(--border);border-radius:10px;padding:12px 14px;color:var(--text);font-family:'DM Sans',sans-serif;font-size:13.5px;outline:none;transition:border-color .2s,box-shadow .2s;resize:vertical;min-height:100px;width:100%}
+  .form-textarea:focus{border-color:rgba(200,169,110,0.4);box-shadow:0 0 0 3px rgba(200,169,110,0.06)}
+  .form-textarea::placeholder{color:var(--muted)}
+  .form-select{background:var(--bg3);border:1px solid var(--border);border-radius:10px;padding:11px 14px;color:var(--text);font-family:'DM Sans',sans-serif;font-size:13.5px;outline:none;appearance:none;cursor:pointer;transition:border-color .2s;width:100%}
+  .form-select:focus{border-color:rgba(200,169,110,0.4)}
+  .form-hint{font-size:11px;color:var(--muted);margin-top:3px}
+  .char-count{font-size:11px;color:var(--muted);text-align:right;margin-top:3px;transition:color .2s}
+  .char-count.warn{color:var(--accent)}
+  .char-count.over{color:var(--danger)}
+
+  /* INPUT PREFIX */
+  .input-wrap{position:relative}
+  .input-prefix{position:absolute;left:13px;top:50%;transform:translateY(-50%);font-family:'Syne',sans-serif;font-size:12px;color:var(--muted);pointer-events:none}
+  .input-wrap .form-input{padding-left:36px}
+
+  /* ── IMAGE UPLOAD ── */
+  .dropzone{
+    border:2px dashed rgba(200,169,110,0.25);
+    border-radius:12px;
+    padding:32px 20px;
+    text-align:center;
+    cursor:pointer;
+    transition:border-color .25s, background .25s;
+    position:relative;
+    background:var(--bg3);
+  }
+  .dropzone:hover,.dropzone.drag-over{
+    border-color:rgba(200,169,110,0.55);
+    background:rgba(200,169,110,0.04);
+  }
+  .dropzone input[type=file]{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%;height:100%}
+  .dz-icon{width:44px;height:44px;background:var(--accent2);border:1px solid rgba(200,169,110,0.2);border-radius:12px;display:flex;align-items:center;justify-content:center;margin:0 auto 14px;color:var(--accent)}
+  .dz-title{font-family:'Syne',sans-serif;font-size:13px;font-weight:600;margin-bottom:5px}
+  .dz-sub{font-size:11.5px;color:var(--muted);line-height:1.6}
+  .dz-sub span{color:var(--accent);font-weight:500}
+
+  /* Image grid */
+  .img-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:16px}
+  .img-item{position:relative;aspect-ratio:1;border-radius:9px;overflow:hidden;background:var(--bg3);border:1px solid var(--border);animation:fadeUp .3s ease both}
+  .img-item img{width:100%;height:100%;object-fit:cover;display:block}
+  .img-item-overlay{position:absolute;inset:0;background:rgba(0,0,0,0);transition:background .2s;display:flex;align-items:center;justify-content:center;gap:8px}
+  .img-item:hover .img-item-overlay{background:rgba(0,0,0,0.55)}
+  .img-btn{width:32px;height:32px;border-radius:8px;border:none;cursor:pointer;display:flex;align-items:center;justify-content:center;opacity:0;transform:scale(.85);transition:opacity .2s,transform .2s}
+  .img-item:hover .img-btn{opacity:1;transform:scale(1)}
+  .img-btn.del{background:rgba(224,92,92,0.9);color:#fff}
+  .img-btn.main{background:rgba(200,169,110,0.9);color:#080808}
+  .img-main-badge{position:absolute;top:6px;left:6px;background:var(--accent);color:#080808;font-family:'Syne',sans-serif;font-size:9px;font-weight:700;letter-spacing:.08em;padding:2px 7px;border-radius:20px;pointer-events:none}
+  .img-counter{font-size:11.5px;color:var(--muted);margin-top:10px;font-family:'Syne',sans-serif;letter-spacing:.06em}
+  .img-counter strong{color:var(--accent)}
+
+  /* PREVIEW SIDE */
+  .preview-card{background:var(--bg2);border:1px solid var(--border);border-radius:14px;overflow:hidden;position:sticky;top:84px}
+  .preview-header{padding:18px 22px;border-bottom:1px solid var(--border)}
+  .preview-label{font-family:'Syne',sans-serif;font-size:10px;letter-spacing:.18em;text-transform:uppercase;color:var(--muted)}
+  .preview-img{height:180px;background:var(--bg3);display:flex;align-items:center;justify-content:center;font-size:48px;position:relative;overflow:hidden}
+  .preview-img img{width:100%;height:100%;object-fit:cover}
+  .preview-img-overlay{position:absolute;inset:0;background:linear-gradient(180deg,transparent 50%,rgba(8,8,8,.9))}
+  .preview-body{padding:18px 20px}
+  .preview-cat{display:inline-flex;align-items:center;border-radius:20px;padding:3px 10px;font-size:10px;font-family:'Syne',sans-serif;letter-spacing:.06em;border:1px solid rgba(200,169,110,0.25);background:var(--accent2);color:var(--accent);margin-bottom:10px}
+  .preview-title{font-family:'Syne',sans-serif;font-size:15px;font-weight:700;margin-bottom:5px;line-height:1.3;min-height:20px}
+  .preview-desc{font-size:12px;color:var(--muted);line-height:1.5;min-height:18px;margin-bottom:14px}
+  .preview-price{font-family:'Syne',sans-serif;font-size:22px;font-weight:700;color:var(--accent);margin-bottom:4px}
+  .preview-sku{font-size:11px;color:var(--muted);font-family:'Syne',sans-serif;letter-spacing:.06em}
+  .preview-stock{display:inline-flex;align-items:center;gap:5px;border-radius:20px;padding:3px 10px;font-size:10.5px;font-family:'Syne',sans-serif;border:1px solid transparent;margin-top:10px}
+  .preview-stock.ok  {background:rgba(92,224,122,0.08);border-color:rgba(92,224,122,0.2);color:var(--success)}
+  .preview-stock.low {background:var(--accent3);border-color:rgba(200,169,110,0.2);color:var(--accent)}
+  .preview-stock.out {background:var(--danger2);border-color:rgba(224,92,92,0.2);color:var(--danger)}
+  .preview-stock::before{content:'';width:5px;height:5px;border-radius:50%;background:currentColor}
+
+  /* SUBMIT BAR */
+  .submit-bar{background:var(--bg2);border:1px solid var(--border);border-radius:14px;padding:20px 26px;display:flex;align-items:center;justify-content:space-between;gap:16px}
+  .submit-info{font-size:12.5px;color:var(--muted)}
+  .submit-info strong{color:var(--text)}
+  .submit-actions{display:flex;gap:10px;flex-shrink:0}
+  .btn-cancel{padding:11px 20px;border-radius:10px;background:transparent;border:1px solid var(--border);color:var(--muted);font-family:'DM Sans',sans-serif;font-size:13px;cursor:pointer;transition:all .2s;text-decoration:none;display:flex;align-items:center}
+  .btn-cancel:hover{color:var(--text);border-color:rgba(255,255,255,0.15)}
+  .btn-publish{display:flex;align-items:center;gap:8px;background:var(--accent);border:none;border-radius:10px;padding:11px 24px;color:#080808;font-family:'Syne',sans-serif;font-size:13px;font-weight:700;cursor:pointer;transition:opacity .2s,transform .2s;letter-spacing:.04em}
+  .btn-publish:hover{opacity:.88;transform:translateY(-1px)}
+  .btn-publish:active{transform:translateY(0)}
+
+  /* TOAST */
+  .toast{position:fixed;bottom:28px;right:28px;background:var(--bg2);border:1px solid rgba(224,92,92,0.3);border-radius:12px;padding:13px 18px;display:flex;align-items:center;gap:9px;font-size:12.5px;color:var(--danger);font-family:'DM Sans',sans-serif;z-index:300;opacity:0;transform:translateY(12px);transition:all .3s;pointer-events:none}
+  .toast.show{opacity:1;transform:translateY(0)}
+  .toast-dot{width:6px;height:6px;border-radius:50%;background:currentColor;flex-shrink:0}
+
+  /* ANIMS */
+  @keyframes fadeUp{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
+  .fade-up{animation:fadeUp .5s ease both}
+  .fd1{animation-delay:.05s}.fd2{animation-delay:.12s}.fd3{animation-delay:.19s}.fd4{animation-delay:.26s}
+  ::-webkit-scrollbar{width:4px}::-webkit-scrollbar-track{background:transparent}::-webkit-scrollbar-thumb{background:rgba(200,169,110,0.2);border-radius:2px}
+</style>
+</head>
+<body>
+<div class="cursor" id="cursor"></div>
+<div class="cursor-ring" id="cursorRing"></div>
+
+<!-- SIDEBAR -->
+<aside class="sidebar">
+  <a href="/" class="sidebar-logo">NEX<span>VAULT</span></a>
+  <div class="sidebar-section">Meu Espaço</div>
+  <nav class="sidebar-nav">
+    <a class="nav-item" th:href="@{home}">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+      Início
+    </a>
+    <a class="nav-item" th:href="@{minhas_public}">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+      Minhas Publicações
+    </a>
+    <a class="nav-item active" th:href="@{nova_public}">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+      Nova Publicação
+    </a>
+    <div class="sidebar-section" style="padding-top:20px">Conta</div>
+    <a class="nav-item" th:href="@{profile}">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+      Meu Perfil
+    </a>
+    <a class="nav-item" th:href="@{../logout}">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+      Sair
+    </a>
+  </nav>
+  <div class="sidebar-footer">
+    <th:block th:if="${foto != null}">
+      <div class="pub-avatar" id="sidebarAvatar">
+        <img th:src="'data:image/jpeg;base64,' + ${foto}">
+      </div>
+    </th:block>
+    <th:block th:unless="${foto != null}">
+      <div class="pub-avatar" id="sidebarAvatar">
+        <span th:text="${session.usuario_logado?.nome.substring(0,2)?.toUpperCase() ?: 'PB'}">PB</span>
+      </div>
+    </th:block>
+    <div style="min-width:0">
+      <div class="pub-name" th:text="${session.usuario_logado?.nome ?: 'Publicante'}">Publicante</div>
+      <div class="pub-role">PUBLICANTE</div>
+    </div>
+  </div>
+</aside>
+
+<!-- MAIN -->
+<div class="main">
+  <header class="topbar">
+    <div class="topbar-title">Painel / <span>Nova Publicação</span></div>
+    <div class="badge-live">Online</div>
+  </header>
+
+  <div class="content">
+
+    <!-- PAGE HEADER -->
+    <div class="page-header fade-up fd1">
+      <div>
+        <div class="page-eyebrow">Criar Conteúdo</div>
+        <h1 class="page-title">Nova <em>Publicação</em></h1>
+        <p class="page-sub">Preencha os dados do produto que deseja publicar na plataforma.</p>
+      </div>
+      <a href="/publicante/publicacoes" class="btn-back">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="15 18 9 12 15 6"/></svg>
+        Voltar
+      </a>
+    </div>
+
+    <form id="pubForm" th:action="@{../publicar}" method="post" enctype="multipart/form-data">
+
+    <div class="form-layout fade-up fd2">
+
+      <!-- LEFT COLUMN -->
+      <div>
+
+        <!-- INFORMAÇÕES BÁSICAS -->
+        <div class="card">
+          <div class="card-header">
+            <div class="card-icon">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+            </div>
+            <div>
+              <div class="card-title">Informações Básicas</div>
+              <div class="card-desc-text">Título, descrição e categoria do produto.</div>
+            </div>
+          </div>
+          <div class="card-body">
+            <div class="form-row full">
+              <div class="form-group">
+                <label class="form-label">Título <span>*</span></label>
+                <input class="form-input" type="text" id="fTitulo" name="nome" placeholder="Ex: SSD NVMe 2TB Kingston" maxlength="80" oninput="syncPreview();countChars(this,'cTitulo',80)">
+                <div style="display:flex;justify-content:flex-end"><span class="char-count" id="cTitulo">0 / 80</span></div>
+              </div>
+            </div>
+            <div class="form-row full">
+              <div class="form-group">
+                <label class="form-label">Descrição <span>*</span></label>
+                <textarea class="form-textarea" id="fDesc" name="descricao" placeholder="Detalhe as especificações técnicas, compatibilidade, diferenciais…" maxlength="400" oninput="syncPreview();countChars(this,'cDesc',400)"></textarea>
+                <div style="display:flex;justify-content:flex-end"><span class="char-count" id="cDesc">0 / 400</span></div>
+              </div>
+            </div>
+            <div class="form-row">
+              <div class="form-group">
+                <label class="form-label">Categoria <span>*</span></label>
+                <select class="form-select" id="fCategoria" name="categoria" onchange="syncPreview()">
+                  <option value="0" disabled selected>Selecione…</option>
+                  <option value="SSD">SSD NVMe / SATA</option>
+                  <option value="HD">HD Externo / Interno</option>
+                  <option value="Pendrive">Pendrive / Cartão</option>
+                  <option value="Cabo">Cabo / Hub / Adaptador</option>
+                  <option value="NAS">NAS / RAID</option>
+                  <option value="Outro">Outro</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label class="form-label">SKU / Código</label>
+                <input class="form-input" type="text" id="fSku" name="sku" placeholder="Ex: KS-NVMe-2TB" oninput="syncPreview()">
+                <span class="form-hint">Identificador único do produto.</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- PREÇO E ESTOQUE -->
+        <div class="card">
+          <div class="card-header">
+            <div class="card-icon">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+            </div>
+            <div>
+              <div class="card-title">Preço e Estoque</div>
+              <div class="card-desc-text">Defina o valor e quantidade disponível.</div>
+            </div>
+          </div>
+          <div class="card-body">
+            <div class="form-row three">
+              <div class="form-group">
+                <label class="form-label">Preço <span>*</span></label>
+                <div class="input-wrap">
+                  <span class="input-prefix">R$</span>
+                  <input class="form-input" type="number" id="fPreco" name="preco" placeholder="0,00" step="0.01" min="0" oninput="syncPreview()">
+                </div>
+              </div>
+              <div class="form-group">
+                <label class="form-label">Estoque <span>*</span></label>
+                <input class="form-input" type="number" id="fEstoque" name="estoque" placeholder="0" min="0" oninput="syncPreview()">
+              </div>
+              <div class="form-group">
+                <label class="form-label">Garantia</label>
+                <select class="form-select" name="garantia">
+                  <option value="0">Sem garantia</option>
+                  <option value="6m">6 meses</option>
+                  <option value="12m">12 meses</option>
+                  <option value="24m">24 meses</option>
+                  <option value="36m">36 meses</option>
+                  <option value="60m">5 anos</option>
+                </select>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- IMAGENS -->
+        <div class="card">
+          <div class="card-header">
+            <div class="card-icon">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
+            </div>
+            <div>
+              <div class="card-title">Imagens do Produto</div>
+              <div class="card-desc-text">Adicione até 10 fotos. A primeira marcada como principal aparece no topo.</div>
+            </div>
+          </div>
+          <div class="card-body">
+
+            <!-- DROPZONE -->
+            <div class="dropzone" id="dropzone">
+              <input type="file" id="fileInput" name="imagens" accept="image/*" multiple onchange="handleFiles(this.files)">
+              <div class="dz-icon">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+              </div>
+              <div class="dz-title">Arraste imagens aqui ou <span style="color:var(--accent)">clique para selecionar</span></div>
+              <div class="dz-sub">JPG, PNG, WEBP · Máx. <span>5MB por arquivo</span> · Até <span>10 imagens</span></div>
+            </div>
+
+            <!-- IMAGE GRID -->
+            <div class="img-grid" id="imgGrid"></div>
+            <div class="img-counter" id="imgCounter" style="display:none">
+              <strong id="imgCount">0</strong> imagem(ns) selecionada(s) · Clique em ★ para definir a principal
+            </div>
+
+          </div>
+        </div>
+
+        <!-- INFORMAÇÕES EXTRAS -->
+        <div class="card">
+          <div class="card-header">
+            <div class="card-icon">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+            </div>
+            <div>
+              <div class="card-title">Informações Extras</div>
+              <div class="card-desc-text">Opcional — especificações técnicas adicionais.</div>
+            </div>
+          </div>
+          <div class="card-body">
+            <div class="form-row">
+              <div class="form-group">
+                <label class="form-label">Marca</label>
+                <input class="form-input" type="text" name="marca" placeholder="Ex: Kingston, WD, Seagate…">
+              </div>
+              <div class="form-group">
+                <label class="form-label">Modelo</label>
+                <input class="form-input" type="text" name="modelo" placeholder="Ex: NV3, My Passport…">
+              </div>
+            </div>
+            <div class="form-row">
+              <div class="form-group">
+                <label class="form-label">Interface</label>
+                <select class="form-select" name="interface_name">
+                  <option value="0">Não especificado</option>
+                  <option>PCIe 5.0 × 4</option>
+                  <option>PCIe 4.0 × 4</option>
+                  <option>SATA III 6Gb/s</option>
+                  <option>USB 3.2 Gen 2</option>
+                  <option>USB 3.2 Gen 1</option>
+                  <option>USB-C</option>
+                  <option>Thunderbolt 4</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label class="form-label">Capacidade</label>
+                <select class="form-select" name="capacidade_de_memoria">
+                  <option value="0">Não especificado</option>
+                  <option value="137438953472">128GB</option>
+                  <option value="274877906944">256GB</option>
+                  <option value="549755813888">512GB</option>
+                  <option value="1099511627776">1TB</option>
+                  <option value="2199023255552">2TB</option>
+                  <option value="4398046511104">4TB</option>
+                  <option value="8796093022208">8TB</option>
+                  <option value="16592186044416">16TB</option>
+                  <option value="33184372088832">32TB</option>
+                  <option value="66368744177664">64TB</option>
+                  <option value="8589934592">8GB</option>
+                  <option value="17179869184">16GB</option>
+                  <option value="34359738368">32GB</option>
+                  <option value="68719476736">64GB</option>
+                </select>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- SUBMIT BAR -->
+        <div class="submit-bar">
+          <div class="submit-info">Campos com <strong style="color:var(--accent)">*</strong> são obrigatórios</div>
+          <div class="submit-actions">
+            <a href="/publicante/publicacoes" class="btn-cancel">Cancelar</a>
+            <button type="button" class="btn-publish" onclick="submitForm()">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
+              Publicar Agora
+            </button>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- RIGHT COLUMN: PREVIEW -->
+      <div>
+        <div class="preview-card">
+          <div class="preview-header">
+            <div class="preview-label">Preview do Card</div>
+          </div>
+          <div class="preview-img" id="prevImgWrap">
+            <span id="prevEmoji" style="z-index:1;position:relative">📦</span>
+            <div class="preview-img-overlay"></div>
+          </div>
+          <div class="preview-body">
+            <div class="preview-cat" id="prevCat">Categoria</div>
+            <div class="preview-title" id="prevTitle" style="color:var(--muted)">Título do produto…</div>
+            <div class="preview-desc" id="prevDesc">Descrição aparecerá aqui…</div>
+            <div class="preview-price" id="prevPrice" style="color:var(--muted)">R$ —</div>
+            <div class="preview-sku" id="prevSku">SKU: —</div>
+            <div class="preview-stock ok" id="prevStock">Em estoque</div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+
+    </form>
+
+  </div>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast">
+  <div class="toast-dot"></div>
+  <span id="toastMsg">Erro</span>
+</div>
+
+<script>
+  // Cursor
+  const cur = document.getElementById('cursor');
+  const ring = document.getElementById('cursorRing');
+  document.addEventListener('mousemove', e => {
+    cur.style.left = e.clientX+'px'; cur.style.top = e.clientY+'px';
+    setTimeout(()=>{ ring.style.left = e.clientX+'px'; ring.style.top = e.clientY+'px'; }, 60);
+  });
+
+  // ── Image state
+  let images = []; // { file, url, isMain }
+  const MAX_IMGS = 10;
+  const MAX_SIZE = 5 * 1024 * 1024;
+
+  const catEmoji = { SSD:'💾', HD:'🖴', Pendrive:'🔌', Cabo:'🔗', NAS:'🗄️', Outro:'📦', '':'📦' };
+
+  // Drag & drop
+  const dz = document.getElementById('dropzone');
+  dz.addEventListener('dragover', e => { e.preventDefault(); dz.classList.add('drag-over'); });
+  dz.addEventListener('dragleave', () => dz.classList.remove('drag-over'));
+  dz.addEventListener('drop', e => {
+    e.preventDefault(); dz.classList.remove('drag-over');
+    handleFiles(e.dataTransfer.files);
+  });
+
+  function handleFiles(files) {
+    let skipped = 0;
+    Array.from(files).forEach(file => {
+      if (images.length >= MAX_IMGS) { skipped++; return; }
+      if (!file.type.startsWith('image/')) { skipped++; return; }
+      if (file.size > MAX_SIZE) { showToast(`"${file.name}" ultrapassa 5MB.`); skipped++; return; }
+      const url = URL.createObjectURL(file);
+      images.push({ file, url, isMain: images.length === 0 });
+    });
+    if (images.length >= MAX_IMGS) showToast(`Limite de ${MAX_IMGS} imagens atingido.`);
+    renderImages();
+    syncPreview();
+    // ✅ CORREÇÃO: limpa o input DEPOIS de salvar os arquivos no array
+    document.getElementById('fileInput').value = '';
+  }
+
+  function renderImages() {
+    const grid = document.getElementById('imgGrid');
+    const counter = document.getElementById('imgCounter');
+    document.getElementById('imgCount').textContent = images.length;
+    counter.style.display = images.length ? 'block' : 'none';
+
+    if (!images.length) { grid.innerHTML = ''; return; }
+
+    grid.innerHTML = images.map((img, i) => `
+      <div class="img-item" id="imgItem${i}">
+        <img src="${img.url}" alt="imagem ${i+1}">
+        ${img.isMain ? '<div class="img-main-badge">★ PRINCIPAL</div>' : ''}
+        <div class="img-item-overlay">
+          ${!img.isMain ? `
+          <button class="img-btn main" onclick="setMain(${i})" title="Definir como principal">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+          </button>` : ''}
+          <button class="img-btn del" onclick="removeImg(${i})" title="Remover">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+          </button>
+        </div>
+      </div>
+    `).join('');
+  }
+
+  function setMain(i) {
+    images.forEach((img, idx) => img.isMain = idx === i);
+    renderImages();
+    syncPreview();
+  }
+
+  function removeImg(i) {
+    URL.revokeObjectURL(images[i].url);
+    images.splice(i, 1);
+    if (images.length && !images.some(x => x.isMain)) images[0].isMain = true;
+    renderImages();
+    syncPreview();
+  }
+
+  // ── Live preview sync
+  function syncPreview() {
+    const titulo    = document.getElementById('fTitulo').value.trim();
+    const desc      = document.getElementById('fDesc').value.trim();
+    const categoria = document.getElementById('fCategoria').value;
+    const preco     = parseFloat(document.getElementById('fPreco').value);
+    const estoque   = parseInt(document.getElementById('fEstoque').value);
+    const sku       = document.getElementById('fSku').value.trim();
+
+    const prevTitle = document.getElementById('prevTitle');
+    prevTitle.textContent = titulo || 'Título do produto…';
+    prevTitle.style.color = titulo ? 'var(--text)' : 'var(--muted)';
+
+    const prevDesc = document.getElementById('prevDesc');
+    prevDesc.textContent = desc || 'Descrição aparecerá aqui…';
+
+    document.getElementById('prevCat').textContent = categoria || 'Categoria';
+
+    const prevPrice = document.getElementById('prevPrice');
+    if (!isNaN(preco) && preco > 0) {
+      prevPrice.textContent = 'R$ ' + preco.toFixed(2).replace('.',',');
+      prevPrice.style.color = 'var(--accent)';
+    } else {
+      prevPrice.textContent = 'R$ —';
+      prevPrice.style.color = 'var(--muted)';
+    }
+
+    document.getElementById('prevSku').textContent = sku ? `SKU: ${sku}` : 'SKU: —';
+
+    const ps = document.getElementById('prevStock');
+    if (isNaN(estoque) || estoque === 0) { ps.className='preview-stock out'; ps.textContent='Esgotado'; }
+    else if (estoque <= 10)              { ps.className='preview-stock low'; ps.textContent=`${estoque} un. — Baixo`; }
+    else                                 { ps.className='preview-stock ok';  ps.textContent='Em estoque'; }
+
+    const mainImg = images.find(x => x.isMain);
+    const imgWrap = document.getElementById('prevImgWrap');
+    const emoji   = document.getElementById('prevEmoji');
+    if (mainImg) {
+      let existing = imgWrap.querySelector('img.prev-main');
+      if (!existing) {
+        existing = document.createElement('img');
+        existing.className = 'prev-main';
+        existing.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;object-fit:cover';
+        imgWrap.insertBefore(existing, imgWrap.firstChild);
+      }
+      existing.src = mainImg.url;
+      emoji.style.display = 'none';
+    } else {
+      const existing = imgWrap.querySelector('img.prev-main');
+      if (existing) existing.remove();
+      emoji.style.display = '';
+      emoji.textContent = catEmoji[categoria] || '📦';
+    }
+  }
+
+  // ── Char counter
+  function countChars(el, counterId, max) {
+    const len = el.value.length;
+    const counter = document.getElementById(counterId);
+    counter.textContent = `${len} / ${max}`;
+    counter.className = 'char-count' + (len > max * .9 ? (len >= max ? ' over' : ' warn') : '');
+  }
+
+  // ── Validation & submit
+  // ✅ CORREÇÃO PRINCIPAL: injeta a imagem principal no input antes de submeter
+  function submitForm() {
+    const titulo    = document.getElementById('fTitulo').value.trim();
+    const desc      = document.getElementById('fDesc').value.trim();
+    const categoria = document.getElementById('fCategoria').value;
+    const preco     = parseFloat(document.getElementById('fPreco').value);
+    const estoque   = document.getElementById('fEstoque').value;
+
+    if (!titulo)                        { showToast('Preencha o título da publicação.'); return; }
+    if (!desc)                          { showToast('Preencha a descrição.'); return; }
+    if (!categoria || categoria === '0'){ showToast('Selecione uma categoria.'); return; }
+    if (isNaN(preco) || preco <= 0)     { showToast('Informe um preço válido.'); return; }
+    if (estoque === '')                  { showToast('Informe a quantidade em estoque.'); return; }
+    if (images.length === 0)            { showToast('Adicione pelo menos uma imagem.'); return; }
+
+    const fileInput = document.getElementById('fileInput');
+    const dataTransfer = new DataTransfer();
+
+    // principal primeiro (sempre índice 0 no servidor)
+    const mainImg = images.find(x => x.isMain) || images[0];
+    dataTransfer.items.add(mainImg.file);
+
+    // demais imagens na sequência
+    images.forEach(img => {
+      if (!img.isMain) dataTransfer.items.add(img.file);
+    });
+
+    fileInput.files = dataTransfer.files;
+    document.getElementById('pubForm').submit();
+  }
+
+  // ── Toast
+  let toastTimer;
+  function showToast(msg, ok=false) {
+    const t = document.getElementById('toast');
+    document.getElementById('toastMsg').textContent = msg;
+    t.style.borderColor = ok ? 'rgba(92,224,122,0.3)' : 'rgba(224,92,92,0.3)';
+    t.style.color       = ok ? 'var(--success)' : 'var(--danger)';
+    t.querySelector('.toast-dot').style.background = ok ? 'var(--success)' : 'var(--danger)';
+    void t.offsetWidth; t.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => t.classList.remove('show'), 3200);
+  }
+</script>
+</body>
+</html>

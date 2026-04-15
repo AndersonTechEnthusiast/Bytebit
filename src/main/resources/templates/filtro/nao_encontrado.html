@@ -1,0 +1,500 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NEXVAULT — Nenhum Produto Encontrado</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700;800&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;1,9..40,300&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0a0a0c;
+    --surface: #111114;
+    --surface2: #18181d;
+    --border: rgba(255,255,255,0.07);
+    --accent: #c8a96e;
+    --accent2: #e8c98e;
+    --text: #f0ede8;
+    --muted: rgba(240,237,232,0.45);
+    --dim: rgba(240,237,232,0.15);
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    cursor: none;
+  }
+
+  /* ── CURSOR ───────────────────────────────── */
+  .cursor {
+    width: 8px;
+    height: 8px;
+    background: var(--accent);
+    border-radius: 50%;
+    position: fixed;
+    pointer-events: none;
+    z-index: 9999;
+    transform: translate(-50%, -50%);
+    transition: transform 0.1s;
+  }
+  .cursor-ring {
+    width: 32px;
+    height: 32px;
+    border: 1px solid rgba(200,169,110,0.5);
+    border-radius: 50%;
+    position: fixed;
+    pointer-events: none;
+    z-index: 9998;
+    transform: translate(-50%, -50%);
+    transition: width 0.25s ease, height 0.25s ease, border-color 0.25s;
+  }
+  .cursor-ring.hovered {
+    width: 56px;
+    height: 56px;
+    border-color: var(--accent);
+  }
+
+  /* ── BACKGROUNDS ──────────────────────────── */
+  .bg-grid {
+    position: fixed;
+    inset: 0;
+    background-image:
+      linear-gradient(rgba(200,169,110,0.03) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(200,169,110,0.03) 1px, transparent 1px);
+    background-size: 60px 60px;
+    pointer-events: none;
+    z-index: 0;
+  }
+  .bg-glow {
+    position: fixed;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    width: 600px;
+    height: 600px;
+    background: radial-gradient(ellipse, rgba(200,169,110,0.06) 0%, transparent 65%);
+    pointer-events: none;
+    z-index: 0;
+    animation: pulse 6s ease-in-out infinite;
+  }
+  .bg-glow2 {
+    position: fixed;
+    top: 30%;
+    left: 30%;
+    transform: translate(-50%, -50%);
+    width: 400px;
+    height: 300px;
+    background: radial-gradient(ellipse, rgba(200,169,110,0.03) 0%, transparent 65%);
+    pointer-events: none;
+    z-index: 0;
+    animation: pulse 8s ease-in-out 2s infinite;
+  }
+
+  /* ── CORNER DECORATIONS ───────────────────── */
+  .corner {
+    position: fixed;
+    width: 40px;
+    height: 40px;
+    opacity: 0.25;
+    z-index: 1;
+  }
+  .corner-tl { top: 80px; left: 20px; border-top: 1px solid var(--accent); border-left: 1px solid var(--accent); }
+  .corner-tr { top: 80px; right: 20px; border-top: 1px solid var(--accent); border-right: 1px solid var(--accent); }
+  .corner-bl { bottom: 20px; left: 20px; border-bottom: 1px solid var(--accent); border-left: 1px solid var(--accent); }
+  .corner-br { bottom: 20px; right: 20px; border-bottom: 1px solid var(--accent); border-right: 1px solid var(--accent); }
+
+  /* ── NAV ──────────────────────────────────── */
+  nav {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 24px 48px;
+    border-bottom: 1px solid var(--border);
+    position: relative;
+    z-index: 10;
+    animation: fadeDown 0.8s ease both;
+  }
+  .nav-logo {
+    font-family: 'Syne', sans-serif;
+    font-weight: 800;
+    font-size: 18px;
+    letter-spacing: 0.12em;
+    color: var(--text);
+    text-decoration: none;
+  }
+  .nav-logo span { color: var(--accent); }
+
+  .breadcrumb {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 12px;
+    color: var(--muted);
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+  }
+  .breadcrumb-sep { color: var(--dim); font-size: 10px; }
+  .breadcrumb-current { color: var(--accent); }
+
+  /* ── MAIN ─────────────────────────────────── */
+  main {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    z-index: 2;
+  }
+
+  .empty-container {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    padding: 40px 24px;
+    animation: fadeUp 1s 0.3s ease both;
+  }
+
+  /* ── ICON AREA ────────────────────────────── */
+  .icon-wrap {
+    position: relative;
+    width: 140px;
+    height: 140px;
+    margin-bottom: 48px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .icon-ring {
+    position: absolute;
+    border-radius: 50%;
+    border: 1px solid rgba(200,169,110,0.15);
+    animation: ringPulse 4s ease-in-out infinite;
+  }
+  .icon-ring:nth-child(1) { width: 140px; height: 140px; animation-delay: 0s; }
+  .icon-ring:nth-child(2) { width: 110px; height: 110px; border-color: rgba(200,169,110,0.22); animation-delay: 0.5s; }
+  .icon-ring:nth-child(3) { width: 80px;  height: 80px;  border-color: rgba(200,169,110,0.30); animation-delay: 1s; }
+
+  .icon-inner {
+    position: relative;
+    z-index: 2;
+    width: 56px;
+    height: 56px;
+    background: linear-gradient(135deg, rgba(200,169,110,0.12), rgba(200,169,110,0.04));
+    border: 1px solid rgba(200,169,110,0.25);
+    border-radius: 16px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    animation: floatIcon 4s ease-in-out infinite;
+  }
+  .icon-inner svg {
+    width: 22px;
+    height: 22px;
+    stroke: var(--accent);
+  }
+
+  /* ── PARTICLES ────────────────────────────── */
+  .particle {
+    position: absolute;
+    width: 3px;
+    height: 3px;
+    background: var(--accent);
+    border-radius: 50%;
+    opacity: 0;
+    animation: particleDrift 5s ease-in-out infinite;
+  }
+  .particle:nth-child(4) { top: 15%; left: 20%;  animation-delay: 0s; }
+  .particle:nth-child(5) { top: 20%; right: 15%; animation-delay: 1.2s; }
+  .particle:nth-child(6) { bottom: 20%; left: 25%; animation-delay: 2.4s; }
+  .particle:nth-child(7) { bottom: 15%; right: 20%; animation-delay: 0.8s; }
+  .particle:nth-child(8) { top: 50%; left: 5%;   animation-delay: 3s;   width: 2px; height: 2px; }
+  .particle:nth-child(9) { top: 50%; right: 5%;  animation-delay: 1.6s; width: 2px; height: 2px; }
+
+  /* ── EYEBROW ──────────────────────────────── */
+  .empty-eyebrow {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 11px;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--accent);
+    font-family: 'Syne', sans-serif;
+    font-weight: 600;
+    margin-bottom: 20px;
+  }
+  .empty-eyebrow::before,
+  .empty-eyebrow::after {
+    content: '';
+    display: block;
+    width: 28px;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, var(--accent));
+  }
+  .empty-eyebrow::after {
+    background: linear-gradient(90deg, var(--accent), transparent);
+  }
+
+  /* ── HEADLINE ─────────────────────────────── */
+  .empty-headline {
+    font-family: 'Syne', sans-serif;
+    font-weight: 700;
+    font-size: clamp(26px, 4vw, 40px);
+    line-height: 1.15;
+    letter-spacing: -0.02em;
+    color: var(--text);
+    margin-bottom: 18px;
+  }
+  .empty-headline em {
+    font-style: italic;
+    background: linear-gradient(90deg, var(--accent), var(--accent2));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+
+  /* ── DESCRIPTION ──────────────────────────── */
+  .empty-desc {
+    font-size: 15px;
+    font-weight: 300;
+    line-height: 1.7;
+    color: var(--muted);
+    max-width: 380px;
+    margin-bottom: 10px;
+  }
+
+  /* ── DIVIDER ──────────────────────────────── */
+  .divider {
+    width: 1px;
+    height: 0px;
+    background: linear-gradient(to bottom, transparent, rgba(200,169,110,0.3), transparent);
+    margin-bottom: 10px;
+  }
+
+  /* ── BUTTON BACK ──────────────────────────── */
+  .btn-back {
+    display: inline-flex;
+    align-items: center;
+    gap: 12px;
+    padding: 15px 32px;
+    background: transparent;
+    border: 1px solid rgba(200,169,110,0.35);
+    border-radius: 4px;
+    color: var(--text);
+    font-family: 'Syne', sans-serif;
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    text-decoration: none;
+    position: relative;
+    overflow: hidden;
+    transition: color 0.35s, border-color 0.35s;
+    cursor: none;
+  }
+  .btn-back::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(90deg, rgba(200,169,110,0.12), rgba(200,169,110,0.05));
+    transform: translateX(-100%);
+    transition: transform 0.45s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+  }
+  .btn-back:hover::before { transform: translateX(0); }
+  .btn-back:hover {
+    border-color: rgba(200,169,110,0.7);
+    color: var(--accent);
+  }
+  .btn-back:hover .arrow-icon { transform: translateX(-4px); }
+
+  .arrow-icon {
+    transition: transform 0.3s ease;
+    flex-shrink: 0;
+  }
+  .btn-label { position: relative; z-index: 1; }
+
+  /* ── FOOTER HINT ──────────────────────────── */
+  .empty-hint {
+    margin-top: 64px;
+    font-size: 11px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--dim);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .hint-dot {
+    width: 4px;
+    height: 4px;
+    background: var(--accent);
+    border-radius: 50%;
+    opacity: 0.5;
+    animation: blink 2s ease-in-out infinite;
+  }
+
+  /* ── ANIMATIONS ───────────────────────────── */
+  @keyframes fadeDown {
+    from { opacity: 0; transform: translateY(-16px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(32px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+  @keyframes pulse {
+    0%, 100% { opacity: 0.6; transform: translate(-50%, -50%) scale(1); }
+    50%       { opacity: 1;   transform: translate(-50%, -50%) scale(1.1); }
+  }
+  @keyframes ringPulse {
+    0%, 100% { opacity: 0.5; transform: scale(1); }
+    50%       { opacity: 1;   transform: scale(1.04); }
+  }
+  @keyframes floatIcon {
+    0%, 100% { transform: translateY(0px); }
+    50%       { transform: translateY(-8px); }
+  }
+  @keyframes particleDrift {
+    0%   { opacity: 0; transform: translateY(0) translateX(0); }
+    20%  { opacity: 0.7; }
+    80%  { opacity: 0.4; }
+    100% { opacity: 0; transform: translateY(-20px) translateX(8px); }
+  }
+  @keyframes blink {
+    0%, 100% { opacity: 0.3; }
+    50%       { opacity: 0.9; }
+  }
+
+  /* ── RESPONSIVE ───────────────────────────── */
+  @media (max-width: 600px) {
+    nav { padding: 20px 24px; }
+    .breadcrumb { display: none; }
+    .corner { display: none; }
+  }
+</style>
+</head>
+<body>
+
+<!-- CURSOR -->
+<div class="cursor" id="cursor"></div>
+<div class="cursor-ring" id="cursorRing"></div>
+
+<!-- BACKGROUNDS -->
+<div class="bg-grid"></div>
+<div class="bg-glow"></div>
+<div class="bg-glow2"></div>
+
+<!-- CORNER DECORATIONS -->
+<div class="corner corner-tl"></div>
+<div class="corner corner-tr"></div>
+<div class="corner corner-bl"></div>
+<div class="corner corner-br"></div>
+
+<!-- ─── NAV ─────────────────────────────────── -->
+<nav>
+  <a th:href="@{/}" href="#" class="nav-logo">NEX<span>VAULT</span></a>
+  <div class="breadcrumb">
+    <span>Produtos</span>
+    <span class="breadcrumb-sep">›</span>
+    <!-- Substitua o texto abaixo pela categoria dinâmica via Thymeleaf se necessário -->
+    <span class="breadcrumb-current" th:text="${session.categoria}"></span>
+  </div>
+</nav>
+
+<!-- ─── MAIN ─────────────────────────────────── -->
+<main>
+  <div class="empty-container">
+
+    <!-- ICON -->
+    <div class="icon-wrap">
+      <div class="icon-ring"></div>
+      <div class="icon-ring"></div>
+      <div class="icon-ring"></div>
+      <div class="particle"></div>
+      <div class="particle"></div>
+      <div class="particle"></div>
+      <div class="particle"></div>
+      <div class="particle"></div>
+      <div class="particle"></div>
+      <div class="icon-inner">
+        <svg viewBox="0 0 24 24" fill="none" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="2" y="6" width="20" height="12" rx="2"/>
+          <path d="M6 12h.01M10 12h.01"/>
+          <path d="M18 9l-3 3 3 3"/>
+        </svg>
+      </div>
+    </div>
+
+    <!-- EYEBROW -->
+    <div class="empty-eyebrow">Resultado da Busca</div>
+
+    <!-- HEADLINE -->
+    <h1 class="empty-headline">
+      Nenhum produto<br>encontrado <em>aqui</em>
+    </h1>
+
+    <!-- DESCRIPTION -->
+    <p class="empty-desc">
+      Não há publicações de produtos nessa categoria no momento.
+      Explore outras categorias ou retorne ao catálogo completo.
+    </p>
+
+    <!-- DIVIDER -->
+    <div class="divider"></div>
+
+    <!-- BUTTON -->
+    <a th:href="@{../publicante/minhas_public}" href="#" class="btn-back" id="backBtn">
+      <svg class="arrow-icon" width="16" height="16" viewBox="0 0 24 24" fill="none"
+           stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M19 12H5M12 5l-7 7 7 7"/>
+      </svg>
+      <span class="btn-label">Voltar aos Produtos</span>
+    </a>
+
+    <!-- HINT -->
+    <div class="empty-hint">
+      <div class="hint-dot"></div>
+      Explore outras categorias disponíveis
+    </div>
+
+  </div>
+</main>
+
+<script>
+  // ── Custom Cursor ──────────────────────────────
+  const cursor    = document.getElementById('cursor');
+  const ring      = document.getElementById('cursorRing');
+  const backBtn   = document.getElementById('backBtn');
+  let mx = 0, my = 0, rx = 0, ry = 0;
+
+  document.addEventListener('mousemove', e => {
+    mx = e.clientX;
+    my = e.clientY;
+    cursor.style.left = mx + 'px';
+    cursor.style.top  = my + 'px';
+  });
+
+  // Smooth ring follow
+  (function animRing() {
+    rx += (mx - rx) * 0.12;
+    ry += (my - ry) * 0.12;
+    ring.style.left = rx + 'px';
+    ring.style.top  = ry + 'px';
+    requestAnimationFrame(animRing);
+  })();
+
+  // Ring expand on button hover
+  backBtn.addEventListener('mouseenter', () => ring.classList.add('hovered'));
+  backBtn.addEventListener('mouseleave', () => ring.classList.remove('hovered'));
+</script>
+
+</body>
+</html>

@@ -1,0 +1,322 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>NexVault — Confirmar Exclusão</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700;800&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;1,9..40,300&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg:      #080808;
+      --surface: #0f0f0f;
+      --surface2:#151515;
+      --surface3:#1c1c1c;
+      --border:  rgba(255,255,255,0.07);
+      --accent:  #c8a96e;
+      --accent2: #e8c97e;
+      --text:    #f0ede8;
+      --muted:   #6b6860;
+      --danger:  #e05454;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'DM Sans', sans-serif;
+      font-size: 14px;
+      min-height: 100vh;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+
+
+
+    /* ── BACKGROUND ── */
+    .bg-grid {
+      position: fixed; inset: 0; z-index: 0;
+      background-image:
+        linear-gradient(rgba(224,84,84,0.02) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(224,84,84,0.02) 1px, transparent 1px);
+      background-size: 60px 60px;
+      animation: gridPulse 5s ease-in-out infinite;
+    }
+    @keyframes gridPulse {
+      0%, 100% { opacity: .3; }
+      50% { opacity: .9; }
+    }
+
+    .glow-orb {
+      position: fixed; z-index: 0; border-radius: 50%;
+      filter: blur(130px); pointer-events: none;
+    }
+    .glow-orb-1 {
+      width: 420px; height: 420px;
+      background: radial-gradient(circle, rgba(224,84,84,0.07), transparent 70%);
+      top: 0; left: 50%; transform: translateX(-50%);
+      animation: orbFloat 6s ease-in-out infinite;
+    }
+    @keyframes orbFloat {
+      0%, 100% { transform: translateX(-50%) translateY(0); }
+      50%       { transform: translateX(-50%) translateY(-20px); }
+    }
+
+    /* ── MAIN ── */
+    main {
+      position: relative; z-index: 1;
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .card {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      max-width: 400px;
+      width: 100%;
+      padding: 48px 40px;
+      background: var(--surface);
+      border: 1px solid rgba(224,84,84,0.12);
+      border-radius: 16px;
+      position: relative;
+      overflow: hidden;
+      animation: cardIn .6s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+    @keyframes cardIn {
+      from { opacity: 0; transform: translateY(24px) scale(0.97); }
+      to   { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    .card::before {
+      content: '';
+      position: absolute; top: 0; left: 0; right: 0; height: 2px;
+      background: linear-gradient(90deg, transparent, var(--danger), transparent);
+      animation: shimmer 2.5s ease-in-out infinite;
+    }
+    @keyframes shimmer {
+      0%, 100% { opacity: .3; }
+      50% { opacity: 1; }
+    }
+
+    /* ── ICON ── */
+    .icon-wrap {
+      width: 72px; height: 72px;
+      border-radius: 50%;
+      background: rgba(224,84,84,0.07);
+      border: 1px solid rgba(224,84,84,0.2);
+      display: grid; place-items: center;
+      margin-bottom: 24px;
+      position: relative;
+      animation: iconPop .5s cubic-bezier(0.22, 1, 0.36, 1) .15s both;
+    }
+    @keyframes iconPop {
+      from { opacity: 0; transform: scale(0.4) rotate(-20deg); }
+      to   { opacity: 1; transform: scale(1) rotate(0deg); }
+    }
+    .icon-wrap::after {
+      content: '';
+      position: absolute; inset: -8px;
+      border-radius: 50%;
+      border: 1px solid rgba(224,84,84,0.08);
+      animation: ring 2.5s ease-in-out infinite;
+    }
+    @keyframes ring {
+      0%, 100% { transform: scale(1); opacity: .3; }
+      50%       { transform: scale(1.1); opacity: .8; }
+    }
+    .icon-wrap svg { width: 30px; height: 30px; color: var(--danger); }
+
+    /* ── TEXT ── */
+    .eyebrow {
+      font-size: 10px; letter-spacing: .16em;
+      text-transform: uppercase; color: var(--danger);
+      font-family: 'Syne', sans-serif;
+      margin-bottom: 10px;
+      display: flex; align-items: center; gap: 8px;
+      animation: fadeUp .4s ease .25s both;
+    }
+    .eyebrow::before, .eyebrow::after {
+      content: ''; flex: 1; height: 1px;
+      background: rgba(224,84,84,0.2);
+    }
+
+    .title {
+      font-family: 'Syne', sans-serif;
+      font-size: 22px; font-weight: 800;
+      color: var(--text); line-height: 1.2;
+      margin-bottom: 10px;
+      animation: fadeUp .4s ease .32s both;
+    }
+    .title em { color: var(--danger); font-style: normal; }
+
+    .desc {
+      font-size: 12px; color: var(--muted);
+      line-height: 1.7; font-weight: 300;
+      margin-bottom: 32px;
+      animation: fadeUp .4s ease .38s both;
+    }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(8px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    /* ── DIVIDER ── */
+    .divider {
+      width: 100%; height: 1px;
+      background: var(--border);
+      margin-bottom: 24px;
+      animation: fadeUp .4s ease .42s both;
+    }
+
+    /* ── BUTTONS ── */
+    .btn-group {
+      display: flex; gap: 10px; width: 100%;
+      animation: fadeUp .4s ease .48s both;
+    }
+
+    .btn-cancel {
+      flex: 1;
+      display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+      background: transparent; color: var(--muted);
+      font-family: 'Syne', sans-serif; font-weight: 600;
+      font-size: 12px; letter-spacing: .06em; text-transform: uppercase;
+      padding: 13px 20px; border-radius: 8px;
+      border: 1px solid var(--border);
+      cursor: pointer; text-decoration: none;
+      transition: all .2s;
+    }
+    .btn-cancel:hover {
+      border-color: rgba(255,255,255,0.15);
+      color: var(--text);
+      transform: translateY(-1px);
+    }
+    .btn-cancel:active { transform: translateY(0); }
+    .btn-cancel svg { width: 14px; height: 14px; }
+
+    .btn-confirm {
+      flex: 1;
+      display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+      background: rgba(224,84,84,0.1); color: var(--danger);
+      font-family: 'Syne', sans-serif; font-weight: 700;
+      font-size: 12px; letter-spacing: .06em; text-transform: uppercase;
+      padding: 13px 20px; border-radius: 8px;
+      border: 1px solid rgba(224,84,84,0.25);
+      cursor: pointer; text-decoration: none;
+      transition: all .2s;
+      position: relative; overflow: hidden;
+    }
+    .btn-confirm::before {
+      content: '';
+      position: absolute; inset: 0;
+      background: linear-gradient(120deg, transparent 30%, rgba(255,255,255,0.06) 50%, transparent 70%);
+      transform: translateX(-100%);
+      transition: transform .5s;
+    }
+    .btn-confirm:hover::before { transform: translateX(100%); }
+    .btn-confirm:hover {
+      background: rgba(224,84,84,0.2);
+      border-color: rgba(224,84,84,0.5);
+      box-shadow: 0 4px 20px rgba(224,84,84,0.15);
+      transform: translateY(-1px);
+    }
+    .btn-confirm:active { transform: translateY(0); }
+    .btn-confirm svg { width: 14px; height: 14px; }
+
+    /* ── STATUS BAR ── */
+    .status-bar {
+      position: fixed; bottom: 0; left: 0; right: 0;
+      height: 44px; z-index: 50;
+      background: var(--surface);
+      border-top: 1px solid var(--border);
+      display: flex; align-items: center;
+      padding: 0 80px; gap: 20px;
+      font-size: 11px; color: var(--muted);
+    }
+    .status-dot {
+      width: 6px; height: 6px; border-radius: 50%;
+      background: var(--danger);
+      animation: dotPulse 1.8s ease-in-out infinite;
+    }
+    @keyframes dotPulse {
+      0%, 100% { box-shadow: 0 0 4px var(--danger); }
+      50%       { box-shadow: 0 0 12px var(--danger); }
+    }
+    .status-bar b { color: var(--text); }
+
+    ::-webkit-scrollbar { width: 4px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.08); border-radius: 2px; }
+  </style>
+</head>
+<body>
+
+
+
+<!-- BG -->
+<div class="bg-grid"></div>
+<div class="glow-orb glow-orb-1"></div>
+
+<!-- MAIN -->
+<main>
+  <div class="card">
+
+    <div class="icon-wrap">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+           stroke-linecap="round" stroke-linejoin="round">
+        <polyline points="3 6 5 6 21 6"/>
+        <path d="M19 6l-1 14a2 2 0 01-2 2H8a2 2 0 01-2-2L5 6"/>
+        <path d="M10 11v6M14 11v6"/>
+        <path d="M9 6V4a1 1 0 011-1h4a1 1 0 011 1v2"/>
+      </svg>
+    </div>
+
+    <div class="eyebrow">Ação irreversível</div>
+
+    <h1 class="title">Excluir <em>produto</em>?</h1>
+
+    <p class="desc">
+      Esta ação não pode ser desfeita.<br>
+      O produto será removido permanentemente.
+    </p>
+
+    <div class="divider"></div>
+
+    <div class="btn-group">
+      <a href="javascript:history.back()" class="btn-cancel">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+             stroke-linecap="round" stroke-linejoin="round">
+          <path d="M19 12H5M12 5l-7 7 7 7"/>
+        </svg>
+        Cancelar
+      </a>
+      <form th:action="@{../excluir_publicacao}" method="post" style="flex:1; display:contents;">
+        <input type="hidden" name="id" th:value="${session.publicacao_id}">
+        <button type="submit" class="btn-confirm">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+               stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="3 6 5 6 21 6"/>
+            <path d="M19 6l-1 14a2 2 0 01-2 2H8a2 2 0 01-2-2L5 6"/>
+          </svg>
+          Confirmar
+        </button>
+      </form>
+    </div>
+
+  </div>
+</main>
+
+<!-- STATUS BAR -->
+<div class="status-bar">
+  <div class="status-dot"></div>
+  <span>Aguardando <b>confirmação</b> — exclusão permanente</span>
+  <span style="margin-left:auto">Sessão ativa</span>
+</div>
+
+</body>
+</html>

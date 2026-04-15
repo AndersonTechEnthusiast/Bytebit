@@ -1,0 +1,633 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NEXVAULT — Erro ao Comentar</title>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700;800&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;1,9..40,300&display=swap" rel="stylesheet">
+
+<style>
+  :root {
+    --bg:        #080a0e;
+    --bg-card:   #0d1018;
+    --bg-hover:  #111520;
+    --border:    rgba(255,255,255,0.07);
+    --border-hover: rgba(200,169,110,0.3);
+    --accent:    #c8a96e;
+    --accent2:   #e8c98e;
+    --text:      #eaeaea;
+    --muted:     #6b7280;
+    --muted2:    #9ca3af;
+    --error:     #f87171;
+    --error2:    #fca5a5;
+    --error-bg:  rgba(248,113,113,0.06);
+    --error-border: rgba(248,113,113,0.2);
+    --font-head: 'Syne', sans-serif;
+    --font-body: 'DM Sans', sans-serif;
+    --radius:    12px;
+    --radius-lg: 20px;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--font-body);
+    font-size: 15px;
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* ── CURSOR ── */
+  .cursor {
+    position: fixed; width: 8px; height: 8px;
+    background: var(--error); border-radius: 50%;
+    pointer-events: none; z-index: 9999;
+    transform: translate(-50%,-50%);
+    transition: transform .1s, background .2s;
+  }
+  .cursor-ring {
+    position: fixed; width: 32px; height: 32px;
+    border: 1px solid rgba(248,113,113,0.5); border-radius: 50%;
+    pointer-events: none; z-index: 9998;
+    transform: translate(-50%,-50%);
+    transition: transform .15s ease, width .3s, height .3s, border-color .3s;
+  }
+
+  /* ── NAV ── */
+  nav {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 1000;
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 20px 48px;
+    background: rgba(8,10,14,0.85);
+    backdrop-filter: blur(20px);
+    border-bottom: 1px solid var(--border);
+    transition: padding .3s;
+  }
+  .nav-logo {
+    font-family: var(--font-head);
+    font-size: 18px; font-weight: 800; letter-spacing: .12em;
+    text-decoration: none; color: var(--text);
+  }
+  .nav-logo span { color: var(--accent); }
+
+  /* ── FUNDO DECORATIVO ── */
+  .bg-decoration {
+    position: fixed; inset: 0; pointer-events: none; z-index: 0; overflow: hidden;
+  }
+  .bg-grid {
+    position: absolute; inset: 0;
+    background-image:
+      linear-gradient(rgba(255,255,255,0.018) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(255,255,255,0.018) 1px, transparent 1px);
+    background-size: 48px 48px;
+  }
+
+  /* glow vermelho central */
+  .bg-glow {
+    position: absolute;
+    top: 50%; left: 50%;
+    transform: translate(-50%, -60%);
+    width: 700px; height: 700px;
+    background: radial-gradient(ellipse, rgba(248,113,113,0.06) 0%, transparent 65%);
+    pointer-events: none;
+    animation: glowPulse 3.5s ease-in-out infinite;
+  }
+  @keyframes glowPulse {
+    0%,100% { opacity: .6; transform: translate(-50%,-60%) scale(1); }
+    50%      { opacity: 1;  transform: translate(-50%,-60%) scale(1.06); }
+  }
+
+  /* linhas verticais laterais */
+  .bg-lines {
+    position: absolute; inset: 0;
+  }
+  .bg-lines::before, .bg-lines::after {
+    content: '';
+    position: absolute; width: 1px; height: 100%;
+    background: linear-gradient(180deg, transparent 0%, rgba(248,113,113,0.08) 40%, rgba(248,113,113,0.08) 60%, transparent 100%);
+  }
+  .bg-lines::before { left: 15%; }
+  .bg-lines::after  { right: 15%; }
+
+  /* partículas vermelhas */
+  .particles {
+    position: absolute; inset: 0; overflow: hidden;
+  }
+  .particle {
+    position: absolute;
+    border-radius: 50%;
+    background: var(--error);
+    opacity: 0;
+    animation: particleFall linear infinite;
+  }
+  @keyframes particleFall {
+    0%   { opacity: 0; transform: translateY(-20px) scale(0); }
+    10%  { opacity: .4; }
+    90%  { opacity: .15; }
+    100% { opacity: 0; transform: translateY(100px) scale(1.2); }
+  }
+
+  /* ── WRAPPER CENTRAL ── */
+  .page-wrapper {
+    position: relative; z-index: 1;
+    min-height: 100vh;
+    display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+    padding: 120px 24px 80px;
+  }
+
+  /* ── CONTAINER ── */
+  .error-container {
+    width: 100%; max-width: 560px;
+    display: flex; flex-direction: column;
+    align-items: center; text-align: center;
+  }
+
+  /* ── ÍCONE DE ERRO ── */
+  .error-icon-wrap {
+    position: relative;
+    width: 96px; height: 96px;
+    margin-bottom: 36px;
+    opacity: 0;
+    animation: fadeInUp .5s ease .05s forwards;
+  }
+
+  .error-icon-wrap::before {
+    content: '';
+    position: absolute; inset: -12px;
+    border-radius: 50%;
+    border: 1px solid transparent;
+    border-top-color: rgba(248,113,113,0.5);
+    border-left-color: rgba(248,113,113,0.2);
+    animation: spinRingReverse 4s linear infinite;
+  }
+  .error-icon-wrap::after {
+    content: '';
+    position: absolute; inset: -4px;
+    border-radius: 50%;
+    border: 1px solid rgba(248,113,113,0.12);
+    animation: pulseRing 2s ease-in-out infinite;
+  }
+  @keyframes spinRingReverse {
+    from { transform: rotate(0deg); }
+    to   { transform: rotate(-360deg); }
+  }
+  @keyframes pulseRing {
+    0%,100% { transform: scale(1); opacity: 1; }
+    50%     { transform: scale(1.06); opacity: .4; }
+  }
+
+  .error-icon {
+    width: 96px; height: 96px; border-radius: 50%;
+    background: linear-gradient(135deg, rgba(248,113,113,0.1), rgba(248,113,113,0.03));
+    border: 1px solid rgba(248,113,113,0.22);
+    display: flex; align-items: center; justify-content: center;
+    position: relative; z-index: 1;
+    animation: shakeIcon .6s ease .9s;
+  }
+  @keyframes shakeIcon {
+    0%,100% { transform: translateX(0); }
+    15%     { transform: translateX(-6px) rotate(-2deg); }
+    30%     { transform: translateX(6px) rotate(2deg); }
+    45%     { transform: translateX(-4px); }
+    60%     { transform: translateX(4px); }
+    75%     { transform: translateX(-2px); }
+  }
+
+  .x-svg { width: 40px; height: 40px; overflow: visible; }
+  .x-circle {
+    fill: none; stroke: rgba(248,113,113,0.25); stroke-width: 2;
+    stroke-dasharray: 126; stroke-dashoffset: 126;
+    animation: drawCircle .7s ease .3s forwards;
+  }
+  .x-line1, .x-line2 {
+    fill: none; stroke: var(--error); stroke-width: 2.5;
+    stroke-linecap: round;
+    stroke-dasharray: 24; stroke-dashoffset: 24;
+  }
+  .x-line1 { animation: drawLine .3s ease .95s forwards; }
+  .x-line2 { animation: drawLine .3s ease 1.15s forwards; }
+  @keyframes drawCircle { to { stroke-dashoffset: 0; } }
+  @keyframes drawLine   { to { stroke-dashoffset: 0; } }
+
+  /* ── TEXTOS ── */
+  .error-eyebrow {
+    display: flex; align-items: center; justify-content: center; gap: 10px;
+    font-size: 11px; font-weight: 500; letter-spacing: .16em;
+    text-transform: uppercase; color: var(--error);
+    margin-bottom: 14px;
+    opacity: 0; animation: fadeInUp .5s ease .35s forwards;
+  }
+  .error-eyebrow::before,
+  .error-eyebrow::after {
+    content: '';
+    width: 28px; height: 1px; background: var(--error); opacity: .45;
+  }
+
+  .error-title {
+    font-family: var(--font-head);
+    font-size: clamp(30px, 5vw, 48px);
+    font-weight: 800; line-height: 1.05;
+    letter-spacing: -.02em; color: var(--text);
+    margin-bottom: 16px;
+    opacity: 0; animation: fadeInUp .5s ease .45s forwards;
+  }
+  .error-title em {
+    font-style: normal;
+    background: linear-gradient(90deg, var(--error), var(--error2));
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+  }
+
+  .error-desc {
+    font-size: 14px; color: var(--muted2); line-height: 1.75;
+    max-width: 420px; margin: 0 auto 40px;
+    opacity: 0; animation: fadeInUp .5s ease .55s forwards;
+  }
+
+  /* ── CARD DE DETALHES ── */
+  .error-card {
+    width: 100%;
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    overflow: hidden;
+    margin-bottom: 24px;
+    position: relative;
+    opacity: 0; animation: fadeInUp .5s ease .65s forwards;
+  }
+  .error-card::before {
+    content: '';
+    position: absolute; top: 0; left: 10%; right: 10%; height: 1px;
+    background: linear-gradient(90deg, transparent, var(--error), var(--error2), var(--error), transparent);
+    opacity: .55;
+  }
+
+  .error-row {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 16px 28px;
+    border-bottom: 1px solid var(--border);
+    transition: background .2s;
+  }
+  .error-row:last-child { border-bottom: none; }
+  .error-row:hover { background: var(--bg-hover); }
+
+  .error-key {
+    font-size: 11px; font-weight: 500; letter-spacing: .1em;
+    text-transform: uppercase; color: var(--muted);
+    display: flex; align-items: center; gap: 8px;
+  }
+  .error-key svg { width: 13px; height: 13px; stroke: var(--muted); opacity: .6; }
+
+  .error-val {
+    font-size: 13px; font-weight: 500; color: var(--text);
+    font-family: var(--font-head);
+  }
+
+  .status-badge {
+    display: inline-flex; align-items: center; gap: 5px;
+    font-size: 11px; font-weight: 600; letter-spacing: .08em;
+    text-transform: uppercase;
+    padding: 4px 12px; border-radius: 20px;
+    background: var(--error-bg);
+    color: var(--error);
+    border: 1px solid var(--error-border);
+  }
+  .status-dot {
+    width: 5px; height: 5px; border-radius: 50%;
+    background: var(--error);
+    animation: blinkDot 1.2s ease-in-out infinite;
+  }
+  @keyframes blinkDot {
+    0%,100% { opacity: 1; }
+    50%     { opacity: .2; }
+  }
+
+  /* ── DICA ── */
+  .hint-box {
+    width: 100%;
+    padding: 20px 24px;
+    background: var(--error-bg);
+    border: 1px solid var(--error-border);
+    border-radius: var(--radius);
+    margin-bottom: 32px;
+    display: flex; gap: 14px; align-items: flex-start;
+    text-align: left;
+    opacity: 0; animation: fadeInUp .5s ease .75s forwards;
+  }
+  .hint-icon {
+    width: 36px; height: 36px; flex-shrink: 0;
+    background: rgba(248,113,113,0.08);
+    border: 1px solid var(--error-border);
+    border-radius: 8px;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .hint-icon svg { width: 16px; height: 16px; stroke: var(--error); }
+  .hint-title {
+    font-family: var(--font-head);
+    font-size: 12px; font-weight: 700; letter-spacing: .08em;
+    text-transform: uppercase; color: var(--error);
+    margin-bottom: 6px;
+  }
+  .hint-body {
+    font-size: 13px; color: var(--muted2); line-height: 1.65;
+  }
+  .hint-body ul {
+    margin-top: 6px; padding-left: 16px;
+    display: flex; flex-direction: column; gap: 3px;
+  }
+  .hint-body li { font-size: 12px; }
+
+  /* ── BOTÕES ── */
+  .actions-wrap {
+    display: flex; align-items: center; gap: 12px; flex-wrap: wrap; justify-content: center;
+    opacity: 0; animation: fadeInUp .5s ease .85s forwards;
+  }
+
+  .btn-primary {
+    display: inline-flex; align-items: center; gap: 9px;
+    background: var(--accent); color: #080a0e;
+    font-family: var(--font-head); font-size: 13px; font-weight: 700;
+    letter-spacing: .07em; text-transform: uppercase;
+    text-decoration: none; padding: 14px 28px; border-radius: 8px;
+    border: none; cursor: pointer;
+    transition: background .2s, transform .2s, box-shadow .2s;
+    position: relative; overflow: hidden;
+  }
+  .btn-primary::after {
+    content: '';
+    position: absolute; top: 0; left: -100%;
+    width: 60%; height: 100%;
+    background: linear-gradient(90deg, transparent, rgba(255,255,255,0.18), transparent);
+    transform: skewX(-20deg);
+    transition: left .5s;
+  }
+  .btn-primary:hover::after { left: 160%; }
+  .btn-primary:hover {
+    background: var(--accent2);
+    transform: translateY(-2px);
+    box-shadow: 0 8px 28px rgba(200,169,110,0.28);
+  }
+  .btn-primary svg { width: 16px; height: 16px; }
+
+  .btn-ghost {
+    display: inline-flex; align-items: center; gap: 8px;
+    background: transparent; color: var(--muted2);
+    font-family: var(--font-head); font-size: 13px; font-weight: 600;
+    letter-spacing: .06em; text-transform: uppercase;
+    text-decoration: none; padding: 13px 22px; border-radius: 8px;
+    border: 1px solid var(--border); cursor: pointer;
+    transition: border-color .2s, color .2s, background .2s, transform .2s;
+  }
+  .btn-ghost:hover {
+    border-color: var(--border-hover);
+    color: var(--text);
+    background: rgba(200,169,110,0.05);
+    transform: translateY(-2px);
+  }
+  .btn-ghost svg { width: 15px; height: 15px; }
+
+  /* ── RODAPÉ ── */
+  footer {
+    position: relative; z-index: 1;
+    border-top: 1px solid var(--border);
+    padding: 28px 48px;
+    display: flex; align-items: center; justify-content: space-between;
+  }
+  .footer-logo {
+    font-family: var(--font-head); font-size: 16px; font-weight: 800;
+    letter-spacing: .12em; color: var(--text);
+  }
+  .footer-logo span { color: var(--accent); }
+  .footer-copy { font-size: 12px; color: var(--muted); }
+
+  /* ── ANIMAÇÕES ── */
+  @keyframes fadeInUp {
+    from { opacity: 0; transform: translateY(24px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  /* ── RESPONSIVO ── */
+  @media (max-width: 600px) {
+    nav { padding: 16px 24px; }
+    .page-wrapper { padding: 100px 16px 60px; }
+    .error-row { padding: 14px 20px; }
+    .actions-wrap { flex-direction: column; width: 100%; }
+    .btn-primary, .btn-ghost { width: 100%; justify-content: center; }
+    footer { padding: 20px 24px; flex-direction: column; gap: 6px; text-align: center; }
+  }
+</style>
+</head>
+<body>
+
+<!-- ── CURSOR ── -->
+<div class="cursor" id="cursor"></div>
+<div class="cursor-ring" id="cursorRing"></div>
+
+<!-- ── FUNDO ── -->
+<div class="bg-decoration">
+  <div class="bg-grid"></div>
+  <div class="bg-glow"></div>
+  <div class="bg-lines"></div>
+  <div class="particles" id="particles"></div>
+</div>
+
+<!-- ── NAV ── -->
+<nav id="mainNav">
+  <a href="/" class="nav-logo">NEX<span>VAULT</span></a>
+</nav>
+
+<!-- ════════════════════════════════════
+     CONTEÚDO PRINCIPAL
+     ════════════════════════════════════ -->
+<div class="page-wrapper">
+  <div class="error-container">
+
+    <!-- ÍCONE ANIMADO -->
+    <div class="error-icon-wrap">
+      <div class="error-icon">
+        <svg class="x-svg" viewBox="0 0 42 42">
+          <circle class="x-circle" cx="21" cy="21" r="20"/>
+          <line class="x-line1" x1="14" y1="14" x2="28" y2="28"/>
+          <line class="x-line2" x1="28" y1="14" x2="14" y2="28"/>
+        </svg>
+      </div>
+    </div>
+
+    <!-- EYEBROW -->
+    <div class="error-eyebrow">Falha na operação</div>
+
+    <!-- TÍTULO -->
+    <h1 class="error-title">Erro ao <em>Comentar</em></h1>
+
+    <!-- DESCRIÇÃO -->
+    <p class="error-desc">
+      Não foi possível registrar seu comentário. Isso pode ter ocorrido por uma instabilidade temporária ou por um problema com os dados enviados.
+    </p>
+
+    <!-- CARD DE DETALHES -->
+    <div class="error-card">
+
+      <div class="error-row">
+        <span class="error-key">
+          <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>
+          </svg>
+          Produto
+        </span>
+        <span class="error-val" th:text="${session.publicacao.nome}">Nome do Produto</span>
+      </div>
+
+      <div class="error-row">
+        <span class="error-key">
+          <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/>
+          </svg>
+          Autor
+        </span>
+        <span class="error-val" th:text="${session.usuario_logado.nome}">Usuário</span>
+      </div>
+
+      <div class="error-row">
+        <span class="error-key">
+          <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/>
+          </svg>
+          Ocorrido em
+        </span>
+        <span class="error-val" id="dataErro">—</span>
+      </div>
+
+      <div class="error-row">
+        <span class="error-key">
+          <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="10"/>
+            <line x1="12" y1="8" x2="12" y2="12"/>
+            <line x1="12" y1="16" x2="12.01" y2="16"/>
+          </svg>
+          Status
+        </span>
+        <span class="error-val">
+          <span class="status-badge">
+            <span class="status-dot"></span>
+            Falhou
+          </span>
+        </span>
+      </div>
+
+    </div>
+
+    <!-- DICA -->
+    <div class="hint-box">
+      <div class="hint-icon">
+        <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/>
+          <line x1="12" y1="9" x2="12" y2="13"/>
+          <line x1="12" y1="17" x2="12.01" y2="17"/>
+        </svg>
+      </div>
+      <div>
+        <div class="hint-title">O que pode ter ocorrido?</div>
+        <div class="hint-body">
+          Verifique os itens abaixo antes de tentar novamente:
+          <ul>
+            <li>Sua sessão pode ter expirado — tente fazer login novamente</li>
+            <li>O comentário pode estar vazio ou muito curto</li>
+            <li>Pode ter ocorrido uma instabilidade temporária no servidor</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <!-- BOTÕES -->
+    <div class="actions-wrap">
+      <a th:href="@{../produtos}" class="btn-primary">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M1 4v6h6M3.51 15a9 9 0 1 0 .49-4.5"/>
+        </svg>
+        Tentar Novamente
+      </a>
+
+      <a href="/" class="btn-ghost">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M19 12H5M12 19l-7-7 7-7"/>
+        </svg>
+        Voltar
+      </a>
+    </div>
+
+  </div>
+</div>
+
+<!-- ── RODAPÉ ── -->
+<footer>
+  <div class="footer-logo">NEX<span>VAULT</span></div>
+  <div class="footer-copy">© 2025 NexVault Technology. Todos os direitos reservados.</div>
+</footer>
+
+<script>
+/* ── CURSOR ── */
+const cursor     = document.getElementById('cursor');
+const cursorRing = document.getElementById('cursorRing');
+let mx = 0, my = 0, rx = 0, ry = 0;
+document.addEventListener('mousemove', e => {
+  mx = e.clientX; my = e.clientY;
+  cursor.style.left = mx + 'px';
+  cursor.style.top  = my + 'px';
+});
+(function animRing() {
+  rx += (mx - rx) * 0.12;
+  ry += (my - ry) * 0.12;
+  cursorRing.style.left = rx + 'px';
+  cursorRing.style.top  = ry + 'px';
+  requestAnimationFrame(animRing);
+})();
+document.querySelectorAll('a, button').forEach(el => {
+  el.addEventListener('mouseenter', () => {
+    cursorRing.style.width  = '52px';
+    cursorRing.style.height = '52px';
+    cursorRing.style.borderColor = 'rgba(248,113,113,0.8)';
+  });
+  el.addEventListener('mouseleave', () => {
+    cursorRing.style.width  = '32px';
+    cursorRing.style.height = '32px';
+    cursorRing.style.borderColor = 'rgba(248,113,113,0.5)';
+  });
+});
+
+/* ── NAV scroll ── */
+const nav = document.getElementById('mainNav');
+window.addEventListener('scroll', () => {
+  nav.style.padding = window.scrollY > 40 ? '14px 48px' : '20px 48px';
+});
+
+/* ── DATA/HORA DO ERRO ── */
+const now = new Date();
+document.getElementById('dataErro').textContent =
+  now.toLocaleDateString('pt-BR', { day:'2-digit', month:'2-digit', year:'numeric' }) +
+  ' às ' +
+  now.toLocaleTimeString('pt-BR', { hour:'2-digit', minute:'2-digit' });
+
+/* ── PARTÍCULAS VERMELHAS ── */
+const pWrap = document.getElementById('particles');
+for (let i = 0; i < 16; i++) {
+  const p = document.createElement('div');
+  p.className = 'particle';
+  p.style.left              = Math.random() * 100 + 'vw';
+  p.style.top               = (10 + Math.random() * 60) + 'vh';
+  p.style.width             = (Math.random() * 2 + 1) + 'px';
+  p.style.height            = p.style.width;
+  p.style.animationDuration = (Math.random() * 5 + 4) + 's';
+  p.style.animationDelay    = (Math.random() * 4) + 's';
+  pWrap.appendChild(p);
+}
+</script>
+
+</body>
+</html>

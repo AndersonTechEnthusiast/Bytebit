@@ -1,0 +1,340 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>NexVault — Publicação não encontrada</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700;800&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;1,9..40,300&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg:      #080808;
+      --surface: #0f0f0f;
+      --surface2:#151515;
+      --surface3:#1c1c1c;
+      --border:  rgba(255,255,255,0.07);
+      --accent:  #c8a96e;
+      --accent2: #e8c97e;
+      --text:    #f0ede8;
+      --muted:   #6b6860;
+      --danger:  #e05454;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'DM Sans', sans-serif;
+      font-size: 14px;
+      min-height: 100vh;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* ── NAV ── */
+    nav {
+      position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 0 40px; height: 64px;
+      background: rgba(8,8,8,0.85);
+      backdrop-filter: blur(20px);
+      border-bottom: 1px solid var(--border);
+    }
+    .nav-logo {
+      font-family: 'Syne', sans-serif;
+      font-weight: 800; font-size: 18px;
+      color: var(--text); text-decoration: none; letter-spacing: 0.05em;
+    }
+    .nav-logo span { color: var(--accent); }
+    .nav-breadcrumb {
+      display: flex; align-items: center; gap: 8px;
+      font-size: 12px; color: var(--muted);
+    }
+    .nav-breadcrumb a { color: var(--muted); text-decoration: none; transition: color .2s; }
+    .nav-breadcrumb a:hover { color: var(--accent); }
+    .nav-breadcrumb svg { width: 12px; height: 12px; opacity: .4; }
+    .nav-breadcrumb .current { color: var(--danger); }
+
+    /* ── BACKGROUND ── */
+    .bg-grid {
+      position: fixed; inset: 0; z-index: 0;
+      background-image:
+        linear-gradient(rgba(224,84,84,0.02) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(224,84,84,0.02) 1px, transparent 1px);
+      background-size: 60px 60px;
+      animation: gridPulse 7s ease-in-out infinite;
+    }
+    @keyframes gridPulse {
+      0%, 100% { opacity: .3; }
+      50% { opacity: .8; }
+    }
+
+    .glow-orb {
+      position: fixed; z-index: 0; border-radius: 50%;
+      filter: blur(140px); pointer-events: none;
+    }
+    .glow-orb-1 {
+      width: 460px; height: 460px;
+      background: radial-gradient(circle, rgba(224,84,84,0.06), transparent 70%);
+      top: 0%; left: 50%; transform: translateX(-50%);
+      animation: orbFloat 7s ease-in-out infinite;
+    }
+    .glow-orb-2 {
+      width: 240px; height: 240px;
+      background: radial-gradient(circle, rgba(200,169,110,0.04), transparent 70%);
+      bottom: 15%; left: 8%;
+      animation: orbFloat 10s ease-in-out infinite reverse;
+    }
+    @keyframes orbFloat {
+      0%, 100% { transform: translateX(-50%) translateY(0); }
+      50%       { transform: translateX(-50%) translateY(-24px); }
+    }
+
+    /* ── MAIN ── */
+    main {
+      position: relative; z-index: 1;
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding-top: 64px;
+    }
+
+    .card {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      max-width: 420px;
+      width: 100%;
+      padding: 52px 44px;
+      background: var(--surface);
+      border: 1px solid rgba(224,84,84,0.1);
+      border-radius: 16px;
+      position: relative;
+      overflow: hidden;
+      animation: cardIn .7s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+    @keyframes cardIn {
+      from { opacity: 0; transform: translateY(28px) scale(0.97); }
+      to   { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    .card::before {
+      content: '';
+      position: absolute; top: 0; left: 0; right: 0; height: 2px;
+      background: linear-gradient(90deg, transparent, var(--danger), transparent);
+      animation: shimmer 3s ease-in-out infinite;
+    }
+    @keyframes shimmer {
+      0%, 100% { opacity: .3; }
+      50% { opacity: 1; }
+    }
+
+    /* ── CÓDIGO 404 ── */
+    .not-found-code {
+      font-family: 'Syne', sans-serif;
+      font-size: 80px; font-weight: 800;
+      line-height: 1;
+      color: transparent;
+      -webkit-text-stroke: 1px rgba(224,84,84,0.25);
+      letter-spacing: -.02em;
+      margin-bottom: 24px;
+      position: relative;
+      animation: codeIn .6s cubic-bezier(0.22, 1, 0.36, 1) .15s both;
+      user-select: none;
+    }
+    .not-found-code::after {
+      content: attr(data-text);
+      position: absolute; inset: 0;
+      color: rgba(224,84,84,0.08);
+      -webkit-text-stroke: 0;
+      filter: blur(12px);
+    }
+    @keyframes codeIn {
+      from { opacity: 0; transform: scale(0.8); }
+      to   { opacity: 1; transform: scale(1); }
+    }
+
+    /* ── ICON ── */
+    .icon-wrap {
+      width: 64px; height: 64px;
+      border-radius: 50%;
+      background: rgba(224,84,84,0.07);
+      border: 1px solid rgba(224,84,84,0.18);
+      display: grid; place-items: center;
+      margin-bottom: 24px;
+      position: relative;
+      animation: iconPop .5s cubic-bezier(0.22, 1, 0.36, 1) .25s both;
+    }
+    @keyframes iconPop {
+      from { opacity: 0; transform: scale(0.4); }
+      to   { opacity: 1; transform: scale(1); }
+    }
+    .icon-wrap::after {
+      content: '';
+      position: absolute; inset: -7px;
+      border-radius: 50%;
+      border: 1px solid rgba(224,84,84,0.08);
+      animation: ring 2.5s ease-in-out infinite;
+    }
+    @keyframes ring {
+      0%, 100% { transform: scale(1); opacity: .3; }
+      50%       { transform: scale(1.1); opacity: .8; }
+    }
+    .icon-wrap svg { width: 28px; height: 28px; color: var(--danger); }
+
+    /* ── TEXT ── */
+    .eyebrow {
+      font-size: 10px; letter-spacing: .16em;
+      text-transform: uppercase; color: var(--danger);
+      font-family: 'Syne', sans-serif;
+      margin-bottom: 10px;
+      display: flex; align-items: center; gap: 8px;
+      animation: fadeUp .5s ease .3s both;
+    }
+    .eyebrow::before, .eyebrow::after {
+      content: ''; flex: 1; height: 1px;
+      background: rgba(224,84,84,0.2);
+    }
+
+    .title {
+      font-family: 'Syne', sans-serif;
+      font-size: 24px; font-weight: 800;
+      color: var(--text); line-height: 1.2;
+      margin-bottom: 10px;
+      animation: fadeUp .5s ease .38s both;
+    }
+    .title em { color: var(--danger); font-style: normal; }
+
+    .desc {
+      font-size: 12px; color: var(--muted);
+      line-height: 1.7; font-weight: 300;
+      margin-bottom: 32px;
+      animation: fadeUp .5s ease .45s both;
+    }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(10px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    /* ── BUTTON ── */
+    .btn-back {
+      display: inline-flex; align-items: center; gap: 10px;
+      background: var(--accent); color: #000;
+      font-family: 'Syne', sans-serif; font-weight: 700;
+      font-size: 12px; letter-spacing: .06em; text-transform: uppercase;
+      padding: 12px 28px; border-radius: 8px;
+      border: none; cursor: pointer; text-decoration: none;
+      transition: background .2s, transform .15s, box-shadow .2s;
+      animation: fadeUp .5s ease .55s both;
+      position: relative; overflow: hidden;
+    }
+    .btn-back::before {
+      content: '';
+      position: absolute; inset: 0;
+      background: linear-gradient(120deg, transparent 30%, rgba(255,255,255,0.15) 50%, transparent 70%);
+      transform: translateX(-100%);
+      transition: transform .5s;
+    }
+    .btn-back:hover::before { transform: translateX(100%); }
+    .btn-back:hover {
+      background: var(--accent2);
+      box-shadow: 0 4px 20px rgba(200,169,110,0.25);
+      transform: translateY(-2px);
+    }
+    .btn-back:active { transform: translateY(0); }
+    .btn-back svg { width: 14px; height: 14px; }
+
+    /* ── STATUS BAR ── */
+    .status-bar {
+      position: fixed; bottom: 0; left: 0; right: 0;
+      height: 44px; z-index: 50;
+      background: var(--surface);
+      border-top: 1px solid var(--border);
+      display: flex; align-items: center;
+      padding: 0 80px; gap: 20px;
+      font-size: 11px; color: var(--muted);
+    }
+    .status-dot {
+      width: 6px; height: 6px; border-radius: 50%;
+      background: var(--danger);
+      animation: dotPulse 1.8s ease-in-out infinite;
+    }
+    @keyframes dotPulse {
+      0%, 100% { box-shadow: 0 0 4px var(--danger); }
+      50%       { box-shadow: 0 0 12px var(--danger); }
+    }
+    .status-bar b { color: var(--text); }
+
+    ::-webkit-scrollbar { width: 4px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.08); border-radius: 2px; }
+  </style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <a href="/" class="nav-logo">NEX<span>VAULT</span></a>
+  <div class="nav-breadcrumb">
+    <a href="/admin">Admin</a>
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 18l6-6-6-6"/></svg>
+    <a href="/admin/produtos">Produtos</a>
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 18l6-6-6-6"/></svg>
+    <span class="current">Não encontrado</span>
+  </div>
+</nav>
+
+<!-- BG -->
+<div class="bg-grid"></div>
+<div class="glow-orb glow-orb-1"></div>
+<div class="glow-orb glow-orb-2"></div>
+
+<!-- MAIN -->
+<main>
+  <div class="card">
+
+    <div class="not-found-code" data-text="404">404</div>
+
+    <div class="icon-wrap">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+           stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="11" cy="11" r="8"/>
+        <line x1="21" y1="21" x2="16.65" y2="16.65"/>
+        <line x1="11" y1="8" x2="11" y2="14"/>
+        <line x1="11" y1="16" x2="11.01" y2="16"/>
+      </svg>
+    </div>
+
+    <div class="eyebrow">Recurso não encontrado</div>
+
+    <h1 class="title">Publicação <em>não</em><br>encontrada</h1>
+
+    <p class="desc">
+      O produto que você tentou editar não existe<br>
+      ou foi removido da plataforma.
+    </p>
+
+    <a href="/admin/produtos" class="btn-back">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+           stroke-linecap="round" stroke-linejoin="round">
+        <path d="M19 12H5M12 5l-7 7 7 7"/>
+      </svg>
+      Voltar aos produtos
+    </a>
+
+  </div>
+</main>
+
+<!-- STATUS BAR -->
+<div class="status-bar">
+  <div class="status-dot"></div>
+  <span>Publicação <b>não encontrada</b> — ID inválido ou removido</span>
+  <span style="margin-left:auto">Sessão ativa</span>
+</div>
+
+</body>
+</html>

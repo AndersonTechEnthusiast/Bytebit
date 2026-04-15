@@ -1,0 +1,391 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NEXVAULT — Favoritos</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700;800&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;1,9..40,300&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #080808;
+    --surface: #0f0f0f;
+    --surface2: #141414;
+    --surface3: #1a1a1a;
+    --border: rgba(255,255,255,0.07);
+    --border-hover: rgba(200,169,110,0.35);
+    --accent: #c8a96e;
+    --accent2: #e8c97e;
+    --accent-dim: rgba(200,169,110,0.12);
+    --text: #f0ece4;
+    --text-muted: #6b6560;
+    --text-sub: #9d9590;
+    --radius: 14px;
+    --transition: 0.25s cubic-bezier(0.4,0,0.2,1);
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    overflow-x: hidden;
+    cursor: none;
+    display: flex;
+    flex-direction: column;
+  }
+
+  /* ── CURSOR */
+  #cursor {
+    position: fixed; top: 0; left: 0;
+    width: 6px; height: 6px;
+    background: var(--accent);
+    border-radius: 50%;
+    pointer-events: none;
+    z-index: 9999;
+    transform: translate(-50%,-50%);
+    transition: width 0.2s, height 0.2s;
+  }
+  #cursorRing {
+    position: fixed; top: 0; left: 0;
+    width: 28px; height: 28px;
+    border: 1px solid rgba(200,169,110,0.4);
+    border-radius: 50%;
+    pointer-events: none;
+    z-index: 9998;
+    transform: translate(-50%,-50%);
+    transition: width 0.25s, height 0.25s, border-color 0.2s;
+  }
+
+  /* ── BG */
+  .bg-orb {
+    position: fixed; border-radius: 50%;
+    filter: blur(120px); pointer-events: none; z-index: 0;
+  }
+  .orb-1 {
+    width: 500px; height: 500px;
+    background: radial-gradient(circle, rgba(200,169,110,0.07) 0%, transparent 70%);
+    top: -150px; right: -100px;
+    animation: drift1 14s ease-in-out infinite alternate;
+  }
+  .orb-2 {
+    width: 350px; height: 350px;
+    background: radial-gradient(circle, rgba(100,80,180,0.05) 0%, transparent 70%);
+    bottom: 80px; left: -80px;
+    animation: drift2 18s ease-in-out infinite alternate;
+  }
+  @keyframes drift1 { from{transform:translate(0,0)} to{transform:translate(-30px,50px)} }
+  @keyframes drift2 { from{transform:translate(0,0)} to{transform:translate(40px,-30px)} }
+
+  .bg-grid {
+    position: fixed; inset: 0; z-index: 0;
+    background-image:
+      linear-gradient(rgba(255,255,255,0.016) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(255,255,255,0.016) 1px, transparent 1px);
+    background-size: 64px 64px;
+    pointer-events: none;
+    mask-image: radial-gradient(ellipse 80% 70% at 50% 40%, black 0%, transparent 100%);
+  }
+
+  /* ── NAV */
+  nav {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 20px 48px;
+    background: linear-gradient(to bottom, rgba(8,8,8,0.95) 0%, transparent 100%);
+  }
+  .nav-logo {
+    font-family: 'Syne', sans-serif;
+    font-size: 18px; font-weight: 800; letter-spacing: 0.15em;
+    color: var(--text); text-decoration: none;
+  }
+  .nav-logo span { color: var(--accent); }
+  .nav-back {
+    font-size: 13px; color: var(--text-sub); text-decoration: none;
+    display: flex; align-items: center; gap: 6px;
+    transition: color var(--transition);
+  }
+  .nav-back:hover { color: var(--accent); }
+
+  /* ── LAYOUT */
+  .page {
+    position: relative; z-index: 1;
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 120px 48px 80px;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    min-height: 100vh;
+  }
+
+  /* ── EMPTY STATE CARD */
+  .empty-card {
+    width: 100%;
+    max-width: 560px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    overflow: hidden;
+    text-align: center;
+    opacity: 0;
+    animation: fadeUp 0.6s 0.2s forwards;
+  }
+
+  /* topo dourado */
+  .empty-card-top {
+    height: 3px;
+    background: linear-gradient(90deg, transparent, var(--accent), transparent);
+  }
+
+  .empty-card-body {
+    padding: 56px 48px 48px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 24px;
+  }
+
+  /* ícone de alerta animado */
+  .alert-icon-wrap {
+    position: relative;
+    width: 80px; height: 80px;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .alert-ring {
+    position: absolute; inset: 0;
+    border-radius: 50%;
+    border: 1px solid rgba(200,169,110,0.2);
+    animation: pulse-ring 2.4s ease-out infinite;
+  }
+  .alert-ring-2 {
+    position: absolute;
+    inset: -10px;
+    border-radius: 50%;
+    border: 1px solid rgba(200,169,110,0.08);
+    animation: pulse-ring 2.4s ease-out 0.6s infinite;
+  }
+  .alert-icon-bg {
+    width: 80px; height: 80px;
+    border-radius: 50%;
+    background: var(--accent-dim);
+    border: 1px solid rgba(200,169,110,0.25);
+    display: flex; align-items: center; justify-content: center;
+    color: var(--accent);
+    position: relative; z-index: 1;
+  }
+  @keyframes pulse-ring {
+    0%   { transform: scale(1);   opacity: 0.6; }
+    80%  { transform: scale(1.5); opacity: 0; }
+    100% { transform: scale(1.5); opacity: 0; }
+  }
+
+  .empty-eyebrow {
+    font-family: 'Syne', sans-serif;
+    font-size: 10px; font-weight: 600;
+    letter-spacing: 0.2em; text-transform: uppercase;
+    color: var(--accent); opacity: 0.8;
+  }
+
+  .empty-title {
+    font-family: 'Syne', sans-serif;
+    font-size: 22px; font-weight: 800;
+    letter-spacing: -0.01em;
+    color: var(--text);
+    line-height: 1.3;
+  }
+
+  .empty-desc {
+    font-size: 14px; font-weight: 300;
+    color: var(--text-sub);
+    line-height: 1.7;
+    max-width: 340px;
+  }
+
+  .empty-divider {
+    width: 100%; height: 1px;
+    background: var(--border);
+  }
+
+  /* hint chips */
+  .empty-hints {
+    display: flex; gap: 8px; flex-wrap: wrap; justify-content: center;
+  }
+  .hint-chip {
+    font-size: 11px; color: var(--text-muted);
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 6px; padding: 5px 12px;
+    display: flex; align-items: center; gap: 6px;
+    transition: border-color var(--transition), color var(--transition);
+  }
+  .hint-chip svg { color: var(--accent); opacity: 0.6; flex-shrink: 0; }
+  .hint-chip:hover { border-color: var(--border-hover); color: var(--text-sub); }
+
+  /* botões */
+  .empty-actions {
+    display: flex; flex-direction: column; gap: 10px; width: 100%;
+  }
+  .btn-accent {
+    font-family: 'Syne', sans-serif;
+    font-size: 13px; font-weight: 700;
+    letter-spacing: 0.1em; text-transform: uppercase;
+    color: #0a0805;
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    border: none; border-radius: 10px;
+    padding: 15px 28px;
+    cursor: pointer;
+    display: flex; align-items: center; justify-content: center; gap: 8px;
+    text-decoration: none;
+    transition: all var(--transition);
+    position: relative; overflow: hidden;
+    width: 100%;
+  }
+  .btn-accent::before {
+    content: ''; position: absolute; inset: 0;
+    background: linear-gradient(135deg, rgba(255,255,255,0.15), transparent);
+    opacity: 0; transition: opacity var(--transition);
+  }
+  .btn-accent:hover::before { opacity: 1; }
+  .btn-accent:hover { transform: translateY(-1px); box-shadow: 0 8px 28px rgba(200,169,110,0.35); }
+
+  .btn-outline {
+    font-family: 'DM Sans', sans-serif;
+    font-size: 13px; font-weight: 500;
+    color: var(--text-sub);
+    background: transparent;
+    border: 1px solid var(--border);
+    border-radius: 10px; padding: 13px 28px;
+    cursor: pointer;
+    display: flex; align-items: center; justify-content: center; gap: 6px;
+    text-decoration: none;
+    width: 100%;
+    transition: all var(--transition);
+  }
+  .btn-outline:hover { border-color: var(--accent); color: var(--accent); }
+
+  /* ── ANIMATIONS */
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(20px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  ::-webkit-scrollbar { width: 4px; }
+  ::-webkit-scrollbar-track { background: var(--bg); }
+  ::-webkit-scrollbar-thumb { background: rgba(200,169,110,0.2); border-radius: 2px; }
+
+  @media (max-width: 600px) {
+    nav { padding: 20px 24px; }
+    .page { padding: 100px 20px 60px; }
+    .empty-card-body { padding: 40px 28px 36px; }
+  }
+</style>
+</head>
+<body>
+
+<div id="cursor"></div>
+<div id="cursorRing"></div>
+<div class="orb-1 bg-orb"></div>
+<div class="orb-2 bg-orb"></div>
+<div class="bg-grid"></div>
+
+<nav>
+  <a href="/" class="nav-logo">NEX<span>VAULT</span></a>
+  <a th:href="@{../view}" class="nav-back">
+    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>
+    Voltar ao perfil
+  </a>
+</nav>
+
+<div class="page">
+  <div class="empty-card">
+    <div class="empty-card-top"></div>
+    <div class="empty-card-body">
+
+      <!-- Ícone de alerta animado -->
+      <div class="alert-icon-wrap">
+        <div class="alert-ring"></div>
+        <div class="alert-ring-2"></div>
+        <div class="alert-icon-bg">
+          <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+            <path d="M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"/>
+            <line x1="12" y1="9" x2="12" y2="13"/>
+            <line x1="12" y1="17" x2="12.01" y2="17"/>
+          </svg>
+        </div>
+      </div>
+
+      <div class="empty-eyebrow">Favoritos</div>
+
+      <div class="empty-title">Nenhum favorito<br>por enquanto</div>
+
+      <div class="empty-desc">
+        Você ainda não favoritou nenhuma publicação. Explore nossa loja e salve os produtos que mais te interessam.
+      </div>
+
+      <div class="empty-divider"></div>
+
+      <!-- Hints -->
+      <div class="empty-hints">
+        <div class="hint-chip">
+          <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20.84 4.61a5.5 5.5 0 00-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 00-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 000-7.78z"/></svg>
+          Clique no ♡ para favoritar
+        </div>
+        <div class="hint-chip">
+          <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/></svg>
+          Explore por categoria
+        </div>
+        <div class="hint-chip">
+          <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg>
+          Ver destaques
+        </div>
+      </div>
+
+      <!-- Ações -->
+      <div class="empty-actions">
+        <a th:href="@{../produtos}" class="btn-accent">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 2L3 6v14a2 2 0 002 2h14a2 2 0 002-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 01-8 0"/></svg>
+          Conferir a loja
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+        </a>
+        <a th:href="@{../view}" class="btn-outline">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>
+          Voltar ao perfil
+        </a>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<script>
+  const cursor = document.getElementById('cursor');
+  const ring = document.getElementById('cursorRing');
+  let mx=0,my=0,rx=0,ry=0;
+  document.addEventListener('mousemove', e => { mx=e.clientX; my=e.clientY; });
+  (function loop(){
+    cursor.style.left=mx+'px'; cursor.style.top=my+'px';
+    rx+=(mx-rx)*0.13; ry+=(my-ry)*0.13;
+    ring.style.left=rx+'px'; ring.style.top=ry+'px';
+    requestAnimationFrame(loop);
+  })();
+  document.querySelectorAll('a,button').forEach(el=>{
+    el.addEventListener('mouseenter',()=>{
+      cursor.style.width='10px'; cursor.style.height='10px';
+      ring.style.width='40px'; ring.style.height='40px';
+      ring.style.borderColor='var(--accent)';
+    });
+    el.addEventListener('mouseleave',()=>{
+      cursor.style.width='6px'; cursor.style.height='6px';
+      ring.style.width='28px'; ring.style.height='28px';
+      ring.style.borderColor='rgba(200,169,110,0.4)';
+    });
+  });
+</script>
+</body>
+</html>

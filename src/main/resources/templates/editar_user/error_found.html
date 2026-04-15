@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NEXVAULT — Edição Impossível</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700;800&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;1,9..40,300&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #080808; --bg2: #0e0e0e;
+    --border: rgba(255,255,255,0.07);
+    --accent: #c8a96e; --accent2: rgba(200,169,110,0.12); --accent3: rgba(200,169,110,0.06);
+    --text: #f0ece4; --muted: rgba(240,236,228,0.4);
+    --danger: #e05c5c; --danger2: rgba(224,92,92,0.08);
+    --warn: #e0a05c; --warn2: rgba(224,160,92,0.08);
+  }
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background: var(--bg); color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    min-height: 100vh; display: flex; flex-direction: column;
+    overflow: hidden;
+  }
+
+  .cursor { width: 6px; height: 6px; background: var(--warn); border-radius: 50%; position: fixed; pointer-events: none; z-index: 9999; transform: translate(-50%,-50%); transition: transform .1s; }
+  .cursor-ring { width: 28px; height: 28px; border: 1px solid rgba(224,160,92,0.5); border-radius: 50%; position: fixed; pointer-events: none; z-index: 9998; transform: translate(-50%,-50%); transition: transform .15s ease; }
+
+  /* TOPBAR */
+  .topbar { height: 60px; border-bottom: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; padding: 0 48px; background: var(--bg2); flex-shrink: 0; }
+  .topbar-logo { font-family: 'Syne', sans-serif; font-weight: 800; font-size: 16px; letter-spacing: .12em; color: var(--text); text-decoration: none; }
+  .topbar-logo span { color: var(--accent); }
+  .topbar-status { display: flex; align-items: center; gap: 6px; font-size: 11px; color: var(--warn); font-family: 'Syne', sans-serif; letter-spacing: .06em; }
+  .topbar-status::before { content: ''; width: 6px; height: 6px; background: var(--warn); border-radius: 50%; animation: blink 1.2s infinite; }
+  @keyframes blink { 0%,100%{opacity:1} 50%{opacity:.2} }
+
+  /* CENTRO */
+  .center { flex: 1; display: flex; align-items: center; justify-content: center; padding: 40px 24px; position: relative; z-index: 1; }
+
+  /* BOX PRINCIPAL */
+  .error-box { text-align: center; max-width: 520px; animation: fadeUp .7s ease both; }
+
+  /* ÍCONE ANIMADO */
+  .icon-scene {
+    width: 120px; height: 120px;
+    margin: 0 auto 36px;
+    position: relative;
+  }
+  .icon-outer {
+    width: 120px; height: 120px; border-radius: 50%;
+    background: var(--warn2);
+    border: 1px solid rgba(224,160,92,0.15);
+    display: flex; align-items: center; justify-content: center;
+    animation: breathe 3s ease infinite;
+  }
+  @keyframes breathe {
+    0%,100% { box-shadow: 0 0 0 0 rgba(224,160,92,0.08); transform: scale(1); }
+    50%      { box-shadow: 0 0 0 20px rgba(224,160,92,0); transform: scale(1.04); }
+  }
+  .icon-inner {
+    width: 80px; height: 80px; border-radius: 50%;
+    background: rgba(224,160,92,0.06);
+    border: 1px solid rgba(224,160,92,0.2);
+    display: flex; align-items: center; justify-content: center;
+  }
+  .icon-inner svg { color: var(--warn); animation: wobble 4s ease infinite; }
+  @keyframes wobble {
+    0%,100% { transform: rotate(0deg); }
+    20%     { transform: rotate(-8deg); }
+    40%     { transform: rotate(6deg); }
+    60%     { transform: rotate(-4deg); }
+    80%     { transform: rotate(2deg); }
+  }
+
+  /* TEXTO */
+  .error-tag {
+    display: inline-flex; align-items: center; gap: 8px;
+    background: var(--warn2); border: 1px solid rgba(224,160,92,0.18);
+    border-radius: 20px; padding: 5px 14px;
+    font-size: 10px; letter-spacing: .2em; text-transform: uppercase;
+    color: var(--warn); font-family: 'Syne', sans-serif;
+    margin-bottom: 18px;
+  }
+  .error-tag::before { content: ''; width: 5px; height: 5px; border-radius: 50%; background: var(--warn); animation: blink 1.2s infinite; }
+
+  .error-title {
+    font-family: 'Syne', sans-serif;
+    font-size: 30px; font-weight: 800;
+    letter-spacing: -.02em; line-height: 1.15;
+    margin-bottom: 14px;
+  }
+  .error-title em { font-style: italic; color: var(--warn); }
+
+  .error-desc {
+    font-size: 14px; color: var(--muted);
+    line-height: 1.75; margin-bottom: 32px;
+    font-weight: 300;
+  }
+
+  /* DETALHE TÉCNICO */
+  .error-detail {
+    background: var(--bg2);
+    border: 1px solid rgba(224,160,92,0.1);
+    border-radius: 12px; padding: 16px 20px;
+    margin-bottom: 36px;
+    display: flex; align-items: flex-start; gap: 12px; text-align: left;
+  }
+  .detail-icon { color: var(--warn); opacity: .7; flex-shrink: 0; margin-top: 1px; }
+  .detail-content { font-size: 12px; color: var(--muted); line-height: 1.6; font-family: 'Syne', sans-serif; letter-spacing: .03em; }
+  .detail-content strong { color: rgba(224,160,92,0.8); }
+
+  /* BOTÃO */
+  .btn-back {
+    display: inline-flex; align-items: center; gap: 8px;
+    background: var(--accent2); border: 1px solid rgba(200,169,110,0.3);
+    border-radius: 10px; padding: 13px 28px;
+    color: var(--accent); font-size: 13px; font-family: 'Syne', sans-serif;
+    font-weight: 600; letter-spacing: .04em;
+    text-decoration: none; transition: all .2s;
+  }
+  .btn-back:hover { background: rgba(200,169,110,0.2); border-color: rgba(200,169,110,0.5); }
+
+  /* FUNDO DECORATIVO */
+  .bg-glow { position: fixed; top: 50%; left: 50%; transform: translate(-50%,-50%); width: 700px; height: 700px; background: radial-gradient(circle, rgba(224,160,92,0.025) 0%, transparent 60%); pointer-events: none; z-index: 0; }
+
+  /* TEXTO DECORATIVO DE FUNDO */
+  .bg-text {
+    position: fixed; bottom: -30px; right: -10px;
+    font-family: 'Syne', sans-serif; font-size: 200px; font-weight: 800;
+    color: rgba(224,160,92,0.02); line-height: 1;
+    pointer-events: none; user-select: none; letter-spacing: -.04em;
+  }
+
+  /* LINHAS DE GRADE DECORATIVAS */
+  .grid-lines {
+    position: fixed; inset: 0; pointer-events: none; z-index: 0;
+    background-image:
+      linear-gradient(rgba(224,160,92,0.015) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(224,160,92,0.015) 1px, transparent 1px);
+    background-size: 60px 60px;
+    mask-image: radial-gradient(ellipse 70% 70% at 50% 50%, black 0%, transparent 100%);
+  }
+
+  @keyframes fadeUp { from{opacity:0;transform:translateY(24px)} to{opacity:1;transform:translateY(0)} }
+  ::-webkit-scrollbar{width:4px}::-webkit-scrollbar-track{background:transparent}::-webkit-scrollbar-thumb{background:rgba(200,169,110,0.15);border-radius:2px}
+</style>
+</head>
+<body>
+
+<div class="cursor" id="cursor"></div>
+<div class="cursor-ring" id="cursorRing"></div>
+<div class="bg-glow"></div>
+<div class="grid-lines"></div>
+<div class="bg-text">EDIT</div>
+
+<!-- TOPBAR -->
+<header class="topbar">
+  <a th:href="@{/Admin/home}" class="topbar-logo">NEX<span>VAULT</span></a>
+  <div class="topbar-status">Operação Bloqueada</div>
+</header>
+
+<!-- CENTRO -->
+<div class="center">
+  <div class="error-box">
+
+    <!-- Ícone animado -->
+    <div class="icon-scene">
+      <div class="icon-outer">
+        <div class="icon-inner">
+          <!-- Ícone de lápis com X — edição impossível -->
+          <svg width="38" height="38" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4">
+            <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/>
+            <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/>
+            <line x1="18" y1="18" x2="22" y2="22" stroke-width="2"/>
+            <line x1="22" y1="18" x2="18" y2="22" stroke-width="2"/>
+          </svg>
+        </div>
+      </div>
+    </div>
+
+    <div class="error-tag">Edição · Registro não encontrado</div>
+
+    <h1 class="error-title">
+      Impossível <em>editar</em><br>este usuário
+    </h1>
+
+    <p class="error-desc">
+      O usuário que você tentou editar não existe mais na base de dados.
+      Pode ter sido removido antes desta operação ser iniciada.
+    </p>
+
+    <!-- Detalhe técnico com id se disponível -->
+    <div class="error-detail" th:if="${id != null}">
+      <div class="detail-icon">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+      </div>
+      <div class="detail-content">
+        Nenhum registro editável com ID <strong th:text="'#' + ${id}">—</strong> foi encontrado.
+        A operação de edição foi cancelada automaticamente para evitar inconsistências.
+      </div>
+    </div>
+
+    <div class="error-detail" th:if="${id == null}">
+      <div class="detail-icon">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+      </div>
+      <div class="detail-content">
+        Nenhum identificador foi fornecido. A operação de edição não pôde ser iniciada.
+      </div>
+    </div>
+
+    <!-- Botão único -->
+    <a th:href="@{../Admin/users}" class="btn-back">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="15 18 9 12 15 6"/></svg>
+      Voltar para Usuários
+    </a>
+
+  </div>
+</div>
+
+<script>
+  const cur = document.getElementById('cursor');
+  const ring = document.getElementById('cursorRing');
+  document.addEventListener('mousemove', e => {
+    cur.style.left = e.clientX+'px'; cur.style.top = e.clientY+'px';
+    setTimeout(()=>{ ring.style.left = e.clientX+'px'; ring.style.top = e.clientY+'px'; },60);
+  });
+</script>
+</body>
+</html>

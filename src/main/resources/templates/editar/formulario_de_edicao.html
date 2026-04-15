@@ -1,0 +1,852 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>NexVault — Editar Produto</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700;800&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;1,9..40,300&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg:        #080808;
+      --surface:   #0f0f0f;
+      --surface2:  #151515;
+      --surface3:  #1c1c1c;
+      --border:    rgba(255,255,255,0.07);
+      --border-hover: rgba(200,169,110,0.35);
+      --accent:    #c8a96e;
+      --accent2:   #e8c97e;
+      --text:      #f0ede8;
+      --muted:     #6b6860;
+      --danger:    #e05454;
+      --success:   #4caf82;
+      --radius:    10px;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'DM Sans', sans-serif;
+      font-size: 14px;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    /* ── NAV ── */
+    nav {
+      position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 0 40px;
+      height: 64px;
+      background: rgba(8,8,8,0.85);
+      backdrop-filter: blur(20px);
+      border-bottom: 1px solid var(--border);
+    }
+    .nav-logo {
+      font-family: 'Syne', sans-serif;
+      font-weight: 800; font-size: 18px;
+      color: var(--text); text-decoration: none; letter-spacing: 0.05em;
+    }
+    .nav-logo span { color: var(--accent); }
+    .nav-breadcrumb {
+      display: flex; align-items: center; gap: 8px;
+      font-size: 12px; color: var(--muted);
+    }
+    .nav-breadcrumb a { color: var(--muted); text-decoration: none; transition: color .2s; }
+    .nav-breadcrumb a:hover { color: var(--accent); }
+    .nav-breadcrumb svg { width: 12px; height: 12px; opacity: .4; }
+    .nav-breadcrumb .current { color: var(--text); }
+
+    /* ── LAYOUT ── */
+    .page-wrapper { padding-top: 64px; min-height: 100vh; }
+
+    /* ── MAIN ── */
+    main {
+      padding: 40px 80px 80px;
+      max-width: 1100px;
+      margin: 0 auto;
+    }
+
+    /* ── PAGE HEADER ── */
+    .page-header { margin-bottom: 40px; }
+    .page-eyebrow {
+      font-size: 11px; letter-spacing: .14em;
+      text-transform: uppercase; color: var(--accent);
+      font-family: 'Syne', sans-serif;
+      margin-bottom: 10px;
+      display: flex; align-items: center; gap: 8px;
+    }
+    .page-eyebrow::before { content: ''; width: 20px; height: 1px; background: var(--accent); }
+    .page-title {
+      font-family: 'Syne', sans-serif;
+      font-size: 32px; font-weight: 800;
+      line-height: 1.1; color: var(--text);
+    }
+    .page-title em { color: var(--accent); font-style: normal; }
+    .page-subtitle { margin-top: 8px; font-size: 13px; color: var(--muted); font-weight: 300; }
+
+    /* ── FORM SECTIONS ── */
+    .form-section {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+      margin-bottom: 20px;
+      transition: border-color .3s;
+    }
+    .form-section:focus-within { border-color: rgba(200,169,110,0.2); }
+    .form-section-header {
+      padding: 18px 24px;
+      border-bottom: 1px solid var(--border);
+      display: flex; align-items: center; gap: 12px;
+      background: var(--surface2);
+    }
+    .form-section-icon {
+      width: 32px; height: 32px;
+      background: rgba(200,169,110,0.1);
+      border: 1px solid rgba(200,169,110,0.2);
+      border-radius: 8px;
+      display: grid; place-items: center;
+      color: var(--accent); flex-shrink: 0;
+    }
+    .form-section-icon svg { width: 14px; height: 14px; }
+    .form-section-title {
+      font-family: 'Syne', sans-serif;
+      font-size: 13px; font-weight: 700;
+      color: var(--text); letter-spacing: .03em;
+    }
+    .form-section-desc { font-size: 11px; color: var(--muted); margin-top: 2px; }
+    .form-section-body { padding: 24px; display: grid; gap: 18px; }
+    .form-row-2 { grid-template-columns: 1fr 1fr; }
+    .form-row-3 { grid-template-columns: 1fr 1fr 1fr; }
+    .form-row-4 { grid-template-columns: 1fr 1fr 1fr 1fr; }
+
+    /* ── FIELD ── */
+    .field { display: flex; flex-direction: column; gap: 6px; }
+    .field-label {
+      font-size: 11px; font-weight: 500;
+      color: var(--muted); letter-spacing: .06em;
+      text-transform: uppercase;
+      font-family: 'Syne', sans-serif;
+      display: flex; align-items: center; gap: 6px;
+    }
+    .field-label .req { color: var(--accent); }
+    .field-label .badge {
+      background: rgba(200,169,110,0.12);
+      color: var(--accent); font-size: 9px;
+      padding: 1px 6px; border-radius: 20px;
+      letter-spacing: .04em;
+    }
+
+    input[type="text"],
+    input[type="email"],
+    input[type="number"],
+    input[type="date"],
+    select,
+    textarea {
+      width: 100%;
+      background: var(--surface3);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px 14px;
+      color: var(--text);
+      font-family: 'DM Sans', sans-serif;
+      font-size: 13px;
+      transition: border-color .2s, box-shadow .2s, background .2s;
+      outline: none;
+      appearance: none;
+    }
+    input:focus, select:focus, textarea:focus {
+      border-color: rgba(200,169,110,0.5);
+      box-shadow: 0 0 0 3px rgba(200,169,110,0.07);
+      background: #1e1e1e;
+    }
+    input::placeholder, textarea::placeholder { color: var(--muted); opacity: .5; }
+    select {
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%236b6860' stroke-width='2'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");
+      background-repeat: no-repeat;
+      background-position: right 12px center;
+      padding-right: 36px;
+      cursor: pointer;
+    }
+    select option { background: var(--surface3); }
+    textarea { resize: vertical; min-height: 90px; line-height: 1.6; }
+    input[readonly] { opacity: .45; cursor: not-allowed; }
+
+    /* ── TOGGLE ── */
+    .toggle-field {
+      display: flex; align-items: center;
+      justify-content: space-between;
+      background: var(--surface3);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 12px 16px;
+    }
+    .toggle-info { display: flex; flex-direction: column; gap: 2px; }
+    .toggle-label { font-size: 13px; font-weight: 500; color: var(--text); }
+    .toggle-hint { font-size: 11px; color: var(--muted); }
+    .toggle-switch { position: relative; }
+    .toggle-switch input { display: none; }
+    .toggle-switch label {
+      display: block; width: 42px; height: 24px;
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      border-radius: 999px; cursor: pointer;
+      transition: background .25s, border-color .25s;
+      position: relative;
+    }
+    .toggle-switch label::after {
+      content: ''; position: absolute;
+      width: 16px; height: 16px; border-radius: 50%;
+      background: var(--muted);
+      top: 3px; left: 3px;
+      transition: transform .25s, background .25s;
+    }
+    .toggle-switch input:checked + label {
+      background: rgba(200,169,110,0.2);
+      border-color: rgba(200,169,110,0.4);
+    }
+    .toggle-switch input:checked + label::after {
+      transform: translateX(18px);
+      background: var(--accent);
+    }
+
+    /* ── RATING PREVIEW ── */
+    .ratings-display { display: flex; gap: 12px; }
+    .rating-pill {
+      flex: 1; background: var(--surface3);
+      border: 1px solid var(--border);
+      border-radius: 8px; padding: 10px 14px;
+      display: flex; flex-direction: column; gap: 4px;
+    }
+    .rating-pill-label { font-size: 10px; color: var(--muted); text-transform: uppercase; letter-spacing: .06em; }
+    .rating-pill-val { font-family: 'Syne', sans-serif; font-size: 20px; font-weight: 700; }
+    .rating-pill.good .rating-pill-val { color: var(--success); }
+    .rating-pill.med  .rating-pill-val { color: #e8c84c; }
+    .rating-pill.bad  .rating-pill-val { color: var(--danger); }
+
+    /* ── IMAGE GALLERY ── */
+    .image-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+      gap: 12px;
+    }
+    .image-thumb {
+      position: relative; aspect-ratio: 1;
+      background: var(--surface3);
+      border: 1px solid var(--border);
+      border-radius: 8px; overflow: hidden;
+      cursor: pointer; transition: border-color .2s;
+    }
+    .image-thumb:hover { border-color: var(--accent); }
+    .image-thumb img { width: 100%; height: 100%; object-fit: cover; }
+    .image-thumb .remove-btn {
+      position: absolute; top: 6px; right: 6px;
+      width: 22px; height: 22px;
+      background: rgba(224,84,84,0.85);
+      border-radius: 50%; border: none; cursor: pointer;
+      display: grid; place-items: center; opacity: 0;
+      transition: opacity .2s;
+    }
+    .image-thumb:hover .remove-btn { opacity: 1; }
+    .remove-btn svg { width: 10px; height: 10px; color: #fff; }
+    .image-add {
+      aspect-ratio: 1;
+      background: var(--surface3);
+      border: 1px dashed rgba(200,169,110,0.25);
+      border-radius: 8px;
+      display: grid; place-items: center;
+      cursor: pointer; transition: all .2s;
+      color: var(--muted); flex-direction: column; gap: 6px;
+    }
+    .image-add:hover { border-color: var(--accent); color: var(--accent); background: rgba(200,169,110,0.04); }
+    .image-add svg { width: 22px; height: 22px; }
+    .image-add span { font-size: 11px; }
+
+    /* ── MEMORY UNITS ── */
+    .units-grid { display: grid; grid-template-columns: repeat(8, 1fr); gap: 8px; }
+    .unit-field { display: flex; flex-direction: column; gap: 4px; }
+    .unit-label { font-size: 10px; text-align: center; color: var(--muted); letter-spacing: .04em; }
+    .unit-field input { text-align: center; padding: 8px 6px; }
+
+    /* ── FORM ACTIONS ── */
+    .form-actions {
+      display: flex; align-items: center; gap: 12px;
+      padding-top: 8px;
+      border-top: 1px solid var(--border);
+      margin-top: 8px;
+    }
+    .btn-primary {
+      display: inline-flex; align-items: center; gap: 8px;
+      background: var(--accent); color: #000;
+      font-family: 'Syne', sans-serif; font-weight: 700;
+      font-size: 12px; letter-spacing: .06em; text-transform: uppercase;
+      padding: 11px 24px; border-radius: 8px;
+      border: none; cursor: pointer;
+      transition: background .2s, transform .15s, box-shadow .2s;
+    }
+    .btn-primary:hover {
+      background: var(--accent2);
+      box-shadow: 0 4px 20px rgba(200,169,110,0.25);
+      transform: translateY(-1px);
+    }
+    .btn-primary:active { transform: translateY(0); }
+    .btn-primary svg { width: 14px; height: 14px; }
+
+    .btn-ghost {
+      display: inline-flex; align-items: center; gap: 8px;
+      background: transparent; color: var(--muted);
+      font-family: 'Syne', sans-serif; font-weight: 600;
+      font-size: 12px; letter-spacing: .06em; text-transform: uppercase;
+      padding: 11px 20px; border-radius: 8px;
+      border: 1px solid var(--border);
+      cursor: pointer; transition: all .2s; text-decoration: none;
+    }
+    .btn-ghost:hover { border-color: rgba(255,255,255,0.15); color: var(--text); }
+
+    .btn-danger {
+      display: inline-flex; align-items: center; gap: 8px;
+      background: rgba(224,84,84,0.1); color: var(--danger);
+      font-family: 'Syne', sans-serif; font-weight: 600;
+      font-size: 12px; letter-spacing: .06em; text-transform: uppercase;
+      padding: 11px 20px; border-radius: 8px;
+      border: 1px solid rgba(224,84,84,0.2);
+      cursor: pointer; transition: all .2s; margin-left: auto;
+    }
+    .btn-danger:hover { background: rgba(224,84,84,0.18); border-color: rgba(224,84,84,0.4); }
+    .btn-danger svg { width: 14px; height: 14px; }
+
+    /* ── STATUS BAR ── */
+    .status-bar {
+      position: fixed; bottom: 0; left: 0; right: 0;
+      height: 44px;
+      background: var(--surface);
+      border-top: 1px solid var(--border);
+      display: flex; align-items: center;
+      padding: 0 80px; gap: 20px;
+      font-size: 11px; color: var(--muted);
+      z-index: 50;
+    }
+    .status-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--success); }
+    .status-bar span b { color: var(--text); }
+
+    /* ── SCROLLBAR ── */
+    ::-webkit-scrollbar { width: 4px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.08); border-radius: 2px; }
+  </style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <a href="/" class="nav-logo">NEX<span>VAULT</span></a>
+  <div class="nav-breadcrumb">
+    <a href="/admin">Admin</a>
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 18l6-6-6-6"/></svg>
+    <a href="/admin/produtos">Produtos</a>
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 18l6-6-6-6"/></svg>
+    <span class="current">Editar Produto</span>
+  </div>
+</nav>
+
+<div class="page-wrapper">
+  <main>
+    <div class="page-header">
+      <div class="page-eyebrow">Gerenciamento de Produtos</div>
+      <h1 class="page-title">Editar <em>Produto</em></h1>
+      <p class="page-subtitle">Atualize as informações, estoque, preços e mídias do produto.</p>
+    </div>
+
+    <form th:action="@{../editar_minhas_publicacoes}" method="post" enctype="multipart/form-data">
+
+      <!-- ── 1. IDENTIFICAÇÃO ── -->
+      <div class="form-section">
+        <div class="form-section-header">
+          <div class="form-section-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M20 7H4a2 2 0 00-2 2v6a2 2 0 002 2h16a2 2 0 002-2V9a2 2 0 00-2-2z"/><path d="M16 12h.01M8 12h.01"/></svg>
+          </div>
+          <div>
+            <div class="form-section-title">Identificação</div>
+            <div class="form-section-desc">Dados do produto e do publicante</div>
+          </div>
+        </div>
+
+        <!--
+          session.editar.publicante é uma List<Object> com um único item (publicacao).
+          Fazemos th:each mas na prática itera só 1 vez.
+        -->
+        <div th:each="pub : ${session.editar.publicante}">
+          <div class="form-section-body form-row-2">
+
+            <div class="field">
+              <label class="field-label">ID do Produto</label>
+              <input type="text" name="id" th:value="${pub.id}" readonly>
+            </div>
+
+            <div class="field">
+              <label class="field-label">SKU <span class="req">*</span></label>
+              <input type="text" name="sku" th:value="${pub.sku}" placeholder="NX-001-2TB">
+            </div>
+
+            <div class="field">
+              <label class="field-label">Nome do Produto <span class="req">*</span></label>
+              <input type="text" name="nome" th:value="${pub.nome}" placeholder="SSD NX-9 Ultra 2TB">
+            </div>
+
+            <div class="field">
+              <label class="field-label">Marca <span class="req">*</span></label>
+              <input type="text" name="marca" th:value="${pub.marca}" placeholder="NexVault">
+            </div>
+
+            <div class="field">
+              <label class="field-label">Modelo</label>
+              <input type="text" name="modelo" th:value="${pub.modelo}" placeholder="NX-9 Ultra">
+            </div>
+
+            <div class="field">
+              <label class="field-label">Categoria <span class="req">*</span></label>
+              <select name="categoria">
+                <option value="">Selecionar...</option>
+                <option value="SSD Interno"  th:selected="${pub.categoria == 'SSD Interno'}">SSD Interno</option>
+                <option value="SSD Externo"  th:selected="${pub.categoria == 'SSD Externo'}">SSD Externo</option>
+                <option value="HDD"          th:selected="${pub.categoria == 'HDD'}">HDD</option>
+                <option value="Pendrive"     th:selected="${pub.categoria == 'Pendrive'}">Pendrive</option>
+                <option value="Cartão SD"    th:selected="${pub.categoria == 'Cartão SD'}">Cartão SD</option>
+                <option value="NAS"          th:selected="${pub.categoria == 'NAS'}">NAS</option>
+              </select>
+            </div>
+
+            <div class="field">
+              <label class="field-label">Publicante</label>
+              <input type="text" name="publicante" th:value="${pub.publicante}" placeholder="Nome do publicante">
+            </div>
+
+            <div class="field">
+              <label class="field-label">E-mail do Publicante</label>
+              <input type="email" name="emailPublicante" th:value="${pub.emailPublicante}" placeholder="email@nexvault.com">
+            </div>
+
+            <div class="field">
+              <label class="field-label">ID do Publicante</label>
+              <input type="text" name="idDoPublicante" th:value="${pub.idDoPublicante}" readonly>
+            </div>
+
+            <div class="field">
+              <label class="field-label">Data de Publicação</label>
+              <input type="date" name="dataPublicacao" th:value="${pub.dataPublicacao}">
+            </div>
+
+          </div>
+        </div>
+      </div>
+
+      <!-- ── 2. DESCRIÇÃO & INTERFACE ── -->
+      <div class="form-section">
+        <div class="form-section-header">
+          <div class="form-section-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><polyline points="10 9 9 9 8 9"/></svg>
+          </div>
+          <div>
+            <div class="form-section-title">Descrição & Interface</div>
+            <div class="form-section-desc">Texto e especificação técnica de interface</div>
+          </div>
+        </div>
+
+        <div th:each="pub : ${session.editar.publicante}">
+          <div class="form-section-body">
+
+            <div class="field">
+              <label class="field-label">Descrição <span class="req">*</span></label>
+              <textarea name="descricao" th:text="${pub.descricao}" placeholder="Descreva o produto com detalhes técnicos e diferenciais..."></textarea>
+            </div>
+
+            <div class="field">
+              <label class="field-label">Interface / Conexão <span class="badge">Spec</span></label>
+              <input type="text" name="nomeDaInterface" th:value="${pub.nomeDaInterface}" placeholder="PCIe 5.0 × 4 / NVMe 2.0">
+            </div>
+
+          </div>
+        </div>
+      </div>
+
+      <!-- ── 3. PREÇO, ESTOQUE & GARANTIA ── -->
+      <div class="form-section">
+        <div class="form-section-header">
+          <div class="form-section-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 000 7h5a3.5 3.5 0 010 7H6"/></svg>
+          </div>
+          <div>
+            <div class="form-section-title">Preço, Estoque & Garantia</div>
+            <div class="form-section-desc">Valores comerciais e cobertura</div>
+          </div>
+        </div>
+
+        <div th:each="pub : ${session.editar.publicante}">
+          <div class="form-section-body form-row-3">
+
+            <div class="field">
+              <label class="field-label">Preço (R$) <span class="req">*</span></label>
+              <input type="number" name="preco" th:value="${pub.preco}" step="0.01" min="0" placeholder="0,00">
+            </div>
+
+            <div class="field">
+              <label class="field-label">Estoque (un.) <span class="req">*</span></label>
+              <input type="number" name="estoque" th:value="${pub.estoque}" min="0" placeholder="0">
+            </div>
+
+            <div class="field">
+              <label class="field-label">Garantia</label>
+              <input type="text" name="garantia" th:value="${pub.garantia}" placeholder="5 anos">
+            </div>
+
+          </div>
+        </div>
+      </div>
+
+      <!-- ── 4. CAPACIDADE DE MEMÓRIA ── -->
+      <div class="form-section">
+        <div class="form-section-header">
+          <div class="form-section-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="2" y="6" width="20" height="12" rx="2"/><path d="M12 12h.01M8 12h.01M16 12h.01"/></svg>
+          </div>
+          <div>
+            <div class="form-section-title">Capacidade de Memória</div>
+            <div class="form-section-desc">Unidades de armazenamento disponíveis neste produto</div>
+          </div>
+        </div>
+
+        <div th:each="pub : ${session.editar.publicante}">
+          <div class="form-section-body">
+
+            <div class="field">
+              <label class="field-label">Capacidade Principal</label>
+              <input type="text" name="capacidadeDeMemoria" th:value="${pub.capacidadeDeMemoria}" placeholder="2TB">
+            </div>
+
+            <div class="field">
+              <label class="field-label">Variantes disponíveis <span class="badge">Unidades</span></label>
+              <div class="units-grid">
+                <div class="unit-field">
+                  <label class="unit-label">kB</label>
+                  <input type="number" name="kB" th:value="${pub.kB}" min="0" placeholder="0">
+                </div>
+                <div class="unit-field">
+                  <label class="unit-label">MB</label>
+                  <input type="number" name="mB" th:value="${pub.mB}" min="0" placeholder="0">
+                </div>
+                <div class="unit-field">
+                  <label class="unit-label">GB</label>
+                  <input type="number" name="gB" th:value="${pub.gB}" min="0" placeholder="0">
+                </div>
+                <div class="unit-field">
+                  <label class="unit-label">TB</label>
+                  <input type="number" name="tB" th:value="${pub.tB}" min="0" placeholder="0">
+                </div>
+                <div class="unit-field">
+                  <label class="unit-label">PB</label>
+                  <input type="number" name="pB" th:value="${pub.pB}" min="0" placeholder="0">
+                </div>
+                <div class="unit-field">
+                  <label class="unit-label">EB</label>
+                  <input type="number" name="eB" th:value="${pub.eB}" min="0" placeholder="0">
+                </div>
+                <div class="unit-field">
+                  <label class="unit-label">ZB</label>
+                  <input type="number" name="zB" th:value="${pub.zB}" min="0" placeholder="0">
+                </div>
+                <div class="unit-field">
+                  <label class="unit-label">YB</label>
+                  <input type="number" name="yB" th:value="${pub.yB}" min="0" placeholder="0">
+                </div>
+              </div>
+            </div>
+
+          </div>
+        </div>
+      </div>
+
+      <!-- ── 5. AVALIAÇÕES ── -->
+      <div class="form-section">
+        <div class="form-section-header">
+          <div class="form-section-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+          </div>
+          <div>
+            <div class="form-section-title">Avaliações</div>
+            <div class="form-section-desc">Contagem de avaliações por categoria</div>
+          </div>
+        </div>
+
+        <div th:each="pub : ${session.editar.publicante}">
+          <div class="form-section-body">
+
+            <div class="ratings-display">
+              <div class="rating-pill good">
+                <span class="rating-pill-label">👍 Bom</span>
+                <span class="rating-pill-val" th:text="${pub.bom}">0</span>
+              </div>
+              <div class="rating-pill med">
+                <span class="rating-pill-label">😐 Médio</span>
+                <span class="rating-pill-val" th:text="${pub.medio}">0</span>
+              </div>
+              <div class="rating-pill bad">
+                <span class="rating-pill-label">👎 Ruim</span>
+                <span class="rating-pill-val" th:text="${pub.ruim}">0</span>
+              </div>
+            </div>
+
+            <div class="form-section-body form-row-3" style="padding:0; margin-top:4px;">
+              <div class="field">
+                <label class="field-label">Qtd. Bom</label>
+                <input type="number" name="bom" th:value="${pub.bom}" min="0">
+              </div>
+              <div class="field">
+                <label class="field-label">Qtd. Médio</label>
+                <input type="number" name="medio" th:value="${pub.medio}" min="0">
+              </div>
+              <div class="field">
+                <label class="field-label">Qtd. Ruim</label>
+                <input type="number" name="ruim" th:value="${pub.ruim}" min="0">
+              </div>
+            </div>
+
+          </div>
+        </div>
+      </div>
+
+      <!-- ── 6. VISIBILIDADE ── -->
+      <div class="form-section">
+        <div class="form-section-header">
+          <div class="form-section-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+          </div>
+          <div>
+            <div class="form-section-title">Visibilidade</div>
+            <div class="form-section-desc">Controle se o produto aparece na loja</div>
+          </div>
+        </div>
+
+        <div th:each="pub : ${session.editar.publicante}">
+          <div class="form-section-body">
+            <div class="toggle-field">
+              <div class="toggle-info">
+                <div class="toggle-label">Produto Publicado</div>
+                <div class="toggle-hint">Quando ativo, o produto é exibido na loja para clientes</div>
+              </div>
+              <div class="toggle-switch">
+                <input type="checkbox" id="toggle-publicado" name="publicado" th:checked="${pub.publicado}">
+                <label for="toggle-publicado"></label>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ── 7. IMAGENS ── -->
+      <!--
+        session.imagens é um HashMap<Long, String> onde:
+          - chave  = id da imagemPublicacao (Long)
+          - valor  = base64 da imagem (String)
+
+        Para cada imagem existente geramos:
+          1. A thumbnail visível
+          2. Um <input type="hidden" name="imagemParaRemover"> com value="" por padrão.
+             Quando o usuário clica em remover, o JS preenche o value com o id da imagem
+             e oculta a thumbnail — o controller lê os ids preenchidos e os deleta.
+
+        Novas imagens chegam normalmente via input[type=file] name="novasImagens".
+        Se o usuário não mexeu em nada, "imagemParaRemover" virá com value="" para todos
+        e nenhuma imagem nova será enviada — o controller não faz nada.
+      -->
+      <div class="form-section">
+        <div class="form-section-header">
+          <div class="form-section-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
+          </div>
+          <div>
+            <div class="form-section-title">Imagens do Produto</div>
+            <div class="form-section-desc">Gerencie as fotos exibidas na listagem e página do produto</div>
+          </div>
+        </div>
+
+        <div class="form-section-body">
+          <div class="image-grid" id="imageGrid">
+
+            <!--
+              Thymeleaf itera sobre HashMap<Long,String>.
+              entry.key  = id da imagem (Long)
+              entry.value = base64 (String)
+            -->
+            <div th:each="entry : ${session.imagens}"
+                 class="image-thumb"
+                 th:data-image-id="${entry.key}">
+
+              <img th:src="'data:image/jpeg;base64,' + ${entry.value}" alt="Imagem do produto">
+
+              <!--
+                Input hidden que começa VAZIO.
+                Só recebe o id quando o usuário clica em remover.
+                O controller deve ler List<Long> imagemParaRemover
+                e ignorar os valores vazios / nulos.
+              -->
+              <input type="hidden"
+                     name="imagemParaRemover"
+                     th:id="'remove-input-' + ${entry.key}"
+                     value="">
+
+              <button type="button"
+                      class="remove-btn"
+                      th:onclick="'marcarParaRemover(' + ${entry.key} + ', this)'"
+                      title="Remover imagem">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                  <path d="M18 6L6 18M6 6l12 12"/>
+                </svg>
+              </button>
+            </div>
+
+            <!-- Botão adicionar -->
+            <label class="image-add" for="novasImagens">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                <line x1="12" y1="5" x2="12" y2="19"/>
+                <line x1="5" y1="12" x2="19" y2="12"/>
+              </svg>
+              <span>Adicionar</span>
+            </label>
+          </div>
+
+          <input type="file"
+                 id="novasImagens"
+                 name="novasImagens"
+                 accept="image/*"
+                 multiple
+                 style="display:none"
+                 onchange="previewImages(event)">
+          <p style="font-size:11px; color:var(--muted); margin-top:8px;">
+            Formatos aceitos: JPG, PNG, WEBP. Máx. 5 MB por imagem.
+          </p>
+        </div>
+      </div>
+
+      <!-- ── ACTIONS ── -->
+      <div class="form-actions">
+        <button type="submit" class="btn-primary">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 21H5a2 2 0 01-2-2V5a2 2 0 012-2h11l5 5v11a2 2 0 01-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>
+          Salvar Alterações
+        </button>
+        <a th:href="@{../}" class="btn-ghost">Cancelar</a>
+        <!-- <button type="button" class="btn-danger" onclick="confirmarExclusao()">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 01-2 2H8a2 2 0 01-2-2L5 6m3 0V4a1 1 0 011-1h4a1 1 0 011 1v2"/></svg>
+          Excluir Produto
+        </button> -->
+      </div>
+
+    </form>
+  </main>
+</div>
+
+<!-- STATUS BAR -->
+<div class="status-bar">
+  <div class="status-dot"></div>
+  <span>Editando produto — <b id="prodNameStatus">...</b></span>
+  <span style="margin-left:auto">Sessão ativa</span>
+</div>
+
+<script>
+  /**
+   * Chamado ao clicar no botão X de uma imagem EXISTENTE.
+   * 1. Preenche o input hidden correspondente com o id da imagem
+   * 2. Oculta visualmente a thumbnail (não remove do DOM para manter o input no form)
+   *
+   * @param {number} imageId  - id da imagemPublicacao (vem do th:data-image-id)
+   * @param {HTMLElement} btn - o botão clicado
+   */
+  function marcarParaRemover(imageId, btn) {
+    // Preenche o input hidden com o id real da imagem
+    const input = document.getElementById('remove-input-' + imageId);
+    if (input) {
+      input.value = imageId;
+    }
+
+    // Oculta visualmente a thumbnail (mantém no DOM para o input ser enviado)
+    const thumb = btn.closest('.image-thumb');
+    if (thumb) {
+      thumb.style.opacity    = '0.25';
+      thumb.style.pointerEvents = 'none';
+      thumb.style.border     = '1px dashed var(--danger)';
+
+      // Opcional: ícone de "marcado para remoção" sobre a imagem
+      const badge = document.createElement('div');
+      badge.style.cssText = `
+        position:absolute; inset:0; display:grid; place-items:center;
+        font-size:10px; font-family:'Syne',sans-serif; letter-spacing:.06em;
+        text-transform:uppercase; color:var(--danger); pointer-events:none;
+        background:rgba(224,84,84,0.12);
+      `;
+      badge.textContent = 'Remover';
+      thumb.appendChild(badge);
+    }
+  }
+
+  /**
+   * Preview de novas imagens antes de enviar.
+   * As imagens novas chegam pelo input[name="novasImagens"] normalmente —
+   * não precisam de nenhum tratamento especial.
+   */
+  let arquivosAcumulados = new DataTransfer();
+
+  function previewImages(event) {
+    const grid   = document.getElementById('imageGrid');
+    const addBtn = grid.querySelector('label.image-add');
+    const input  = document.getElementById('novasImagens');
+    const files  = event.target.files;
+
+    Array.from(files).forEach(file => {
+      arquivosAcumulados.items.add(file);
+
+      const reader = new FileReader();
+      reader.onload = e => {
+        const thumb = document.createElement('div');
+        thumb.className = 'image-thumb';
+        thumb.innerHTML = `
+          <img src="${e.target.result}" alt="Nova imagem">
+          <div style="
+            position:absolute; bottom:0; left:0; right:0;
+            font-size:9px; text-align:center; padding:3px;
+            background:rgba(76,175,130,0.8); color:#000;
+            font-family:'Syne',sans-serif; letter-spacing:.05em; text-transform:uppercase;
+          ">Nova</div>
+        `;
+        grid.insertBefore(thumb, addBtn);
+      };
+      reader.readAsDataURL(file);
+    });
+
+    input.files = arquivosAcumulados.files;
+  }
+
+  /* Confirmar exclusão do produto */
+  function confirmarExclusao() {
+    if (confirm('Tem certeza que deseja excluir este produto? Esta ação não pode ser desfeita.')) {
+      window.location.href = '/admin/produtos/excluir?id='
+        + document.querySelector('input[name="id"]').value;
+    }
+  }
+
+  /* Nome do produto na status bar */
+  document.addEventListener('DOMContentLoaded', () => {
+    const nameInput = document.querySelector('input[name="nome"]');
+    const statusEl  = document.getElementById('prodNameStatus');
+    if (nameInput) {
+      statusEl.textContent = nameInput.value || 'Novo produto';
+      nameInput.addEventListener('input', () => {
+        statusEl.textContent = nameInput.value || 'Novo produto';
+      });
+    }
+  });
+</script>
+
+</body>
+</html>

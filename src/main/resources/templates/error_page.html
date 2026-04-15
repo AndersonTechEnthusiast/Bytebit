@@ -1,0 +1,345 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BYTEFIT — Email já em uso</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700;800&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;1,9..40,300&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #080808;
+    --surface2: #141414;
+    --border: rgba(255,255,255,0.07);
+    --accent: #c8a96e;
+    --accent2: #e8c97e;
+    --text: #f0ece4;
+    --text-muted: #6b6560;
+    --text-sub: #9d9590;
+    --error: #e05858;
+    --error-dim: rgba(224,88,88,0.08);
+    --transition: 0.25s cubic-bezier(0.4,0,0.2,1);
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+    overflow: hidden;
+    cursor: none;
+  }
+
+  /* ── CURSOR */
+  #cursor {
+    position: fixed; top: 0; left: 0;
+    width: 6px; height: 6px;
+    background: var(--error);
+    border-radius: 50%;
+    pointer-events: none; z-index: 9999;
+    transform: translate(-50%,-50%);
+    transition: width 0.2s, height 0.2s;
+  }
+  #cursorRing {
+    position: fixed; top: 0; left: 0;
+    width: 28px; height: 28px;
+    border: 1px solid rgba(224,88,88,0.4);
+    border-radius: 50%;
+    pointer-events: none; z-index: 9998;
+    transform: translate(-50%,-50%);
+    transition: width 0.25s, height 0.25s;
+  }
+
+  /* ── BG */
+  .bg-orb {
+    position: fixed; border-radius: 50%;
+    filter: blur(130px); pointer-events: none; z-index: 0;
+  }
+  .orb-1 {
+    width: 600px; height: 600px;
+    background: radial-gradient(circle, rgba(224,88,88,0.07) 0%, transparent 70%);
+    top: -200px; left: 50%; transform: translateX(-50%);
+    animation: pulse 6s ease-in-out infinite alternate;
+  }
+  .orb-2 {
+    width: 300px; height: 300px;
+    background: radial-gradient(circle, rgba(200,169,110,0.05) 0%, transparent 70%);
+    bottom: 0; right: 0;
+    animation: drift 10s ease-in-out infinite alternate;
+  }
+  @keyframes pulse { from{opacity:0.6} to{opacity:1} }
+  @keyframes drift { from{transform:translate(0,0)} to{transform:translate(-30px,-20px)} }
+
+  .bg-grid {
+    position: fixed; inset: 0; z-index: 0;
+    background-image:
+      linear-gradient(rgba(255,255,255,0.015) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(255,255,255,0.015) 1px, transparent 1px);
+    background-size: 56px 56px;
+    pointer-events: none;
+    mask-image: radial-gradient(ellipse 70% 70% at 50% 50%, black 0%, transparent 100%);
+  }
+
+  /* ── NAV */
+  nav {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 20px 48px;
+  }
+  .nav-logo {
+    font-family: 'Syne', sans-serif;
+    font-size: 18px; font-weight: 800; letter-spacing: 0.15em;
+    color: var(--text); text-decoration: none;
+  }
+  .nav-logo span { color: var(--accent); }
+
+  /* ── CARD */
+  .card {
+    position: relative; z-index: 1;
+    width: 100%; max-width: 520px;
+    padding: 0 24px;
+    display: flex; flex-direction: column; align-items: center;
+    text-align: center;
+  }
+
+  /* Ícone */
+  .icon-wrap {
+    position: relative;
+    width: 96px; height: 96px;
+    margin-bottom: 36px;
+    opacity: 0;
+    animation: popIn 0.6s cubic-bezier(0.34,1.56,0.64,1) 0.2s forwards;
+  }
+  @keyframes popIn {
+    from { opacity:0; transform: scale(0.5) rotate(-10deg); }
+    to   { opacity:1; transform: scale(1) rotate(0deg); }
+  }
+  .icon-ring {
+    position: absolute; inset: 0; border-radius: 50%;
+    border: 1px solid rgba(224,88,88,0.3);
+    animation: ringPulse 2.5s ease-in-out infinite;
+  }
+  .icon-ring-2 {
+    position: absolute; inset: -12px; border-radius: 50%;
+    border: 1px solid rgba(224,88,88,0.12);
+    animation: ringPulse 2.5s ease-in-out 0.5s infinite;
+  }
+  @keyframes ringPulse {
+    0%,100% { transform: scale(1); opacity: 1; }
+    50%      { transform: scale(1.08); opacity: 0.5; }
+  }
+  .icon-inner {
+    width: 96px; height: 96px; border-radius: 50%;
+    background: var(--error-dim);
+    border: 1px solid rgba(224,88,88,0.25);
+    display: flex; align-items: center; justify-content: center;
+    color: var(--error); position: relative; z-index: 1;
+  }
+
+  /* Textos */
+  .tag {
+    font-family: 'Syne', sans-serif;
+    font-size: 10px; font-weight: 700;
+    letter-spacing: 0.25em; text-transform: uppercase;
+    color: var(--error);
+    background: var(--error-dim);
+    border: 1px solid rgba(224,88,88,0.2);
+    border-radius: 20px; padding: 5px 14px;
+    margin-bottom: 20px;
+    opacity: 0; animation: fadeUp 0.5s 0.4s forwards;
+  }
+
+  .title {
+    font-family: 'Syne', sans-serif;
+    font-size: clamp(28px, 5vw, 42px);
+    font-weight: 800; line-height: 1.1;
+    letter-spacing: -0.02em;
+    margin-bottom: 16px;
+    opacity: 0; animation: fadeUp 0.5s 0.5s forwards;
+  }
+  .title em { font-style: italic; color: var(--error); }
+
+  .desc {
+    font-size: 15px; font-weight: 300;
+    color: var(--text-sub); line-height: 1.7;
+    max-width: 380px; margin-bottom: 40px;
+    opacity: 0; animation: fadeUp 0.5s 0.6s forwards;
+  }
+
+  /* Info box */
+  .info-box {
+    display: flex; align-items: flex-start; gap: 14px;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-left: 3px solid rgba(224,88,88,0.5);
+    border-radius: 10px;
+    padding: 16px 18px;
+    margin-bottom: 36px; width: 100%;
+    text-align: left;
+    opacity: 0; animation: fadeUp 0.5s 0.65s forwards;
+    transition: border-color var(--transition);
+  }
+  .info-box:hover { border-left-color: var(--error); }
+  .info-icon { color: var(--error); flex-shrink: 0; margin-top: 1px; }
+  .info-title {
+    font-family: 'Syne', sans-serif;
+    font-size: 12px; font-weight: 700;
+    letter-spacing: 0.08em; text-transform: uppercase;
+    color: var(--error); margin-bottom: 4px;
+  }
+  .info-text {
+    font-size: 13px; font-weight: 300;
+    color: var(--text-sub); line-height: 1.6;
+  }
+
+  /* Botão */
+  .actions {
+    width: 100%;
+    opacity: 0; animation: fadeUp 0.5s 0.75s forwards;
+  }
+
+  .btn-primary {
+    font-family: 'Syne', sans-serif;
+    font-size: 13px; font-weight: 700;
+    letter-spacing: 0.1em; text-transform: uppercase;
+    color: #0a0805;
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    border: none; border-radius: 10px;
+    padding: 15px 24px; cursor: pointer;
+    display: flex; align-items: center; justify-content: center; gap: 8px;
+    text-decoration: none; width: 100%;
+    transition: all var(--transition);
+    position: relative; overflow: hidden;
+  }
+  .btn-primary::before {
+    content: ''; position: absolute; inset: 0;
+    background: linear-gradient(135deg, rgba(255,255,255,0.15), transparent);
+    opacity: 0; transition: opacity var(--transition);
+  }
+  .btn-primary:hover::before { opacity: 1; }
+  .btn-primary:hover { transform: translateY(-1px); box-shadow: 0 8px 28px rgba(200,169,110,0.35); }
+
+  /* Partículas */
+  .particles { position: fixed; inset: 0; pointer-events: none; z-index: 0; }
+  .particle {
+    position: absolute; width: 2px; height: 2px;
+    background: var(--error); border-radius: 50%; opacity: 0;
+    animation: floatParticle var(--dur) var(--delay) ease-in-out infinite;
+  }
+  @keyframes floatParticle {
+    0%   { opacity: 0; transform: translateY(0) scale(0); }
+    20%  { opacity: 0.6; transform: translateY(-20px) scale(1); }
+    100% { opacity: 0; transform: translateY(-80px) scale(0.5); }
+  }
+
+  @keyframes fadeUp {
+    from { opacity:0; transform: translateY(16px); }
+    to   { opacity:1; transform: translateY(0); }
+  }
+
+  @media (max-width: 480px) {
+    nav { padding: 16px 20px; }
+    .card { padding: 0 20px; }
+  }
+</style>
+</head>
+<body>
+
+<div id="cursor"></div>
+<div id="cursorRing"></div>
+<div class="orb-1 bg-orb"></div>
+<div class="orb-2 bg-orb"></div>
+<div class="bg-grid"></div>
+<div class="particles" id="particles"></div>
+
+<nav>
+  <a href="/" class="nav-logo">BYTE<span>FIT</span></a>
+</nav>
+
+<div class="card">
+
+  <div class="icon-wrap">
+    <div class="icon-ring-2"></div>
+    <div class="icon-ring"></div>
+    <div class="icon-inner">
+      <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+        <path d="M4 4l16 16M4 20L20 4"/>
+      </svg>
+    </div>
+  </div>
+
+  <div class="tag">Conflito de dados</div>
+
+  <h1 class="title">
+    Email já está<br><em>em uso</em>
+  </h1>
+
+  <p class="desc">
+    O endereço de email que você tentou usar já pertence a outra conta. Volte e tente um email diferente.
+  </p>
+
+  <div class="info-box">
+    <div class="info-icon">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <circle cx="12" cy="12" r="10"/>
+        <line x1="12" y1="8" x2="12" y2="12"/>
+        <line x1="12" y1="16" x2="12.01" y2="16"/>
+      </svg>
+    </div>
+    <div>
+      <div class="info-title">O que aconteceu?</div>
+      <div class="info-text">Cada conta precisa ter um email único. O email informado já está registrado por outro usuário na plataforma.</div>
+    </div>
+  </div>
+
+  <div class="actions">
+    <a th:href="@{view}" class="btn-primary">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <path d="M19 12H5M12 19l-7-7 7-7"/>
+      </svg>
+      Voltar e corrigir
+    </a>
+  </div>
+
+</div>
+
+<script>
+const cursor = document.getElementById('cursor');
+const ring = document.getElementById('cursorRing');
+let mx=0,my=0,rx=0,ry=0;
+document.addEventListener('mousemove', e=>{ mx=e.clientX; my=e.clientY; });
+(function loop(){
+  cursor.style.left=mx+'px'; cursor.style.top=my+'px';
+  rx+=(mx-rx)*0.13; ry+=(my-ry)*0.13;
+  ring.style.left=rx+'px'; ring.style.top=ry+'px';
+  requestAnimationFrame(loop);
+})();
+document.querySelectorAll('a,button').forEach(el=>{
+  el.addEventListener('mouseenter',()=>{
+    cursor.style.width='10px'; cursor.style.height='10px';
+    ring.style.width='40px'; ring.style.height='40px';
+  });
+  el.addEventListener('mouseleave',()=>{
+    cursor.style.width='6px'; cursor.style.height='6px';
+    ring.style.width='28px'; ring.style.height='28px';
+  });
+});
+
+const container = document.getElementById('particles');
+for(let i = 0; i < 18; i++){
+  const p = document.createElement('div');
+  p.className = 'particle';
+  p.style.left = Math.random()*100+'%';
+  p.style.bottom = Math.random()*30+'%';
+  p.style.setProperty('--dur', (3+Math.random()*4)+'s');
+  p.style.setProperty('--delay', (Math.random()*5)+'s');
+  p.style.width = p.style.height = (1+Math.random()*2)+'px';
+  container.appendChild(p);
+}
+</script>
+</body>
+</html>

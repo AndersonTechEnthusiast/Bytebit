@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NEXVAULT — Technology Designed for the Future</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700;800&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;1,9..40,300&display=swap" rel="stylesheet">
+<link rel="stylesheet" th:href="@{/index.css}">
+</head>
+<body>
+
+<!-- CURSOR -->
+<div class="cursor" id="cursor"></div>
+<div class="cursor-ring" id="cursorRing"></div>
+
+<!-- ─── NAV ─────────────────────────────────── -->
+<nav id="mainNav">
+  <a href="#" class="nav-logo">NEX<span>VAULT</span></a>
+  <ul class="nav-links">
+    <li><a href="/">Home</a></li>
+    <li><a href="produtos">Produtos</a></li>
+    <li><a href="destaques">Destaques</a></li>
+    <li><a href="experiencias">Experiências</a></li>
+    <li><a href="sobre">Sobre</a></li>
+    <li><a href="FAQ">FAQ</a></li>
+  </ul>
+  <a th:href="@{/singin}" class="nav-login">Login</a>
+</nav>
+
+<!-- ─── HERO ─────────────────────────────────── -->
+<section class="hero" id="hero">
+  <canvas id="heroCanvas"></canvas>
+  <div class="hero-ambient"></div>
+  <div class="hero-grid"></div>
+
+  <div class="hero-content">
+    <p class="hero-eyebrow">Linha Premium 2025</p>
+    <h1 class="hero-headline">Tecnologia<br><em>Projetada</em><br>Para o Futuro</h1>
+    <p class="hero-sub">Armazenamento de alta performance com design que redefine o padrão da indústria. Precisão absoluta em cada detalhe.</p>
+    <div class="hero-cta-group">
+      <a th:href="@{produtos}" class="btn-primary">
+        Explorar Produtos
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+      </a>
+      <a href="#" class="btn-ghost">
+        <svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>
+        Ver Demonstração
+      </a>
+    </div>
+  </div>
+
+  <!-- Product info -->
+  <div class="product-label" id="productLabel">
+    <div class="product-label-name" id="prodName">SSD NX-9 Ultra</div>
+    <div class="product-label-spec" id="prodSpec">7.400 MB/s · NVMe Gen5</div>
+  </div>
+
+  <!-- Dots -->
+  <div class="hero-dots">
+    <div class="dot active" data-index="0"></div>
+    <div class="dot" data-index="1"></div>
+    <div class="dot" data-index="2"></div>
+  </div>
+
+  <!-- Stats -->
+  <div class="hero-stats">
+    <div class="stat">
+      <span class="stat-num">7.4<small style="font-size:14px;color:var(--accent)">GB/s</small></span>
+      <span class="stat-label">Velocidade máx.</span>
+    </div>
+    <div class="stat">
+      <span class="stat-num">5<small style="font-size:14px;color:var(--accent)">yr</small></span>
+      <span class="stat-label">Garantia</span>
+    </div>
+    <div class="stat">
+      <span class="stat-num">240<small style="font-size:14px;color:var(--accent)">TBW</small></span>
+      <span class="stat-label">Durabilidade</span>
+    </div>
+  </div>
+
+  <!-- Scroll hint -->
+  <div class="scroll-hint">
+    <div class="scroll-line"></div>
+    <span>Scroll</span>
+  </div>
+</section>
+
+<!-- MARQUEE -->
+<div class="marquee-section">
+  <div class="marquee-track" id="marqueeTrack">
+    <span class="marquee-item">SSD NVMe Gen5</span>
+    <span class="marquee-item">Alta Performance</span>
+    <span class="marquee-item">Armazenamento Premium</span>
+    <span class="marquee-item">Disco Externo</span>
+    <span class="marquee-item">USB 3.2 Gen 2</span>
+    <span class="marquee-item">Criptografia AES</span>
+    <span class="marquee-item">Garantia 5 Anos</span>
+    <span class="marquee-item">Design Exclusivo</span>
+    <span class="marquee-item">SSD NVMe Gen5</span>
+    <span class="marquee-item">Alta Performance</span>
+    <span class="marquee-item">Armazenamento Premium</span>
+    <span class="marquee-item">Disco Externo</span>
+    <span class="marquee-item">USB 3.2 Gen 2</span>
+    <span class="marquee-item">Criptografia AES</span>
+    <span class="marquee-item">Garantia 5 Anos</span>
+    <span class="marquee-item">Design Exclusivo</span>
+  </div>
+</div>
+
+<!-- FEATURES -->
+<section class="features">
+  <div class="features-header">
+    <span class="section-eyebrow">Por que NexVault</span>
+    <h2 class="section-title">Engenharia sem<br>compromisso</h2>
+  </div>
+  <div class="features-grid">
+    <div class="feature-card">
+      <div class="feature-icon">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg>
+      </div>
+      <div class="feature-title">Velocidade Extrema</div>
+      <div class="feature-desc">Leitura sequencial de até 7.400 MB/s com tecnologia NVMe Gen5. Carregue jogos, edite vídeos 8K sem latência.</div>
+    </div>
+    <div class="feature-card">
+      <div class="feature-icon">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+      </div>
+      <div class="feature-title">Proteção Máxima</div>
+      <div class="feature-desc">Criptografia de hardware AES 256-bit integrada. Seus dados sempre protegidos, sem impacto no desempenho.</div>
+    </div>
+    <div class="feature-card">
+      <div class="feature-icon">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="12" r="3"/><path d="M12 1v4M12 19v4M4.22 4.22l2.83 2.83M16.95 16.95l2.83 2.83M1 12h4M19 12h4M4.22 19.78l2.83-2.83M16.95 7.05l2.83-2.83"/></svg>
+      </div>
+      <div class="feature-title">Design Premium</div>
+      <div class="feature-desc">Corpo em liga de alumínio aeroespacial. Dissipação térmica passiva otimizada para performance consistente.</div>
+    </div>
+    <div class="feature-card">
+      <div class="feature-icon">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/></svg>
+      </div>
+      <div class="feature-title">Compatibilidade Total</div>
+      <div class="feature-desc">Funciona com Windows, macOS, Linux e consoles. Plug & play universal, sem drivers adicionais.</div>
+    </div>
+    <div class="feature-card">
+      <div class="feature-icon">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+      </div>
+      <div class="feature-title">Monitoramento Smart</div>
+      <div class="feature-desc">App NexVault Dashboard com diagnóstico em tempo real, temperatura, saúde e alertas preventivos.</div>
+    </div>
+    <div class="feature-card">
+      <div class="feature-icon">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+      </div>
+      <div class="feature-title">Garantia 5 Anos</div>
+      <div class="feature-desc">Cobertura completa contra defeitos de fabricação. Suporte técnico especializado 24/7 em português.</div>
+    </div>
+  </div>
+</section>
+
+<!-- PRODUCT SHOWCASE -->
+<!-- PRODUCT SHOWCASE -->
+<section style="background: rgba(255,255,255,0.015); border-top: 1px solid rgba(255,255,255,0.05); border-bottom: 1px solid rgba(255,255,255,0.05);">
+  <div class="showcase">
+
+    <!-- IMAGEM DO DESTAQUE -->
+    <div class="showcase-visual">
+      <div class="showcase-ring ring-1"></div>
+      <div class="showcase-ring ring-2"></div>
+      <div class="showcase-ring ring-3"></div>
+
+      <!-- COM imagem -->
+      <img th:if="${session.imagens != null and session.imagens[session.destaque.id] != null}"
+           th:src="'data:image/jpeg;base64,' + ${session.imagens[session.destaque.id][0]}"
+           width="220" height="220"
+           style="position:relative;z-index:2;animation:float 4s ease-in-out infinite;filter:drop-shadow(0 20px 60px rgba(200,169,110,0.25));object-fit:contain;"/>
+
+      <!-- SEM imagem (fallback canvas) -->
+      <canvas th:unless="${session.imagens != null and session.imagens[session.destaque.id] != null}"
+              id="productCanvas" width="220" height="220"
+              style="position:relative;z-index:2;animation:float 4s ease-in-out infinite;filter:drop-shadow(0 20px 60px rgba(200,169,110,0.25));"></canvas>
+    </div>
+
+    <!-- COM destaque na session -->
+    <div class="showcase-text" th:if="${session.destaque}">
+      <div class="showcase-tag">
+        <svg width="10" height="10" viewBox="0 0 10 10" fill="currentColor"><circle cx="5" cy="5" r="5"/></svg>
+        Produto Destaque
+      </div>
+      <h2 class="showcase-title" th:text="${session.destaque.nome + ' ' + session.destaque.modelo}"></h2>
+      <p class="showcase-desc" th:text="${session.destaque.descricao}"></p>
+      <div class="showcase-specs">
+        <div class="spec-row">
+          <span class="spec-key">Marca</span>
+          <span class="spec-val" th:text="${session.destaque.marca}"></span>
+        </div>
+        <div class="spec-row">
+          <span class="spec-key">Interface</span>
+          <span class="spec-val" th:text="${session.destaque.nomeDaInterface}"></span>
+        </div>
+        <div class="spec-row">
+          <span class="spec-key">Capacidade</span>
+          <span class="spec-val" th:text="${session.destaque.capacidadeDeMemoria + ' GB'}"></span>
+        </div>
+        <div class="spec-row">
+          <span class="spec-key">Garantia</span>
+          <span class="spec-val" th:text="${session.destaque.garantia}"></span>
+        </div>
+        <div class="spec-row" style="border-bottom:none">
+          <span class="spec-key">Preço</span>
+          <span class="spec-val" th:text="'R$ ' + ${#numbers.formatDecimal(session.destaque.preco, 1, 'POINT', 2, 'COMMA')}"></span>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-logo">NEX<span>VAULT</span></div>
+  <div class="footer-copy">© 2025 NexVault Technology. Todos os direitos reservados.</div>
+</footer>
+
+<script th:src="@{/index.js}"></script>
+</body>
+</html>

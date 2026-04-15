@@ -1,0 +1,1661 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NEXVAULT — FAQ</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;1,9..40,300&display=swap" rel="stylesheet">
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+:root {
+  --black:#0d0c0b; --charcoal:#1a1816; --card-bg:#141210; --card2:#181614;
+  --border:rgba(255,255,255,0.06); --border2:rgba(255,255,255,0.04);
+  --white:#ffffff; --gray-100:#e8e5e0;
+  --gray-300:#b0ada8; --gray-500:#78746f; --gray-700:#3a3835; --gray-800:#252220;
+  --accent:#c8a96e; --accent-l:#e8d5a8; --accent-d:#a0824a;
+  --glow:rgba(200,169,110,.18);
+  --nav-h:68px; --font-d:'Syne',sans-serif; --font-b:'DM Sans',sans-serif;
+  --max:1080px;
+}
+html { scroll-behavior:smooth; }
+body { font-family:var(--font-b); background:var(--black); color:var(--white); overflow-x:hidden; cursor:none; }
+
+/* CURSOR */
+.cur  { position:fixed; width:9px; height:9px; background:var(--accent); border-radius:50%; pointer-events:none; z-index:9999; transform:translate(-50%,-50%); mix-blend-mode:screen; transition:width .2s,height .2s; }
+.curR { position:fixed; width:36px; height:36px; border:1px solid rgba(200,169,110,.45); border-radius:50%; pointer-events:none; z-index:9998; transform:translate(-50%,-50%); transition:width .32s cubic-bezier(.23,1,.32,1),height .32s,border-color .3s; }
+.cur.h { width:5px; height:5px; } .curR.h { width:50px; height:50px; border-color:var(--accent); }
+::-webkit-scrollbar { width:3px; } ::-webkit-scrollbar-track { background:var(--black); } ::-webkit-scrollbar-thumb { background:var(--accent); border-radius:2px; }
+
+/* NAV */
+nav { position:fixed; top:0; left:0; right:0; height:var(--nav-h); z-index:1000; display:flex; align-items:center; padding:0 48px; background:rgba(13,12,11,.88); backdrop-filter:blur(20px); border-bottom:1px solid var(--border); }
+.nav-logo { font-family:var(--font-d); font-size:19px; font-weight:800; letter-spacing:.12em; text-transform:uppercase; text-decoration:none; color:var(--white); }
+.nav-logo span { color:var(--accent); }
+.nav-links { display:flex; gap:32px; list-style:none; margin:0 auto; }
+.nav-links a { font-size:12px; font-weight:400; letter-spacing:.08em; text-transform:uppercase; color:var(--gray-300); text-decoration:none; position:relative; transition:color .3s; }
+.nav-links a::after { content:''; position:absolute; bottom:-3px; left:0; width:0; height:1px; background:var(--accent); transition:width .35s cubic-bezier(.23,1,.32,1); }
+.nav-links a:hover { color:var(--white); } .nav-links a:hover::after { width:100%; }
+.nav-login { font-size:12px; font-weight:500; letter-spacing:.08em; text-transform:uppercase; color:var(--charcoal); background:var(--accent); padding:8px 22px; border-radius:100px; text-decoration:none; transition:background .3s,box-shadow .3s,transform .2s; }
+.nav-login:hover { background:var(--accent-l); box-shadow:0 0 24px var(--glow); transform:translateY(-1px); }
+
+/* FADE IN */
+.fi { opacity:0; transform:translateY(22px); transition:opacity .65s cubic-bezier(.23,1,.32,1), transform .65s cubic-bezier(.23,1,.32,1); }
+.fi.v { opacity:1; transform:translateY(0); }
+.fi.d1{transition-delay:.06s;}.fi.d2{transition-delay:.12s;}.fi.d3{transition-delay:.18s;}
+.fi.d4{transition-delay:.24s;}.fi.d5{transition-delay:.30s;}
+
+/* HERO */
+.hero {
+  padding-top:calc(var(--nav-h) + 72px);
+  padding-bottom:60px;
+  position:relative; overflow:hidden;
+}
+.hero-bg {
+  position:absolute; inset:0;
+  background:radial-gradient(ellipse 70% 50% at 50% 20%, rgba(200,169,110,.05) 0%, transparent 65%);
+}
+.hero-grid {
+  position:absolute; inset:0;
+  background-image:linear-gradient(rgba(255,255,255,.016) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.016) 1px,transparent 1px);
+  background-size:72px 72px;
+  mask-image:radial-gradient(ellipse 100% 70% at 50% 0%, black, transparent 80%);
+}
+.hero-inner { position:relative; z-index:2; max-width:var(--max); margin:0 auto; padding:0 48px; text-align:center; }
+.hero-eyebrow { font-size:11px; font-weight:500; letter-spacing:.3em; color:var(--accent); text-transform:uppercase; margin-bottom:20px; display:flex; align-items:center; justify-content:center; gap:12px; }
+.hero-eyebrow::before,.hero-eyebrow::after { content:''; display:block; width:28px; height:1px; background:var(--accent); opacity:.5; }
+.hero-title { font-family:var(--font-d); font-size:clamp(38px,5.5vw,68px); font-weight:800; letter-spacing:-.03em; line-height:1.05; margin-bottom:20px; }
+.hero-title em { font-style:normal; background:linear-gradient(135deg,var(--accent),var(--accent-l)); -webkit-background-clip:text; background-clip:text; -webkit-text-fill-color:transparent; }
+.hero-sub { font-size:16px; font-weight:300; color:var(--gray-300); line-height:1.75; max-width:540px; margin:0 auto 40px; }
+
+/* SEARCH */
+.search-wrap { max-width:520px; margin:0 auto 0; position:relative; }
+.search-input {
+  width:100%; background:var(--card-bg); border:1px solid var(--border);
+  color:var(--white); font-family:var(--font-b); font-size:14px; font-weight:300;
+  padding:14px 48px 14px 20px; border-radius:100px; outline:none;
+  transition:border-color .3s, box-shadow .3s;
+  -webkit-appearance:none; appearance:none; cursor:none;
+}
+.search-input::placeholder { color:var(--gray-700); }
+.search-input:focus { border-color:rgba(200,169,110,.4); box-shadow:0 0 0 3px rgba(200,169,110,.08); }
+.search-icon { position:absolute; right:18px; top:50%; transform:translateY(-50%); color:var(--gray-700); pointer-events:none; }
+.search-count { font-size:11px; color:var(--gray-700); text-align:center; margin-top:12px; letter-spacing:.05em; }
+.search-count span { color:var(--accent); font-weight:500; }
+
+/* MAIN LAYOUT */
+.faq-layout { max-width:var(--max); margin:0 auto; padding:72px 48px 100px; display:grid; grid-template-columns:220px 1fr; gap:56px; align-items:start; }
+
+/* SIDEBAR NAV */
+.sidebar { position:sticky; top:calc(var(--nav-h) + 24px); display:flex; flex-direction:column; gap:4px; }
+.sidebar-title { font-size:10px; font-weight:600; letter-spacing:.25em; color:var(--gray-700); text-transform:uppercase; margin-bottom:10px; padding-left:12px; }
+.cat-btn { font-family:var(--font-b); font-size:12px; font-weight:400; color:var(--gray-500); background:transparent; border:none; cursor:none; text-align:left; padding:9px 12px; border-radius:8px; display:flex; align-items:center; gap:10px; transition:background .25s, color .25s; line-height:1.3; }
+.cat-btn .cat-icon { font-size:14px; flex-shrink:0; }
+.cat-btn .cat-count { margin-left:auto; font-size:10px; font-weight:600; background:rgba(255,255,255,.05); padding:2px 7px; border-radius:100px; color:var(--gray-700); transition:background .25s,color .25s; }
+.cat-btn:hover { background:rgba(255,255,255,.04); color:var(--white); }
+.cat-btn.active { background:rgba(200,169,110,.08); color:var(--accent); }
+.cat-btn.active .cat-count { background:rgba(200,169,110,.15); color:var(--accent); }
+
+/* FAQ GROUPS */
+.faq-group { margin-bottom:56px; }
+.faq-group:last-child { margin-bottom:0; }
+.group-header { display:flex; align-items:center; gap:14px; margin-bottom:20px; padding-bottom:16px; border-bottom:1px solid var(--border); }
+.group-icon-box { width:38px; height:38px; border-radius:10px; background:rgba(200,169,110,.08); border:1px solid rgba(200,169,110,.2); display:flex; align-items:center; justify-content:center; font-size:17px; flex-shrink:0; }
+.group-title { font-family:var(--font-d); font-size:20px; font-weight:700; color:var(--white); letter-spacing:-.01em; }
+.group-desc { font-size:12px; color:var(--gray-700); font-weight:300; margin-top:2px; }
+.group-badge { margin-left:auto; font-size:10px; font-weight:600; letter-spacing:.1em; text-transform:uppercase; padding:4px 10px; background:rgba(200,169,110,.08); border:1px solid rgba(200,169,110,.2); border-radius:100px; color:var(--accent); flex-shrink:0; }
+
+/* ACCORDION */
+.acc-item { border-bottom:1px solid var(--border2); overflow:hidden; }
+.acc-item:first-child { border-top:1px solid var(--border2); }
+.acc-btn {
+  width:100%; background:transparent; border:none; cursor:none;
+  display:flex; align-items:center; gap:16px;
+  padding:18px 0; text-align:left;
+  transition:background .2s;
+}
+.acc-btn:hover { background:rgba(200,169,110,.025); padding-left:8px; padding-right:8px; margin:0 -8px; width:calc(100% + 16px); border-radius:8px; }
+.acc-num { font-family:var(--font-d); font-size:11px; font-weight:700; color:rgba(200,169,110,.25); width:28px; flex-shrink:0; text-align:right; transition:color .3s; }
+.acc-item.open .acc-num { color:var(--accent); }
+.acc-q { font-family:var(--font-b); font-size:14px; font-weight:400; color:var(--gray-100); flex:1; line-height:1.5; transition:color .3s; }
+.acc-item.open .acc-q { color:var(--white); }
+.acc-chevron { width:20px; height:20px; flex-shrink:0; color:var(--gray-700); transition:transform .35s cubic-bezier(.23,1,.32,1), color .3s; }
+.acc-item.open .acc-chevron { transform:rotate(180deg); color:var(--accent); }
+.acc-body { max-height:0; overflow:hidden; transition:max-height .4s cubic-bezier(.23,1,.32,1); }
+.acc-body-inner { padding:0 0 20px 44px; font-size:14px; font-weight:300; line-height:1.85; color:var(--gray-500); }
+.acc-body-inner strong { color:var(--gray-300); font-weight:500; }
+.acc-body-inner a { color:var(--accent); text-decoration:none; }
+.acc-body-inner a:hover { text-decoration:underline; }
+.acc-body-inner ul { margin:10px 0 0 20px; display:flex; flex-direction:column; gap:6px; }
+.acc-body-inner ul li { list-style:none; position:relative; padding-left:14px; }
+.acc-body-inner ul li::before { content:'–'; position:absolute; left:0; color:var(--accent); opacity:.5; }
+.acc-tag { display:inline-flex; align-items:center; gap:5px; font-size:10px; font-weight:600; letter-spacing:.12em; text-transform:uppercase; padding:3px 9px; background:rgba(200,169,110,.07); border:1px solid rgba(200,169,110,.18); border-radius:100px; color:var(--accent); margin-top:10px; }
+
+/* NO RESULTS */
+.no-results { display:none; text-align:center; padding:80px 20px; }
+.no-results.show { display:block; }
+.no-results-title { font-family:var(--font-d); font-size:22px; font-weight:700; color:var(--white); margin-bottom:10px; }
+.no-results-sub { font-size:14px; color:var(--gray-500); }
+
+/* FOOTER */
+.faq-footer { border-top:1px solid var(--border); max-width:var(--max); margin:0 auto; padding:40px 48px; display:flex; align-items:center; justify-content:space-between; }
+.footer-logo { font-family:var(--font-d); font-size:16px; font-weight:800; letter-spacing:.12em; text-transform:uppercase; }
+.footer-logo span { color:var(--accent); }
+.footer-copy { font-size:12px; color:var(--gray-700); }
+.footer-cta { font-size:12px; color:var(--gray-500); }
+.footer-cta a { color:var(--accent); text-decoration:none; }
+
+/* RESPONSIVE */
+@media(max-width:860px){
+  .faq-layout { grid-template-columns:1fr; } .sidebar { display:none; }
+}
+@media(max-width:640px){
+  nav { padding:0 20px; } .nav-links { display:none; }
+  .hero-inner,.faq-layout,.faq-footer { padding-left:20px; padding-right:20px; }
+  .acc-body-inner { padding-left:20px; }
+}
+</style>
+</head>
+<body>
+
+<div class="cur" id="cur"></div>
+<div class="curR" id="curR"></div>
+
+<!-- NAV -->
+<nav>
+  <a href="/" class="nav-logo" th:href="@{/}">NEX<span>VAULT</span></a>
+  <ul class="nav-links">
+    <li><a href="#" th:href="@{/}">Home</a></li>
+    <li><a href="#" th:href="@{/produtos}">Produtos</a></li>
+    <li><a href="#" th:href="@{/destaques}">Destaques</a></li>
+    <li><a href="#" th:href="@{/experiencias}">Experiências</a></li>
+    <li><a href="#" th:href="@{/sobre}">Sobre</a></li>
+    <li><a href="#" th:href="@{/faq}" style="color:var(--white)">FAQ</a></li>
+  </ul>
+  <a class="nav-login" th:href="@{/singin}">Login</a>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-bg"></div>
+  <div class="hero-grid"></div>
+  <div class="hero-inner">
+    <p class="hero-eyebrow fi">Central de Ajuda</p>
+    <h1 class="hero-title fi d1">Perguntas <em>Frequentes</em></h1>
+    <p class="hero-sub fi d2">Tudo o que você precisa saber sobre produtos, pedidos, suporte técnico, garantia e muito mais. Não encontrou? Fale conosco.</p>
+    <div class="search-wrap fi d3">
+      <input class="search-input" id="searchInput" type="text" placeholder="Buscar pergunta…" autocomplete="off" spellcheck="false">
+      <div class="search-icon">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+      </div>
+    </div>
+    <p class="search-count fi d4"><span id="visibleCount">100</span> perguntas disponíveis</p>
+  </div>
+</section>
+
+<!-- LAYOUT -->
+<div class="faq-layout">
+
+  <!-- SIDEBAR -->
+  <aside class="sidebar fi">
+    <div class="sidebar-title">Categorias</div>
+    <button class="cat-btn active" data-cat="all" onclick="filterCat(this,'all')">
+      <span class="cat-icon">☰</span> Todas as categorias <span class="cat-count">100</span>
+    </button>
+    <button class="cat-btn" data-cat="produtos" onclick="filterCat(this,'produtos')">
+      <span class="cat-icon">💾</span> Produtos <span class="cat-count">14</span>
+    </button>
+    <button class="cat-btn" data-cat="compra" onclick="filterCat(this,'compra')">
+      <span class="cat-icon">🛒</span> Compra &amp; Pagamento <span class="cat-count">13</span>
+    </button>
+    <button class="cat-btn" data-cat="entrega" onclick="filterCat(this,'entrega')">
+      <span class="cat-icon">📦</span> Entrega &amp; Frete <span class="cat-count">11</span>
+    </button>
+    <button class="cat-btn" data-cat="garantia" onclick="filterCat(this,'garantia')">
+      <span class="cat-icon">🛡️</span> Garantia &amp; Troca <span class="cat-count">12</span>
+    </button>
+    <button class="cat-btn" data-cat="tecnico" onclick="filterCat(this,'tecnico')">
+      <span class="cat-icon">⚙️</span> Suporte Técnico <span class="cat-count">16</span>
+    </button>
+    <button class="cat-btn" data-cat="conta" onclick="filterCat(this,'conta')">
+      <span class="cat-icon">👤</span> Conta &amp; Segurança <span class="cat-count">11</span>
+    </button>
+    <button class="cat-btn" data-cat="empresa" onclick="filterCat(this,'empresa')">
+      <span class="cat-icon">🏢</span> Empresa &amp; Política <span class="cat-count">12</span>
+    </button>
+    <button class="cat-btn" data-cat="plataforma" onclick="filterCat(this,'plataforma')">
+      <span class="cat-icon">🌐</span> Plataforma &amp; App <span class="cat-count">11</span>
+    </button>
+  </aside>
+
+  <!-- ACCORDION CONTENT -->
+  <main id="faqMain">
+
+    <!-- ═══════════════════════════ PRODUTOS ═══════════════════════════ -->
+    <div class="faq-group fi" data-cat="produtos" id="cat-produtos">
+      <div class="group-header">
+        <div class="group-icon-box">💾</div>
+        <div><div class="group-title">Produtos &amp; Especificações</div><div class="group-desc">Dúvidas sobre o catálogo, compatibilidade e tecnologia</div></div>
+        <span class="group-badge">14 perguntas</span>
+      </div>
+
+      <div class="acc-item" data-q="Qual a diferença entre SSD NVMe e SSD SATA?">
+        <button class="acc-btn" onclick="toggle(this)">
+          <span class="acc-num">01</span>
+          <span class="acc-q">Qual a diferença entre SSD NVMe e SSD SATA?</span>
+          <svg class="acc-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+        </button>
+        <div class="acc-body"><div class="acc-body-inner">
+          O SSD <strong>SATA III</strong> usa a interface legada e está limitado a ~560 MB/s de leitura. O SSD <strong>NVMe</strong> usa a interface PCIe, que na geração 5 (usada pelo NX-9 Ultra) atinge até <strong>14.000 MB/s</strong> de leitura. A diferença prática é enorme para workloads pesados como edição de vídeo 4K/8K, compilação de software e transferência de grandes backups. Para uso casual (documentos, navegação), ambos parecem igualmente rápidos no dia a dia.
+          <span class="acc-tag">Tecnologia</span>
+        </div></div>
+      </div>
+
+      <div class="acc-item" data-q="O SSD NexVault é compatível com PS5?">
+        <button class="acc-btn" onclick="toggle(this)">
+          <span class="acc-num">02</span>
+          <span class="acc-q">O SSD NexVault é compatível com PS5?</span>
+          <svg class="acc-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+        </button>
+        <div class="acc-body"><div class="acc-body-inner">
+          Sim! Os modelos <strong>NX-7 Pro</strong> e <strong>NX-9 Ultra</strong> são totalmente compatíveis com o slot de expansão M.2 do PS5. A Sony exige SSDs com no mínimo 5.500 MB/s — nossos modelos superam esse requisito com folga (NX-9 Ultra: 7.400 MB/s). Inclua o dissipador (acompanha os modelos Ultra) para manter a temperatura dentro do limite da console. Consulte nosso guia de instalação no PS5 na seção Experiências.
+          <span class="acc-tag">Compatibilidade</span>
+        </div></div>
+      </div>
+
+      <div class="acc-item" data-q="O que é PCIe 5.0 e preciso de uma placa-mãe específica?">
+        <button class="acc-btn" onclick="toggle(this)">
+          <span class="acc-num">03</span>
+          <span class="acc-q">O que é PCIe 5.0 e preciso de uma placa-mãe específica?</span>
+          <svg class="acc-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+        </button>
+        <div class="acc-body"><div class="acc-body-inner">
+          PCIe 5.0 é a 5ª geração da interface PCI Express, com largura de banda dobrada em relação ao Gen4. Para usar SSDs PCIe 5.0 na velocidade máxima, você precisa de uma placa-mãe com slot M.2 PCIe 5.0 (Intel Raptor Lake-S com Z790, AMD Ryzen 7000 com X670E ou superiores). <strong>Se instalar em uma placa Gen4 ou Gen3, o SSD funciona normalmente</strong> — em velocidades menores, sem danos ao produto.
+          <span class="acc-tag">PCIe 5.0</span>
+        </div></div>
+      </div>
+
+      <div class="acc-item" data-q="Qual a vida útil de um SSD NexVault?">
+        <button class="acc-btn" onclick="toggle(this)">
+          <span class="acc-num">04</span>
+          <span class="acc-q">Qual a vida útil de um SSD NexVault?</span>
+          <svg class="acc-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+        </button>
+        <div class="acc-body"><div class="acc-body-inner">
+          A durabilidade é medida em <strong>TBW (Terabytes Written)</strong> — a quantidade total de dados que o SSD pode gravar ao longo da vida. Nossos valores por capacidade no NX-9 Ultra:
+          <ul>
+            <li>512 GB → 300 TBW</li>
+            <li>1 TB → 700 TBW</li>
+            <li>2 TB → 1.400 TBW</li>
+            <li>4 TB → 2.800 TBW</li>
+          </ul>
+          Um usuário que escreve 50 GB/dia levaria aproximadamente <strong>76 anos</strong> para atingir o limite do modelo 2TB. Além do TBW, todos os modelos têm garantia de 5 anos.
+        </div></div>
+      </div>
+
+      <div class="acc-item" data-q="Meu SSD precisa de formatação antes de usar?">
+        <button class="acc-btn" onclick="toggle(this)">
+          <span class="acc-num">05</span>
+          <span class="acc-q">Meu SSD precisa de formatação antes de usar?</span>
+          <svg class="acc-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+        </button>
+        <div class="acc-body"><div class="acc-body-inner">
+          Depende do uso. Para <strong>Windows</strong>: SSDs novos aparecem como "não inicializados" no Gerenciamento de Disco e precisam de particionamento e formatação (NTFS ou exFAT). Para <strong>macOS</strong>: use o Utilitário de Disco para formatar em APFS ou exFAT. Para PS5: a console formata automaticamente ao detectar o SSD. Discos externos da linha NX-Drive já vêm formatados em exFAT, prontos para uso imediato em Windows e Mac.
+        </div></div>
+      </div>
+
+      <div class="acc-item" data-q="Posso usar o SSD como disco de boot (sistema operacional)?">
+        <button class="acc-btn" onclick="toggle(this)">
+          <span class="acc-num">06</span>
+          <span class="acc-q">Posso usar o SSD como disco de boot?</span>
+          <svg class="acc-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+        </button>
+        <div class="acc-body"><div class="acc-body-inner">
+          Sim, absolutamente. Todos os SSDs M.2 da NexVault suportam boot via UEFI. Para instalar o Windows, use a Ferramenta de Criação de Mídia da Microsoft. Para migrar um sistema existente sem reinstalar, recomendamos o software <strong>Macrium Reflect</strong> (gratuito) ou o <strong>Samsung Data Migration</strong> (compatível com qualquer SSD). Verifique se o modo SATA no BIOS está como AHCI ou NVMe, não IDE.
+        </div></div>
+      </div>
+
+      <div class="acc-item" data-q="Qual a diferença entre NX-Drive e NX-Ultra Flash?">
+        <button class="acc-btn" onclick="toggle(this)">
+          <span class="acc-num">07</span>
+          <span class="acc-q">Qual a diferença entre NX-Drive e NX-Ultra Flash?</span>
+          <svg class="acc-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+        </button>
+        <div class="acc-body"><div class="acc-body-inner">
+          O <strong>NX-Drive</strong> é um SSD portátil externo com interface USB-C/USB 3.2 Gen2, ideal para backups e transporte de grandes volumes (até 4TB, velocidade ~1.000 MB/s). O <strong>NX-Ultra Flash</strong> é um pen drive de alta capacidade (até 1TB) usando NAND flash com controlador USB 3.2 Gen2x2 (~1.050 MB/s). O NX-Drive é mais robusto (certificação IP67 na versão Rugged), enquanto o NX-Ultra Flash é mais compacto para uso cotidiano.
+          <span class="acc-tag">Portátil</span>
+        </div></div>
+      </div>
+
+      <div class="acc-item" data-q="Os produtos NexVault têm DRAM cache?">
+        <button class="acc-btn" onclick="toggle(this)">
+          <span class="acc-num">08</span>
+          <span class="acc-q">Os produtos NexVault têm DRAM cache?</span>
+          <svg class="acc-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+        </button>
+        <div class="acc-body"><div class="acc-body-inner">
+          Todos os modelos das linhas <strong>NX-7 Pro</strong> e <strong>NX-9 Ultra</strong> possuem DRAM cache dedicada (LPDDR4X), o que melhora significativamente a performance de operações aleatórias 4K e evita quedas de velocidade em escritas longas. Os modelos da linha <strong>NX-5 Core</strong> usam HMB (Host Memory Buffer), que é uma solução sem DRAM dedicada — adequada para uso doméstico, mas inferior em workloads profissionais intensos.
+        </div></div>
+      </div>
+
+      <div class="acc-item" data-q="O que é o cartão NX-CFexpress Type B e quando devo usá-lo?">
+        <button class="acc-btn" onclick="toggle(this)">
+          <span class="acc-num">09</span>
+          <span class="acc-q">O que é o NX-CFexpress Type B e quando devo usá-lo?</span>
+          <svg class="acc-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+        </button>
+        <div class="acc-body"><div class="acc-body-inner">
+          O CFexpress Type B é o padrão de cartão de memória mais rápido do mercado (até <strong>1.700 MB/s</strong> de leitura), utilizado em câmeras de alto desempenho como Canon EOS R5, Nikon Z9, Sony a1 e RED KOMODO. É a escolha certa para gravação de vídeo em RAW 8K, bursts de alta velocidade (30fps+) e fotografia de esportes. Não é compatível com câmeras que usam CFexpress Type A ou cartões SD — verifique o slot da sua câmera antes de comprar.
+          <span class="acc-tag">Fotografia</span>
+        </div></div>
+      </div>
+
+      <div class="acc-item" data-q="Os hubs NX-Hub funcionam com MacBook?">
+        <button class="acc-btn" onclick="toggle(this)">
+          <span class="acc-num">10</span>
+          <span class="acc-q">Os hubs NX-Hub funcionam com MacBook?</span>
+          <svg class="acc-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+        </button>
+        <div class="acc-body"><div class="acc-body-inner">
+          Sim. O <strong>NX-TB4 Dock Ultra</strong> possui certificação Thunderbolt 4 da Intel, garantindo compatibilidade plena com MacBook Pro, MacBook Air e iMac com chip M1/M2/M3/M4. Suporta até dois monitores 4K@60Hz simultâneos, carregamento de 96W pelo cabo TB4, USB-A 3.2, Ethernet 2.5Gbps e leitor de cartão SD UHS-II. Não é necessário instalar driver em nenhum SO.
+        </div></div>
+      </div>
+
+      <div class="acc-item" data-q="Qual capacidade de SSD devo escolher?">
+        <button class="acc-btn" onclick="toggle(this)">
+          <span class="acc-num">11</span>
+          <span class="acc-q">Qual capacidade de SSD devo escolher?</span>
+          <svg class="acc-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+        </button>
+        <div class="acc-body"><div class="acc-body-inner">
+          Recomendamos por perfil de uso:
+          <ul>
+            <li><strong>512 GB</strong> — só para sistema + apps básicos. Ideal como upgrade de notebook antigo.</li>
+            <li><strong>1 TB</strong> — sistema + jogos + trabalho diário. Boa relação custo/benefício para a maioria.</li>
+            <li><strong>2 TB</strong> — criadores de conteúdo, fotógrafos, desenvolvedores com muitos projetos.</li>
+            <li><strong>4 TB</strong> — estúdios, servidores de arquivos, acervo de vídeos em RAW.</li>
+          </ul>
+          Evite comprar 512 GB para ser "disco de boot + tudo mais" — você vai encher em menos de 6 meses.
+        </div></div>
+      </div>
+
+      <div class="acc-item" data-q="O que é o formato M.2 2280?">
+        <button class="acc-btn" onclick="toggle(this)">
+          <span class="acc-num">12</span>
+          <span class="acc-q">O que significa o formato M.2 2280?</span>
+          <svg class="acc-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+        </button>
+        <div class="acc-body"><div class="acc-body-inner">
+          M.2 é o tipo de conector/slot. O número <strong>2280</strong> indica as dimensões físicas: 22mm de largura × 80mm de comprimento. Este é o formato mais comum em desktops e notebooks. Antes de comprar, verifique o tamanho suportado pela sua placa-mãe ou notebook — alguns suportam apenas 2242 ou 2260. Todos os SSDs NexVault M.2 usam o formato 2280, exceto indicado.
+          <span class="acc-tag">Hardware</span>
+        </div></div>
+      </div>
+
+      <div class="acc-item" data-q="Posso usar dois SSDs NexVault em RAID?">
+        <button class="acc-btn" onclick="toggle(this)">
+          <span class="acc-num">13</span>
+          <span class="acc-q">Posso usar dois SSDs NexVault em RAID?</span>
+          <svg class="acc-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+        </button>
+        <div class="acc-body"><div class="acc-body-inner">
+          Sim, os SSDs NexVault são totalmente compatíveis com RAID via software (Windows Storage Spaces, mdadm no Linux) e RAID por hardware (Intel VMD, AMD RAID). Para RAID 0 (desempenho), dois NX-9 Ultra atingem >14 GB/s em leitura sequencial. Para RAID 1 (espelho/segurança), ideal para dados críticos. Lembre-se: RAID não substitui backup — um incêndio ou falha de controlador pode derrubar ambos os discos simultaneamente.
+        </div></div>
+      </div>
+
+      <div class="acc-item" data-q="Os cabos NexVault têm limitação de comprimento?">
+        <button class="acc-btn" onclick="toggle(this)">
+          <span class="acc-num">14</span>
+          <span class="acc-q">Os cabos NX-Cable têm limitação de comprimento para manter a velocidade?</span>
+          <svg class="acc-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+        </button>
+        <div class="acc-body"><div class="acc-body-inner">
+          Para <strong>Thunderbolt 4 passivo</strong>: comprimento máximo certificado é <strong>0,8m</strong>. Para 1m passivo (NX-TB4 Pro 1m), a especificação Intel ainda é cumprida. Acima de 1m é necessário cabo ativo (com chip de repetição), como o NX-TB4 Active 2m. Para <strong>USB 3.2 Gen2</strong>: até 1m sem perda. Para <strong>USB-C 5Gbps</strong>: até 2m. Comprimentos acima do indicado podem causar quedas de velocidade ou desconexões intermitentes.
+        </div></div>
+      </div>
+
+    </div><!-- /produtos -->
+
+    <!-- ═══════════════════════════ COMPRA & PAGAMENTO ═══════════════════════════ -->
+    <div class="faq-group fi d1" data-cat="compra" id="cat-compra">
+      <div class="group-header">
+        <div class="group-icon-box">🛒</div>
+        <div><div class="group-title">Compra &amp; Pagamento</div><div class="group-desc">Formas de pagamento, parcelamento e cupons</div></div>
+        <span class="group-badge">13 perguntas</span>
+      </div>
+
+      <div class="acc-item" data-q="Quais formas de pagamento são aceitas?">
+        <button class="acc-btn" onclick="toggle(this)">
+          <span class="acc-num">15</span>
+          <span class="acc-q">Quais formas de pagamento são aceitas?</span>
+          <svg class="acc-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+        </button>
+        <div class="acc-body"><div class="acc-body-inner">
+          Aceitamos: <strong>PIX</strong> (confirmação instantânea), <strong>Boleto bancário</strong> (compensação em 1–2 dias úteis), <strong>Cartão de crédito</strong> (Visa, Mastercard, Elo, American Express, Hipercard) à vista ou em até 12x, e <strong>Cartão de débito</strong> das principais bandeiras. Pagamentos com PIX recebem <strong>5% de desconto</strong> automático no checkout.
+        </div></div>
+      </div>
+
+      <div class="acc-item" data-q="Em quantas vezes posso parcelar?">
+        <button class="acc-btn" onclick="toggle(this)">
+          <span class="acc-num">16</span>
+          <span class="acc-q">Em quantas vezes posso parcelar?</span>
+          <svg class="acc-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+        </button>
+        <div class="acc-body"><div class="acc-body-inner">
+          Parcelamos em até <strong>12x sem juros</strong> nos cartões de crédito para compras acima de R$150. Abaixo deste valor, o parcelamento máximo é 6x. Para compras acima de R$2.000, oferecemos também parcelamento em 18x com juros pelo banco emissor do cartão. O valor mínimo da parcela é R$20.
+        </div></div>
+      </div>
+
+      <div class="acc-item" data-q="Como funciona o desconto do PIX?">
+        <button class="acc-btn" onclick="toggle(this)">
+          <span class="acc-num">17</span>
+          <span class="acc-q">Como funciona o desconto de 5% no PIX?</span>
+          <svg class="acc-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+        </button>
+        <div class="acc-body"><div class="acc-body-inner">
+          O desconto de <strong>5% para pagamento via PIX</strong> é aplicado automaticamente no resumo do pedido ao selecionar PIX como forma de pagamento. Não é necessário cupom. O desconto incide sobre o subtotal dos produtos, antes do frete. O QR code expira em 30 minutos — após esse prazo, um novo código é gerado automaticamente.
+        </div></div>
+      </div>
+
+      <div class="acc-item" data-q="Como uso um cupom de desconto?">
+        <button class="acc-btn" onclick="toggle(this)">
+          <span class="acc-num">18</span>
+          <span class="acc-q">Como aplico um cupom de desconto?</span>
+          <svg class="acc-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+        </button>
+        <div class="acc-body"><div class="acc-body-inner">
+          Na página de checkout, localize o campo <strong>"Cupom de desconto"</strong> abaixo do resumo do pedido. Digite o código exatamente como recebido (respeitando maiúsculas) e clique em "Aplicar". O desconto será calculado e exibido antes da confirmação. Cupons são de uso único por CPF, não são cumulativos entre si, mas podem ser combinados com o desconto PIX.
+        </div></div>
+      </div>
+
+      <div class="acc-item" data-q="O site é seguro para inserir dados do cartão?">
+        <button class="acc-btn" onclick="toggle(this)">
+          <span class="acc-num">19</span>
+          <span class="acc-q">O site é seguro para inserir dados do cartão?</span>
+          <svg class="acc-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+        </button>
+        <div class="acc-body"><div class="acc-body-inner">
+          Sim. A NexVault usa <strong>certificado SSL/TLS 256-bit</strong> em toda a plataforma (verifique o cadeado verde na barra de endereço). Os dados do cartão são processados via gateway certificado <strong>PCI DSS Nível 1</strong> — o padrão mais alto de segurança de pagamentos. A NexVault nunca armazena o número completo do cartão em seus servidores.
+          <span class="acc-tag">Segurança</span>
+        </div></div>
+      </div>
+
+      <div class="acc-item" data-q="Posso comprar para CNPJ e obter nota fiscal?">
+        <button class="acc-btn" onclick="toggle(this)">
+          <span class="acc-num">20</span>
+          <span class="acc-q">Posso comprar para CNPJ com nota fiscal?</span>
+          <svg class="acc-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+        </button>
+        <div class="acc-body"><div class="acc-body-inner">
+          Sim. No cadastro ou no checkout, selecione "Compra para empresa" e informe o CNPJ, razão social e inscrição estadual (se aplicável). A Nota Fiscal Eletrônica (NF-e) é emitida em até 24 horas úteis após a confirmação do pagamento e enviada para o e-mail do cadastro. Para compras corporativas com volume acima de 10 unidades, contate nosso time B2B em <a href="#">b2b@nexvault.com.br</a> para condições especiais.
+        </div></div>
+      </div>
+
+      <div class="acc-item" data-q="Quanto tempo demora a confirmação do boleto?">
+        <button class="acc-btn" onclick="toggle(this)">
+          <span class="acc-num">21</span>
+          <span class="acc-q">Quanto tempo demora a confirmação do boleto?</span>
+          <svg class="acc-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+        </button>
+        <div class="acc-body"><div class="acc-body-inner">
+          O boleto bancário tem compensação em <strong>1 a 2 dias úteis</strong> após o pagamento. Boletos pagos em fins de semana ou feriados compensam no próximo dia útil. O pedido só entra em separação após a confirmação — o prazo de entrega começa a contar a partir desse momento. O boleto vence em <strong>3 dias corridos</strong> — após o vencimento, ele precisa ser regerado no painel do pedido.
+        </div></div>
+      </div>
+
+      <div class="acc-item" data-q="Posso alterar o endereço de cobrança após o pedido?">
+        <button class="acc-btn" onclick="toggle(this)">
+          <span class="acc-num">22</span>
+          <span class="acc-q">Posso alterar o endereço de cobrança após fechar o pedido?</span>
+          <svg class="acc-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+        </button>
+        <div class="acc-body"><div class="acc-body-inner">
+          O endereço de cobrança (para fatura do cartão) não afeta a entrega e não pode ser alterado após a confirmação do pagamento, pois está vinculado à transação processada pelo gateway. O endereço de <strong>entrega</strong> pode ser alterado via chat ou e-mail, desde que o pedido ainda não tenha sido postado. Após postagem, não é possível alterar o destino.
+        </div></div>
+      </div>
+
+      <div class="acc-item" data-q="Posso cancelar um pedido logo após a compra?">
+        <button class="acc-btn" onclick="toggle(this)">
+          <span class="acc-num">23</span>
+          <span class="acc-q">Posso cancelar o pedido logo após fazer a compra?</span>
+          <svg class="acc-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+        </button>
+        <div class="acc-body"><div class="acc-body-inner">
+          Sim, é possível cancelar gratuitamente em até <strong>2 horas após a confirmação do pagamento</strong>, desde que o pedido ainda não tenha entrado em separação. Acesse "Meus Pedidos" → "Solicitar Cancelamento". Após esse prazo, o pedido pode já estar em separação ou postado, sendo necessário iniciar um processo de devolução após o recebimento. O reembolso é processado em 3–7 dias úteis.
+        </div></div>
+      </div>
+
+      <div class="acc-item" data-q="Existe programa de fidelidade ou pontos?">
+        <button class="acc-btn" onclick="toggle(this)">
+          <span class="acc-num">24</span>
+          <span class="acc-q">Existe programa de fidelidade ou pontos?</span>
+          <svg class="acc-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+        </button>
+        <div class="acc-body"><div class="acc-body-inner">
+          Sim! O programa <strong>NexVault Vault Points</strong> acumula 1 ponto a cada R$1 gasto. Os pontos podem ser usados como desconto em futuras compras (100 pontos = R$5), ou trocados por produtos em promoções exclusivas para membros. Clientes com mais de R$2.000 acumulados na plataforma sobem para o tier <strong>Gold</strong>, com frete grátis em todos os pedidos e acesso antecipado a lançamentos.
+          <span class="acc-tag">Fidelidade</span>
+        </div></div>
+      </div>
+
+      <div class="acc-item" data-q="Há desconto para estudantes ou professores?">
+        <button class="acc-btn" onclick="toggle(this)">
+          <span class="acc-num">25</span>
+          <span class="acc-q">Há desconto para estudantes ou professores?</span>
+          <svg class="acc-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+        </button>
+        <div class="acc-body"><div class="acc-body-inner">
+          Sim, o programa <strong>NexVault EDU</strong> oferece <strong>12% de desconto adicional</strong> para estudantes e professores mediante verificação de vínculo institucional via e-mail acadêmico (.edu.br ou .edu) ou envio de comprovante de matrícula/vínculo. A verificação é feita em até 24 horas e o desconto é válido por 12 meses (renovável). Acesse "Conta → Programa EDU" para solicitar.
+        </div></div>
+      </div>
+
+      <div class="acc-item" data-q="É possível comprar como presente com embalagem especial?">
+        <button class="acc-btn" onclick="toggle(this)">
+          <span class="acc-num">26</span>
+          <span class="acc-q">Posso comprar como presente com embalagem especial?</span>
+          <svg class="acc-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+        </button>
+        <div class="acc-body"><div class="acc-body-inner">
+          Sim! No checkout, marque a opção <strong>"É um presente"</strong> para adicionar embalagem especial (caixa preta com lacre dourado NexVault + cartão personalizado escrito à mão). O serviço tem custo adicional de R$18,90. A nota fiscal não acompanha a embalagem do produto (enviada somente por e-mail), para não "estragar a surpresa". Disponível para todos os produtos exceto mídias ópticas (CD/DVD/Blu-ray).
+        </div></div>
+      </div>
+
+      <div class="acc-item" data-q="O preço pode mudar após eu adicionar ao carrinho?">
+        <button class="acc-btn" onclick="toggle(this)">
+          <span class="acc-num">27</span>
+          <span class="acc-q">O preço pode mudar depois de eu adicionar ao carrinho?</span>
+          <svg class="acc-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+        </button>
+        <div class="acc-body"><div class="acc-body-inner">
+          Sim. O preço exibido no carrinho é atualizado em tempo real com o preço atual do produto. <strong>O preço só é "travado" no momento em que o pagamento é confirmado</strong>. Se um produto estiver em promoção relâmpago e você demorar para finalizar, o preço pode voltar ao normal antes da confirmação. Para garantir o preço de uma promoção, conclua o checkout durante o período vigente da oferta.
+        </div></div>
+      </div>
+
+    </div><!-- /compra -->
+
+    <!-- ═══════════════════════════ ENTREGA ═══════════════════════════ -->
+    <div class="faq-group fi d2" data-cat="entrega" id="cat-entrega">
+      <div class="group-header">
+        <div class="group-icon-box">📦</div>
+        <div><div class="group-title">Entrega &amp; Frete</div><div class="group-desc">Prazos, transportadoras e rastreamento</div></div>
+        <span class="group-badge">11 perguntas</span>
+      </div>
+
+      <div class="acc-item" data-q="Qual o prazo de entrega?">
+        <button class="acc-btn" onclick="toggle(this)">
+          <span class="acc-num">28</span>
+          <span class="acc-q">Qual o prazo de entrega para todo o Brasil?</span>
+          <svg class="acc-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+        </button>
+        <div class="acc-body"><div class="acc-body-inner">
+          Os prazos estimados após a confirmação do pagamento:
+          <ul>
+            <li><strong>Capitais do CO, SE e SP</strong>: 1–3 dias úteis</li>
+            <li><strong>Sul e restante do Sudeste</strong>: 2–5 dias úteis</li>
+            <li><strong>Norte e Nordeste</strong>: 4–8 dias úteis</li>
+            <li><strong>Zonas rurais e ilhas</strong>: até 12 dias úteis</li>
+          </ul>
+          Prazo exato é calculado no checkout pelo CEP de destino. Para Brasília (DF), onde ficamos, a entrega é frequentemente no dia seguinte.
+        </div></div>
+      </div>
+
+      <div class="acc-item" data-q="Como rastrear meu pedido?">
+        <button class="acc-btn" onclick="toggle(this)">
+          <span class="acc-num">29</span>
+          <span class="acc-q">Como rastrear meu pedido?</span>
+          <svg class="acc-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+        </button>
+        <div class="acc-body"><div class="acc-body-inner">
+          Após a postagem, você recebe um e-mail com o <strong>código de rastreamento</strong> e link direto para o site dos Correios ou da transportadora parceira. Também é possível rastrear em "Meus Pedidos → Ver Rastreamento" no painel da sua conta. O código pode levar até <strong>24 horas</strong> após a postagem para aparecer no sistema da transportadora.
+        </div></div>
+      </div>
+
+      <div class="acc-item" data-q="Entregam em caixas postais ou APO/FPO?">
+        <button class="acc-btn" onclick="toggle(this)">
+          <span class="acc-num">30</span>
+          <span class="acc-q">Entregam em caixas postais?</span>
+          <svg class="acc-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+        </button>
+        <div class="acc-body"><div class="acc-body-inner">
+          Entregamos em caixas postais dos Correios (formato "Caixa Postal XXXXX") para itens pequenos (pen drives, cartões SD, mídias). Para produtos maiores como SSDs internos e hubs, a entrega exige endereço completo com número e complemento. Não realizamos entregas internacionais por enquanto — apenas território nacional.
+        </div></div>
+      </div>
+
+      <div class="acc-item" data-q="Qual é a política de frete grátis?">
+        <button class="acc-btn" onclick="toggle(this)">
+          <span class="acc-num">31</span>
+          <span class="acc-q">Quando o frete é gratuito?</span>
+          <svg class="acc-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+        </button>
+        <div class="acc-body"><div class="acc-body-inner">
+          Frete grátis (modalidade PAC) para pedidos acima de <strong>R$299</strong> com destino a todas as regiões do Brasil. Acima de <strong>R$599</strong>, o frete grátis se estende também ao SEDEX. Membros do tier <strong>Gold</strong> no programa de fidelidade têm frete grátis em todos os pedidos, sem valor mínimo.
+        </div></div>
+      </div>
+
+      <div class="acc-item" data-q="O que fazer se o produto chegou danificado?">
+        <button class="acc-btn" onclick="toggle(this)">
+          <span class="acc-num">32</span>
+          <span class="acc-q">O que fazer se o produto chegou danificado?</span>
+          <svg class="acc-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+        </button>
+        <div class="acc-body"><div class="acc-body-inner">
+          <strong>Fotografe a embalagem e o produto antes de abrir completamente</strong> e contate nosso suporte em até 7 dias corridos. Nos responsabilizamos por danos ocorridos no transporte. O processo: 1) Você nos envia fotos; 2) Emitimos uma coleta gratuita para devolução; 3) Enviamos um produto novo em até 3 dias úteis após a coleta. Nunca recuse a entrega sem fotografar — isso dificulta o processo de ressarcimento.
+          <span class="acc-tag">Urgente</span>
+        </div></div>
+      </div>
+
+      <div class="acc-item" data-q="Posso retirar na loja física?">
+        <button class="acc-btn" onclick="toggle(this)">
+          <span class="acc-num">33</span>
+          <span class="acc-q">Posso retirar na loja ou no centro de distribuição?</span>
+          <svg class="acc-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+        </button>
+        <div class="acc-body"><div class="acc-body-inner">
+          Sim! Oferecemos <strong>Retirada em Loja</strong> no nosso CD em Brasília-DF (Setor de Indústria, endereço completo disponível no checkout). Escolha "Retirar na Loja" no checkout — sem custo de frete. O produto fica disponível para retirada em até <strong>2 horas úteis</strong> após confirmação do pagamento. Traga o CPF do cadastro e um documento com foto. Horário: seg–sex 9h–18h, sáb 9h–13h.
+        </div></div>
+      </div>
+
+      <div class="acc-item" data-q="Meu pedido está parado no mesmo status há dias. O que fazer?">
+        <button class="acc-btn" onclick="toggle(this)">
+          <span class="acc-num">34</span>
+          <span class="acc-q">Meu pedido está parado no mesmo status há dias. O que fazer?</span>
+          <svg class="acc-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+        </button>
+        <div class="acc-body"><div class="acc-body-inner">
+          Verifique primeiro se o pagamento foi confirmado (boleto pode levar 2 dias úteis). Se o status está "em separação" há mais de 2 dias úteis, ou "postado" há mais de 15 dias sem movimento, entre em contato pelo chat ou e-mail com o número do pedido. Investigamos junto à transportadora e, se o prazo for extrapolado sem justificativa, reenviamos o produto gratuitamente ou efetuamos o reembolso total.
+        </div></div>
+      </div>
+
+      <div class="acc-item" data-q="Fazem entrega expressa no mesmo dia?">
+        <button class="acc-btn" onclick="toggle(this)">
+          <span class="acc-num">35</span>
+          <span class="acc-q">Fazem entrega expressa no mesmo dia?</span>
+          <svg class="acc-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+        </button>
+        <div class="acc-body"><div class="acc-body-inner">
+          Para clientes em <strong>Brasília-DF</strong>, oferecemos entrega <strong>same-day</strong> para pedidos pagos até as 13h em dias úteis, via mototransporte parceiro. Custo: R$24,90 independente do peso. Para outras capitais, o SEDEX em programação de chegada no dia seguinte está disponível (dependência do horário de corte dos Correios em cada cidade — geralmente 15h).
+        </div></div>
+      </div>
+
+      <div class="acc-item" data-q="Como funciona a embalagem dos produtos?">
+        <button class="acc-btn" onclick="toggle(this)">
+          <span class="acc-num">36</span>
+          <span class="acc-q">Como os produtos são embalados para envio?</span>
+          <svg class="acc-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+        </button>
+        <div class="acc-body"><div class="acc-body-inner">
+          Todos os produtos são embalados com <strong>caixa de papelão reforçada + espuma anti-estática personalizada</strong>. SSDs M.2 e cartões de memória usam embalagem anti-estática adicional (saco prateado selado). O lacre inviolável garante que qualquer violação antes da sua abertura seja detectável. A embalagem externa não identifica o conteúdo por segurança contra furtos no transporte.
+        </div></div>
+      </div>
+
+      <div class="acc-item" data-q="O frete é calculado por peso ou volume?">
+        <button class="acc-btn" onclick="toggle(this)">
+          <span class="acc-num">37</span>
+          <span class="acc-q">Como o valor do frete é calculado?</span>
+          <svg class="acc-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+        </button>
+        <div class="acc-body"><div class="acc-body-inner">
+          O frete é calculado pelo <strong>peso cúbico</strong> (o maior entre peso real e dimensional) conforme tabela dos Correios e transportadoras parceiras, considerando o CEP de destino. A cotação é feita em tempo real no checkout — você pode comparar as opções disponíveis (PAC, SEDEX, transportadora particular) antes de finalizar. Para itens pequenos como pen drives, o frete pode ser R$0 dependendo da promoção vigente.
+        </div></div>
+      </div>
+
+      <div class="acc-item" data-q="Vocês entregam para zonas rurais ou cidades pequenas?">
+        <button class="acc-btn" onclick="toggle(this)">
+          <span class="acc-num">38</span>
+          <span class="acc-q">Entregam para zonas rurais e cidades pequenas?</span>
+          <svg class="acc-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+        </button>
+        <div class="acc-body"><div class="acc-body-inner">
+          Entregamos para todos os CEPs atendidos pelos Correios no Brasil. Em áreas não atendidas por transportadoras particulares, enviamos exclusivamente via Correios (PAC ou SEDEX). Para localidades com restrição de entrega domiciliar, a entrega é realizada na agência dos Correios mais próxima, mediante aviso de chegada. Digite seu CEP no checkout para verificar disponibilidade e prazos.
+        </div></div>
+      </div>
+
+    </div><!-- /entrega -->
+
+    <!-- ═══════════════════════════ GARANTIA ═══════════════════════════ -->
+    <div class="faq-group fi d3" data-cat="garantia" id="cat-garantia">
+      <div class="group-header">
+        <div class="group-icon-box">🛡️</div>
+        <div><div class="group-title">Garantia &amp; Trocas</div><div class="group-desc">Políticas de devolução, defeitos e RMA</div></div>
+        <span class="group-badge">12 perguntas</span>
+      </div>
+
+      <div class="acc-item" data-q="Qual é o prazo de garantia dos produtos NexVault?">
+        <button class="acc-btn" onclick="toggle(this)">
+          <span class="acc-num">39</span>
+          <span class="acc-q">Qual é o prazo de garantia dos produtos NexVault?</span>
+          <svg class="acc-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+        </button>
+        <div class="acc-body"><div class="acc-body-inner">
+          A garantia varia por linha de produto:
+          <ul>
+            <li><strong>SSDs NX-9 Ultra e NX-7 Pro</strong>: 5 anos</li>
+            <li><strong>SSDs NX-5 Core</strong>: 3 anos</li>
+            <li><strong>Discos externos NX-Drive</strong>: 3 anos</li>
+            <li><strong>Pen drives NX-Ultra Flash</strong>: 2 anos</li>
+            <li><strong>Cartões de memória</strong>: 2 anos</li>
+            <li><strong>Hubs e cabos</strong>: 2 anos</li>
+            <li><strong>Mídias ópticas (CD/DVD/Blu-ray)</strong>: sem garantia de fabricação (item consumível)</li>
+          </ul>
+          Todos cobertos adicionalmente pelo <strong>Código de Defesa do Consumidor</strong> (90 dias para produtos duráveis).
+        </div></div>
+      </div>
+
+      <div class="acc-item" data-q="Como acionar a garantia?">
+        <button class="acc-btn" onclick="toggle(this)">
+          <span class="acc-num">40</span>
+          <span class="acc-q">Como acionar a garantia de um produto defeituoso?</span>
+          <svg class="acc-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+        </button>
+        <div class="acc-body"><div class="acc-body-inner">
+          1. Acesse "Meus Pedidos" → selecione o pedido → "Abrir RMA (Garantia)"<br>
+          2. Descreva o defeito e anexe evidências (fotos ou vídeo curto)<br>
+          3. Nossa equipe técnica analisa em até <strong>48 horas úteis</strong><br>
+          4. Se aprovado, emitimos etiqueta de postagem gratuita<br>
+          5. Após recebimento no CD: diagnóstico em 3 dias úteis → troca ou reparo → reenvio em até 5 dias úteis<br><br>
+          Para SSDs que falharam com dados, recomendamos não tentar formatar — envie sem alterações para maximizar chances de recuperação gratuita pelo nosso laboratório.
+          <span class="acc-tag">RMA</span>
+        </div></div>
+      </div>
+
+      <div class="acc-item" data-q="Posso devolver um produto que não gostei?">
+        <button class="acc-btn" onclick="toggle(this)">
+          <span class="acc-num">41</span>
+          <span class="acc-q">Posso devolver um produto que não gostei (arrependimento)?</span>
+          <svg class="acc-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+        </button>
+        <div class="acc-body"><div class="acc-body-inner">
+          Sim. O Código de Defesa do Consumidor garante <strong>7 dias corridos</strong> de prazo para desistência de compras pela internet, a partir do recebimento. Devolvemos 100% do valor pago (produto + frete original) sem questionamentos, desde que o produto esteja <strong>sem uso, em embalagem original com lacre intacto</strong>. O custo do frete de devolução é por conta da NexVault neste prazo. Após 7 dias, somente para defeitos cobertos por garantia.
+        </div></div>
+      </div>
+
+      <div class="acc-item" data-q="A garantia cobre dano físico por acidente?">
+        <button class="acc-btn" onclick="toggle(this)">
+          <span class="acc-num">42</span>
+          <span class="acc-q">A garantia cobre dano físico por acidente ou queda?</span>
+          <svg class="acc-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+        </button>
+        <div class="acc-body"><div class="acc-body-inner">
+          A garantia padrão <strong>NÃO cobre</strong> danos causados por: queda, impacto, líquidos (exceto linha Rugged com IP67), tensão elétrica fora da especificação (surtos/curtos), modificações não autorizadas, e desgaste normal por uso acima do TBW especificado. Para esses casos, oferecemos orçamento de reparo com custo. O <strong>NX-Drive Rugged</strong> é a exceção: cobre danos por imersão acidental em até 1 metro por 30 minutos.
+        </div></div>
+      </div>
+
+      <div class="acc-item" data-q="O que é a garantia estendida NexVault Plus?">
+        <button class="acc-btn" onclick="toggle(this)">
+          <span class="acc-num">43</span>
+          <span class="acc-q">O que é a NexVault Plus — garantia estendida?</span>
+          <svg class="acc-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+        </button>
+        <div class="acc-body"><div class="acc-body-inner">
+          A <strong>NexVault Plus</strong> é um plano de proteção opcional (adquirido no checkout ou em até 30 dias após a compra) que adiciona:
+          <ul>
+            <li>+2 anos de garantia sobre a garantia padrão</li>
+            <li>Cobertura para danos acidentais (1 troca por sinistro)</li>
+            <li>Recuperação de dados gratuita em laboratório (até 500GB)</li>
+            <li>Atendimento prioritário com SLA de 24h</li>
+          </ul>
+          Preço: a partir de R$49,90/produto. Veja detalhes completos na página do produto.
+        </div></div>
+      </div>
+
+      <div class="acc-item" data-q="Posso recuperar dados de um SSD com defeito?">
+        <button class="acc-btn" onclick="toggle(this)">
+          <span class="acc-num">44</span>
+          <span class="acc-q">Posso recuperar dados de um SSD com defeito?</span>
+          <svg class="acc-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+        </button>
+        <div class="acc-body"><div class="acc-body-inner">
+          Oferecemos serviço de <strong>recuperação de dados</strong> para produtos NexVault em garantia (incluso gratuitamente). Para falhas lógicas (firmware corrompido, tabela de partição perdida), a taxa de sucesso é alta (>85%). Para falhas físicas graves (chip NAND danificado), a recuperação pode não ser possível. <strong>Nunca tente recuperar dados usando formatação ou softwares de recuperação em SSDs NVMe com falha física</strong> — isso pode sobrescrever dados recuperáveis.
+        </div></div>
+      </div>
+
+      <div class="acc-item" data-q="Quanto tempo demora o processo de troca por garantia?">
+        <button class="acc-btn" onclick="toggle(this)">
+          <span class="acc-num">45</span>
+          <span class="acc-q">Quanto tempo leva o processo de troca por garantia do início ao fim?</span>
+          <svg class="acc-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+        </button>
+        <div class="acc-body"><div class="acc-body-inner">
+          Tempo estimado total:<br>
+          Abertura do RMA: 1 dia → Análise: 2 dias úteis → Aprovação + emissão da etiqueta: 1 dia → Prazo de postagem pelo cliente: até 5 dias → Recebimento no CD: depende do frete → Diagnóstico: 3 dias úteis → Envio do novo produto: 1 dia → Entrega ao cliente: 1–8 dias úteis.<br><br>
+          Total aproximado: <strong>15–25 dias corridos</strong> do início ao recebimento. Para o plano Plus, o processo é acelerado para ~10 dias com envio imediato após diagnóstico remoto.
+        </div></div>
+      </div>
+
+      <div class="acc-item" data-q="A garantia é transferível para outro comprador?">
+        <button class="acc-btn" onclick="toggle(this)">
+          <span class="acc-num">46</span>
+          <span class="acc-q">A garantia é transferível se eu vender o produto?</span>
+          <svg class="acc-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+        </button>
+        <div class="acc-body"><div class="acc-body-inner">
+          Sim, a garantia NexVault é <strong>vinculada ao número de série do produto</strong>, não ao CPF do comprador original. Isso significa que ao vender o produto usado, a garantia remanescente é transferida automaticamente ao novo dono. Basta o novo proprietário acessar nosso site e registrar o produto com o número de série para ativar o suporte em nome dele.
+        </div></div>
+      </div>
+
+      <div class="acc-item" data-q="Posso trocar por um modelo diferente ao acionar a garantia?">
+        <button class="acc-btn" onclick="toggle(this)">
+          <span class="acc-num">47</span>
+          <span class="acc-q">Ao acionar a garantia, posso trocar por um modelo diferente?</span>
+          <svg class="acc-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+        </button>
+        <div class="acc-body"><div class="acc-body-inner">
+          A garantia prevê substituição pelo <strong>mesmo modelo ou equivalente</strong> (quando o modelo original está descontinuado). Se desejar trocar por um modelo superior, é possível pagar a diferença. Não realizamos "downgrade" com reembolso da diferença — apenas substituição equivalente ou upgrade com complemento.
+        </div></div>
+      </div>
+
+      <div class="acc-item" data-q="O que não está coberto pela garantia?">
+        <button class="acc-btn" onclick="toggle(this)">
+          <span class="acc-num">48</span>
+          <span class="acc-q">O que especificamente não está coberto pela garantia?</span>
+          <svg class="acc-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+        </button>
+        <div class="acc-body"><div class="acc-body-inner">
+          Exclusões da garantia padrão:
+          <ul>
+            <li>Danos por mau uso, queda, impacto ou líquidos (exceto linha Rugged)</li>
+            <li>Dano por sobretensão elétrica ou curto-circuito externo</li>
+            <li>TBW esgotado (verificável pelo S.M.A.R.T.)</li>
+            <li>Produto com número de série removido ou adulterado</li>
+            <li>Firmware modificado por terceiros</li>
+            <li>Danos causados por instalação em hardware incompatível</li>
+            <li>Desgaste estético (riscos, arranhões) sem impacto funcional</li>
+          </ul>
+        </div></div>
+      </div>
+
+      <div class="acc-item" data-q="Como funciona a política de 30 dias sem defeito garantido?">
+        <button class="acc-btn" onclick="toggle(this)">
+          <span class="acc-num">49</span>
+          <span class="acc-q">O que é a política "30 dias sem defeito garantido"?</span>
+          <svg class="acc-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+        </button>
+        <div class="acc-body"><div class="acc-body-inner">
+          Nos primeiros <strong>30 dias</strong> após o recebimento, se o produto apresentar qualquer defeito de fabricação, oferecemos <strong>troca imediata por produto novo</strong> (sem reparo) com coleta gratuita. Após 30 dias e até o fim da garantia, a política é reparo ou substituição a critério da análise técnica. Esta política vai além do CDC, que exige apenas 90 dias para vício oculto em produtos duráveis.
+        </div></div>
+      </div>
+
+      <div class="acc-item" data-q="O lacre da embalagem pode ser aberto para acionar garantia?">
+        <button class="acc-btn" onclick="toggle(this)">
+          <span class="acc-num">50</span>
+          <span class="acc-q">Abrir a embalagem anula a garantia?</span>
+          <svg class="acc-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+        </button>
+        <div class="acc-body"><div class="acc-body-inner">
+          <strong>Não.</strong> Abrir a embalagem para usar o produto é necessário e não anula nenhuma garantia. O que anula é a <strong>abertura do produto em si</strong> (remover parafusos, abrir o gabinete, remover etiquetas internas). A NexVault segue o INMETRO: nenhuma garantia pode ser condicionada à manutenção da embalagem original — isso seria ilegal. Você pode descartar a caixa sem preocupação.
+        </div></div>
+      </div>
+
+    </div><!-- /garantia -->
+
+    <!-- ═══════════════════════════ SUPORTE TÉCNICO ═══════════════════════════ -->
+    <div class="faq-group fi d1" data-cat="tecnico" id="cat-tecnico">
+      <div class="group-header">
+        <div class="group-icon-box">⚙️</div>
+        <div><div class="group-title">Suporte Técnico</div><div class="group-desc">Instalação, diagnóstico, compatibilidade e performance</div></div>
+        <span class="group-badge">16 perguntas</span>
+      </div>
+
+      <div class="acc-item" data-q="Como instalar um SSD M.2 no notebook?">
+        <button class="acc-btn" onclick="toggle(this)">
+          <span class="acc-num">51</span>
+          <span class="acc-q">Como instalar um SSD M.2 no notebook?</span>
+          <svg class="acc-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+        </button>
+        <div class="acc-body"><div class="acc-body-inner">
+          1. Desligue completamente o notebook e desconecte da energia<br>
+          2. Remova a bateria (se removível) ou segure o botão power por 10s para descarregar capacitores<br>
+          3. Localize o slot M.2 (consulte o manual do notebook)<br>
+          4. Insira o SSD no ângulo de ~30° e empurre suavemente até encaixar<br>
+          5. Pressione para baixo e fixe com o parafuso M2 (geralmente incluso no notebook — não no SSD)<br>
+          6. Reassemble e ligue. O SSD aparecerá no Gerenciamento de Disco para particionamento.<br><br>
+          <strong>Dica:</strong> Alguns notebooks têm 2 slots M.2 (um para NVMe PCIe e outro só SATA). Verifique qual suporta qual antes de comprar.
+        </div></div>
+      </div>
+
+      <div class="acc-item" data-q="Por que meu SSD está lendo mais lento que o especificado?">
+        <button class="acc-btn" onclick="toggle(this)">
+          <span class="acc-num">52</span>
+          <span class="acc-q">Por que meu SSD está mais lento que o especificado?</span>
+          <svg class="acc-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+        </button>
+        <div class="acc-body"><div class="acc-body-inner">
+          As causas mais comuns:
+          <ul>
+            <li><strong>Placa-mãe Gen3/Gen4</strong>: SSD PCIe 5.0 instalado em slot mais antigo → velocidade reduzida proporcionalmente</li>
+            <li><strong>Benchmark sendo executado em segundo plano</strong>: fecha todos os apps antes de rodar CrystalDiskMark</li>
+            <li><strong>SSD muito cheio (+85%)</strong>: falta de espaço livre reduz o desempenho de escrita</li>
+            <li><strong>Throttling térmico</strong>: SSD superaquecendo (>70°C) → instale o dissipador incluso</li>
+            <li><strong>Driver NVMe desatualizado</strong>: atualize pelo Gerenciador de Dispositivos do Windows</li>
+            <li><strong>Modo de energia no Windows</strong>: configure para "Alto Desempenho" para benchmarks</li>
+          </ul>
+        </div></div>
+      </div>
+
+      <div class="acc-item" data-q="Como verificar a saúde do meu SSD?">
+        <button class="acc-btn" onclick="toggle(this)">
+          <span class="acc-num">53</span>
+          <span class="acc-q">Como verificar a saúde e o desgaste do meu SSD?</span>
+          <svg class="acc-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+        </button>
+        <div class="acc-body"><div class="acc-body-inner">
+          Use o <strong>NexVault Dashboard</strong> (download gratuito no site) para uma visão completa. Para ferramentas de terceiros, o <strong>CrystalDiskInfo</strong> (Windows, gratuito) lê todos os atributos S.M.A.R.T., incluindo o "Percentage Used" e o "Data Units Written" que indicam quanto do TBW foi consumido. No Linux, use <code>smartctl -a /dev/nvme0</code>. A saúde deve ser exibida como "Good" — se aparecer "Caution" ou "Bad", contate nosso suporte imediatamente.
+        </div></div>
+      </div>
+
+      <div class="acc-item" data-q="O SSD NVMe esquenta muito. É normal?">
+        <button class="acc-btn" onclick="toggle(this)">
+          <span class="acc-num">54</span>
+          <span class="acc-q">O SSD NVMe esquenta muito durante uso. É normal?</span>
+          <svg class="acc-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+        </button>
+        <div class="acc-body"><div class="acc-body-inner">
+          SSDs NVMe operam normalmente entre <strong>40°C (idle) e 70°C (carga)</strong>. Acima de 70°C, o controlador ativa o thermal throttling (redução de velocidade para proteger o chip). Acima de 85°C, é necessário revisar o fluxo de ar do sistema. Para o NX-9 Ultra, recomendamos fortemente o dissipador de alumínio incluso. Em notebooks thin-and-light, temperaturas de até 75°C sob carga são esperadas — é normal e seguro.
+        </div></div>
+      </div>
+
+      <div class="acc-item" data-q="Preciso atualizar o firmware do meu SSD?">
+        <button class="acc-btn" onclick="toggle(this)">
+          <span class="acc-num">55</span>
+          <span class="acc-q">Preciso atualizar o firmware do meu SSD? Como fazer?</span>
+          <svg class="acc-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+        </button>
+        <div class="acc-body"><div class="acc-body-inner">
+          <strong>Recomendamos atualizar quando disponível</strong> — o firmware pode trazer melhorias de desempenho, correções de bugs e patches de segurança. O método mais seguro é via <strong>NexVault Dashboard</strong>: "Ferramentas → Atualização de Firmware → Verificar". A atualização é não-destrutiva (não apaga dados), mas <strong>sempre faça backup antes</strong> por precaução — qualquer operação de firmware tem risco residual mínimo de falha.
+        </div></div>
+      </div>
+
+      <div class="acc-item" data-q="Como migrar meu sistema do HDD para o SSD NexVault?">
+        <button class="acc-btn" onclick="toggle(this)">
+          <span class="acc-num">56</span>
+          <span class="acc-q">Como migrar meu sistema do HDD antigo para o SSD NexVault?</span>
+          <svg class="acc-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+        </button>
+        <div class="acc-body"><div class="acc-body-inner">
+          Passo a passo com Macrium Reflect Free:
+          <ul>
+            <li>Instale o SSD NexVault (como segundo disco se possível, ou em adaptador USB-M.2)</li>
+            <li>Baixe e abra o Macrium Reflect Free</li>
+            <li>Clique em "Clone this disk" no disco de origem</li>
+            <li>Selecione o SSD NexVault como destino e ajuste as partições</li>
+            <li>Execute o clone (tempo depende do tamanho dos dados)</li>
+            <li>Altere a ordem de boot no BIOS para o SSD</li>
+            <li>Se tudo funcionar, você pode apagar o HDD antigo</li>
+          </ul>
+          Guia completo em vídeo disponível na seção <a href="#">Experiências</a>.
+        </div></div>
+      </div>
+
+      <div class="acc-item" data-q="O SSD NexVault é compatível com Linux?">
+        <button class="acc-btn" onclick="toggle(this)">
+          <span class="acc-num">57</span>
+          <span class="acc-q">Os SSDs NexVault funcionam no Linux?</span>
+          <svg class="acc-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+        </button>
+        <div class="acc-body"><div class="acc-body-inner">
+          Sim, totalmente. O padrão NVMe é suportado nativamente pelo kernel Linux desde a versão 3.3. Testamos todos os modelos NexVault com Ubuntu 22.04/24.04, Fedora 39, Arch Linux e Debian 12. O NexVault Dashboard tem versão Linux (AppImage e .deb). Para verificar saúde no terminal: <code>nvme smart-log /dev/nvme0</code> (pacote <code>nvme-cli</code>). Formatação recomendada: ext4 ou btrfs para uso geral; XFS para servidores com grandes arquivos.
+          <span class="acc-tag">Linux</span>
+        </div></div>
+      </div>
+
+      <div class="acc-item" data-q="Meu computador não reconhece o SSD. O que fazer?">
+        <button class="acc-btn" onclick="toggle(this)">
+          <span class="acc-num">58</span>
+          <span class="acc-q">Meu computador não reconhece o SSD após a instalação. O que fazer?</span>
+          <svg class="acc-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+        </button>
+        <div class="acc-body"><div class="acc-body-inner">
+          Verifique em ordem:
+          <ul>
+            <li>O SSD está encaixado completamente no slot? (Reinsira com o parafuso)</li>
+            <li>O BIOS está no modo AHCI/NVMe (não IDE)?</li>
+            <li>O slot M.2 da sua placa-mãe suporta PCIe? (Alguns suportam apenas SATA)</li>
+            <li>O SSD é novo e precisa de formatação? (Abra Gerenciamento de Disco → "Disco Desconhecido" → inicialize)</li>
+            <li>Atualize o BIOS da placa-mãe para a versão mais recente</li>
+          </ul>
+          Se nenhuma dessas etapas resolver, o SSD pode ter um defeito de fabricação — acione a garantia.
+        </div></div>
+      </div>
+
+      <div class="acc-item" data-q="Como ativo o TRIM no SSD?">
+        <button class="acc-btn" onclick="toggle(this)">
+          <span class="acc-num">59</span>
+          <span class="acc-q">Como ativar e verificar o TRIM no meu SSD?</span>
+          <svg class="acc-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+        </button>
+        <div class="acc-body"><div class="acc-body-inner">
+          No <strong>Windows 10/11</strong>, o TRIM é ativado automaticamente em SSDs. Para verificar: abra o Prompt de Comando como administrador e execute <code>fsutil behavior query DisableDeleteNotify</code>. Se retornar <code>0</code>, o TRIM está ativo. No <strong>macOS</strong>, o TRIM é habilitado por padrão para SSDs nativos Apple e pode ser ativado para terceiros via Terminal com <code>sudo trimforce enable</code>. No <strong>Linux</strong>, configure o <code>fstrim.timer</code> via systemd.
+        </div></div>
+      </div>
+
+      <div class="acc-item" data-q="O NX-Drive Rugged é realmente à prova d'água?">
+        <button class="acc-btn" onclick="toggle(this)">
+          <span class="acc-num">60</span>
+          <span class="acc-q">O NX-Drive Rugged é à prova d'água de verdade?</span>
+          <svg class="acc-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+        </button>
+        <div class="acc-body"><div class="acc-body-inner">
+          O NX-Drive Rugged possui <strong>certificação IP67</strong>: protegido contra imersão em até <strong>1 metro</strong> de profundidade por até <strong>30 minutos</strong> em água doce. Não foi projetado para uso subaquático prolongado, água salgada ou pressurizada. Após contato com água, lave com água limpa e seque completamente antes de conectar. A certificação também inclui resistência a poeira (IP6X = vedação total contra partículas sólidas).
+        </div></div>
+      </div>
+
+      <div class="acc-item" data-q="Como configurar o hub NX-TB4 com dois monitores?">
+        <button class="acc-btn" onclick="toggle(this)">
+          <span class="acc-num">61</span>
+          <span class="acc-q">Como configurar dois monitores com o NX-TB4 Dock?</span>
+          <svg class="acc-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+        </button>
+        <div class="acc-body"><div class="acc-body-inner">
+          O NX-TB4 Dock Ultra suporta:
+          <ul>
+            <li>Dois monitores 4K@60Hz via DisplayPort 1.4 e HDMI 2.1 simultaneamente</li>
+            <li>Um monitor 8K@30Hz em single display (via DP 1.4)</li>
+          </ul>
+          Para macOS: vá em "Ajustes de Sistema → Monitores" e configure o modo "Estendido". Para Windows: clique com botão direito na área de trabalho → "Configurações de Vídeo" → detecte os monitores. Se apenas um monitor aparece, verifique se o cabo Thunderbolt 4 está conectado <strong>diretamente ao host</strong>, não via adaptador ou hub intermediário.
+        </div></div>
+      </div>
+
+      <div class="acc-item" data-q="O NexVault Dashboard funciona no macOS?">
+        <button class="acc-btn" onclick="toggle(this)">
+          <span class="acc-num">62</span>
+          <span class="acc-q">O NexVault Dashboard funciona no macOS?</span>
+          <svg class="acc-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+        </button>
+        <div class="acc-body"><div class="acc-body-inner">
+          Sim. O NexVault Dashboard tem versão nativa para macOS (Apple Silicon M1/M2/M3/M4 e Intel), disponível na Mac App Store e no nosso site como .dmg. No macOS, o acesso ao S.M.A.R.T. de SSDs NVMe em chips M1+ requer que o app use a API <code>IOKit</code> da Apple — nosso Dashboard é compatível. Funcionalidade de atualização de firmware está disponível apenas para SSDs comprados novos (não funciona em SSDs instalados via adaptador Thunderbolt).
+        </div></div>
+      </div>
+
+      <div class="acc-item" data-q="Como fazer benchmark do SSD corretamente?">
+        <button class="acc-btn" onclick="toggle(this)">
+          <span class="acc-num">63</span>
+          <span class="acc-q">Como fazer um benchmark justo do meu SSD?</span>
+          <svg class="acc-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+        </button>
+        <div class="acc-body"><div class="acc-body-inner">
+          Para resultados próximos às especificações:
+          <ul>
+            <li>Use <strong>CrystalDiskMark 8</strong> (Windows) ou <strong>AmorphousDiskMark</strong> (macOS)</li>
+            <li>Configure o plano de energia para "Alto Desempenho"</li>
+            <li>Feche todos os outros programas antes de iniciar</li>
+            <li>Use o tamanho de teste de <strong>1 GiB</strong> para seq e <strong>64 MiB</strong> para 4K aleatório</li>
+            <li>O SSD deve ter pelo menos <strong>15% de espaço livre</strong></li>
+            <li>Execute o benchmark 2 vezes — o segundo resultado é mais representativo (cache "aquecido")</li>
+          </ul>
+          Velocidades reais sequenciais dentro de ±5% da spec são normais.
+        </div></div>
+      </div>
+
+      <div class="acc-item" data-q="O cartão SD NexVault funciona em câmeras GoPro?">
+        <button class="acc-btn" onclick="toggle(this)">
+          <span class="acc-num">64</span>
+          <span class="acc-q">Os cartões SD NexVault funcionam em câmeras de ação como GoPro?</span>
+          <svg class="acc-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+        </button>
+        <div class="acc-body"><div class="acc-body-inner">
+          Sim. Os cartões <strong>NX-MicroSD A2</strong> e <strong>NX-SD UHS-II</strong> são compatíveis com GoPro Hero 10/11/12, DJI Osmo Action 3/4 e outras câmeras de ação que suportam microSD e SD. Para gravação de vídeo em 5.3K/4K/60fps na GoPro, recomendamos mínimo <strong>V30 (30 MB/s de gravação garantida)</strong> — nossos cartões atendem esse requisito. Verifique se a câmera aceita microSD ou SD full-size antes de comprar.
+        </div></div>
+      </div>
+
+      <div class="acc-item" data-q="Como usar o SSD externo com iPad ou iPhone?">
+        <button class="acc-btn" onclick="toggle(this)">
+          <span class="acc-num">65</span>
+          <span class="acc-q">Posso conectar o disco externo NX-Drive ao iPad ou iPhone?</span>
+          <svg class="acc-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+        </button>
+        <div class="acc-body"><div class="acc-body-inner">
+          Sim, para dispositivos compatíveis:
+          <ul>
+            <li><strong>iPad Pro (USB-C / Thunderbolt)</strong>: conecte diretamente. O NX-Drive funciona com iPadOS nativamente (formatos exFAT e APFS)</li>
+            <li><strong>iPad / iPhone com Lightning</strong>: necessário adaptador "Apple Lightning to USB 3 Camera Adapter" + hub alimentado externo (o Lightning não fornece energia suficiente)</li>
+            <li><strong>iPhone 15+ com USB-C</strong>: conexão direta funciona, mas velocidade limitada ao USB 3.2 Gen 1 (5Gbps) no iPhone</li>
+          </ul>
+          O acesso é feito via app Arquivos (iOS/iPadOS).
+        </div></div>
+      </div>
+
+      <div class="acc-item" data-q="Como usar o NX-CFexpress com adaptador SD?">
+        <button class="acc-btn" onclick="toggle(this)">
+          <span class="acc-num">66</span>
+          <span class="acc-q">Posso usar o NX-CFexpress com um adaptador para slot SD?</span>
+          <svg class="acc-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+        </button>
+        <div class="acc-body"><div class="acc-body-inner">
+          <strong>Não.</strong> CFexpress Type B usa o protocolo NVMe PCIe e é fisicamente e eletricamente incompatível com slots SD (que usam o protocolo SD/UHS). Adaptadores físicos existem apenas para leitura em computadores via leitor USB externo. Não existe adaptador que permita usar CFexpress em câmeras com slot SD — são interfaces completamente diferentes, sem compatibilidade de protocolo.
+        </div></div>
+      </div>
+
+    </div><!-- /tecnico -->
+
+    <!-- ═══════════════════════════ CONTA ═══════════════════════════ -->
+    <div class="faq-group fi d2" data-cat="conta" id="cat-conta">
+      <div class="group-header">
+        <div class="group-icon-box">👤</div>
+        <div><div class="group-title">Conta &amp; Segurança</div><div class="group-desc">Cadastro, login, privacidade e dados pessoais</div></div>
+        <span class="group-badge">11 perguntas</span>
+      </div>
+
+      <div class="acc-item" data-q="Como criar uma conta na NexVault?">
+        <button class="acc-btn" onclick="toggle(this)">
+          <span class="acc-num">67</span>
+          <span class="acc-q">Como criar uma conta na NexVault?</span>
+          <svg class="acc-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+        </button>
+        <div class="acc-body"><div class="acc-body-inner">
+          Acesse a página de <a href="#">Login</a> e clique em "Criar conta". Você precisará de e-mail válido, CPF e senha com ao menos 8 caracteres (letras + números + símbolo). Um e-mail de verificação é enviado — confirme para ativar a conta. Também é possível criar conta rapidamente com Google ou Apple ID (login social). O cadastro é gratuito e não tem taxas ou assinaturas obrigatórias.
+        </div></div>
+      </div>
+
+      <div class="acc-item" data-q="Esqueci minha senha. Como recuperar?">
+        <button class="acc-btn" onclick="toggle(this)">
+          <span class="acc-num">68</span>
+          <span class="acc-q">Esqueci minha senha. Como recuperar o acesso?</span>
+          <svg class="acc-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+        </button>
+        <div class="acc-body"><div class="acc-body-inner">
+          Na página de login, clique em "Esqueci minha senha". Informe o e-mail cadastrado e você receberá um link de redefinição válido por <strong>30 minutos</strong>. Se não receber o e-mail, verifique a pasta de spam. Se o e-mail não existe mais (conta antiga), entre em contato com nosso suporte informando CPF e número de pedido para verificação de identidade e transferência de conta.
+        </div></div>
+      </div>
+
+      <div class="acc-item" data-q="Como ativar autenticação em dois fatores (2FA)?">
+        <button class="acc-btn" onclick="toggle(this)">
+          <span class="acc-num">69</span>
+          <span class="acc-q">Como ativar autenticação em dois fatores (2FA)?</span>
+          <svg class="acc-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+        </button>
+        <div class="acc-body"><div class="acc-body-inner">
+          Acesse "Minha Conta → Segurança → Autenticação em Dois Fatores". Suportamos:
+          <ul>
+            <li><strong>App autenticador</strong> (Google Authenticator, Authy) — recomendado</li>
+            <li><strong>SMS</strong> para o número cadastrado</li>
+            <li><strong>E-mail</strong> (menos seguro, mas disponível)</li>
+          </ul>
+          Após ativar, guarde os <strong>códigos de recuperação</strong> gerados em local seguro — são a única forma de acessar a conta se perder o dispositivo 2FA. Fortemente recomendamos ativar o 2FA, especialmente se você tem Vault Points acumulados.
+          <span class="acc-tag">Segurança</span>
+        </div></div>
+      </div>
+
+      <div class="acc-item" data-q="A NexVault vende ou compartilha meus dados?">
+        <button class="acc-btn" onclick="toggle(this)">
+          <span class="acc-num">70</span>
+          <span class="acc-q">A NexVault vende ou compartilha meus dados pessoais?</span>
+          <svg class="acc-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+        </button>
+        <div class="acc-body"><div class="acc-body-inner">
+          <strong>Não.</strong> A NexVault é signatária da LGPD (Lei Geral de Proteção de Dados) e não vende, aluga ou compartilha dados pessoais com terceiros para fins comerciais. Seus dados são usados exclusivamente para processar pedidos, oferecer suporte e enviar comunicações sobre seus produtos (se você optou por recebê-las). Parceiros de entrega recebem apenas nome e endereço, conforme necessário para a entrega. Você pode solicitar exclusão total dos seus dados via "Conta → Privacidade → Solicitar exclusão".
+        </div></div>
+      </div>
+
+      <div class="acc-item" data-q="Como alterar o endereço de entrega padrão?">
+        <button class="acc-btn" onclick="toggle(this)">
+          <span class="acc-num">71</span>
+          <span class="acc-q">Como alterar ou adicionar endereços de entrega?</span>
+          <svg class="acc-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+        </button>
+        <div class="acc-body"><div class="acc-body-inner">
+          Em "Minha Conta → Endereços", você pode adicionar múltiplos endereços (trabalho, casa, cliente, etc.) e definir um como padrão. Durante o checkout, é possível selecionar qualquer endereço salvo ou inserir um novo. Endereços são salvos automaticamente quando você finaliza um pedido com um endereço novo. Para remover um endereço, clique no ícone de lixeira ao lado dele.
+        </div></div>
+      </div>
+
+      <div class="acc-item" data-q="Posso ter mais de uma conta com o mesmo CPF?">
+        <button class="acc-btn" onclick="toggle(this)">
+          <span class="acc-num">72</span>
+          <span class="acc-q">Posso criar mais de uma conta com o mesmo CPF?</span>
+          <svg class="acc-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+        </button>
+        <div class="acc-body"><div class="acc-body-inner">
+          <strong>Não</strong> — o CPF é o identificador único por conta. Cada CPF pode ter apenas uma conta cadastrada. Se você esqueceu o e-mail da conta antiga e quer criar uma nova, entre em contato com nosso suporte para recuperar a conta original ou vinculá-la a um novo e-mail. Contas duplicadas são bloqueadas automaticamente para prevenção de fraudes e abuso de programas de promoção.
+        </div></div>
+      </div>
+
+      <div class="acc-item" data-q="Como excluir minha conta permanentemente?">
+        <button class="acc-btn" onclick="toggle(this)">
+          <span class="acc-num">73</span>
+          <span class="acc-q">Como excluir minha conta permanentemente?</span>
+          <svg class="acc-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+        </button>
+        <div class="acc-body"><div class="acc-body-inner">
+          Acesse "Minha Conta → Privacidade → Solicitar exclusão de conta". A exclusão é processada em até <strong>30 dias</strong> conforme LGPD. Dados de pedidos e notas fiscais são retidos por obrigação legal por 5 anos (obrigação tributária), mas desvinculados do seu perfil. Vault Points, endereços, histórico de navegação e preferências são excluídos definitivamente. Pedidos em aberto ou garantias ativas impedem a exclusão imediata.
+        </div></div>
+      </div>
+
+      <div class="acc-item" data-q="Recebi um e-mail suspeito em nome da NexVault. É golpe?">
+        <button class="acc-btn" onclick="toggle(this)">
+          <span class="acc-num">74</span>
+          <span class="acc-q">Recebi um e-mail suspeito em nome da NexVault. É golpe?</span>
+          <svg class="acc-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+        </button>
+        <div class="acc-body"><div class="acc-body-inner">
+          Nossos e-mails oficiais partem sempre de domínio <strong>@nexvault.com.br</strong>. Nunca enviamos e-mails pedindo senha, dados bancários ou número de cartão. Se receber algo suspeito: não clique em links; não baixe anexos; encaminhe para <a href="#">seguranca@nexvault.com.br</a>. Verifique o endereço do remetente completo (não apenas o nome exibido). Em caso de dúvida, acesse o site digitando o endereço manualmente, nunca clicando em links do e-mail.
+          <span class="acc-tag">Phishing</span>
+        </div></div>
+      </div>
+
+      <div class="acc-item" data-q="Como cancelar o recebimento de e-mails de marketing?">
+        <button class="acc-btn" onclick="toggle(this)">
+          <span class="acc-num">75</span>
+          <span class="acc-q">Como parar de receber e-mails promocionais?</span>
+          <svg class="acc-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+        </button>
+        <div class="acc-body"><div class="acc-body-inner">
+          Clique no link <strong>"Cancelar inscrição"</strong> no rodapé de qualquer e-mail promocional (obrigatório por lei). Ou acesse "Minha Conta → Notificações → E-mails" e desative categorias específicas (promoções, newsletter, novidades de produto). E-mails transacionais (confirmação de pedido, rastreamento, comprovante fiscal) não podem ser desativados, pois são essenciais à sua compra. A desativação tem efeito em até 48 horas.
+        </div></div>
+      </div>
+
+      <div class="acc-item" data-q="Como ver meu histórico completo de pedidos?">
+        <button class="acc-btn" onclick="toggle(this)">
+          <span class="acc-num">76</span>
+          <span class="acc-q">Como ver todo o histórico de pedidos e notas fiscais?</span>
+          <svg class="acc-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+        </button>
+        <div class="acc-body"><div class="acc-body-inner">
+          Em "Minha Conta → Meus Pedidos", você tem acesso a todo o histórico desde a criação da conta, com status, rastreamento, NF-e em PDF e opção de reordenar com um clique. A nota fiscal também é enviada por e-mail em até 24h após a confirmação do pagamento. Para fins de declaração de imposto de renda ou despesas empresariais, exporte o histórico em formato PDF ou CSV em "Meus Pedidos → Exportar histórico".
+        </div></div>
+      </div>
+
+      <div class="acc-item" data-q="Posso usar a conta NexVault como pessoa jurídica?">
+        <button class="acc-btn" onclick="toggle(this)">
+          <span class="acc-num">77</span>
+          <span class="acc-q">Posso usar a conta NexVault com CNPJ para compras empresariais?</span>
+          <svg class="acc-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+        </button>
+        <div class="acc-body"><div class="acc-body-inner">
+          Sim. Em "Minha Conta → Perfil Empresarial", você pode adicionar um CNPJ à sua conta. A partir daí, ao escolher "Compra para empresa" no checkout, a NF-e é emitida em nome do CNPJ. Uma conta pode ter múltiplos CNPJs vinculados (útil para administradores de várias empresas). Para acesso multiusuário com permissões por setor (compras, financeiro), contate nosso time B2B.
+        </div></div>
+      </div>
+
+    </div><!-- /conta -->
+
+    <!-- ═══════════════════════════ EMPRESA ═══════════════════════════ -->
+    <div class="faq-group fi d3" data-cat="empresa" id="cat-empresa">
+      <div class="group-header">
+        <div class="group-icon-box">🏢</div>
+        <div><div class="group-title">Empresa &amp; Política</div><div class="group-desc">Responsabilidade, sustentabilidade e valores corporativos</div></div>
+        <span class="group-badge">12 perguntas</span>
+      </div>
+
+      <div class="acc-item" data-q="Onde a NexVault está sediada?">
+        <button class="acc-btn" onclick="toggle(this)">
+          <span class="acc-num">78</span>
+          <span class="acc-q">Onde a NexVault está sediada e onde fabricam os produtos?</span>
+          <svg class="acc-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+        </button>
+        <div class="acc-body"><div class="acc-body-inner">
+          A sede da NexVault fica em <strong>Brasília, DF</strong> — onde estão os times de P&D, suporte, marketing e logística. A fabricação dos componentes (chips NAND, controladores) é realizada por parceiros em Taiwan e Coreia do Sul — padrão do setor, seguido pelas maiores marcas mundiais. A montagem final, testes de qualidade (burn-in) e embalagem são realizados em nosso CD em Brasília.
+        </div></div>
+      </div>
+
+      <div class="acc-item" data-q="A NexVault tem loja física?">
+        <button class="acc-btn" onclick="toggle(this)">
+          <span class="acc-num">79</span>
+          <span class="acc-q">A NexVault tem loja física além do site?</span>
+          <svg class="acc-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+        </button>
+        <div class="acc-body"><div class="acc-body-inner">
+          Atualmente temos somente <strong>1 ponto de retirada físico</strong> (nosso CD em Brasília, sem vitrine de atendimento ao público). Somos principalmente uma plataforma digital — o que nos permite manter preços menores sem o custo de uma rede de lojas. Nossos produtos também podem ser encontrados em revendas parceiras em 12 estados — consulte a lista de revendedores autorizados em "Sobre → Revendedores".
+        </div></div>
+      </div>
+
+      <div class="acc-item" data-q="Como me tornar revendedor NexVault?">
+        <button class="acc-btn" onclick="toggle(this)">
+          <span class="acc-num">80</span>
+          <span class="acc-q">Como me tornar um revendedor autorizado NexVault?</span>
+          <svg class="acc-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+        </button>
+        <div class="acc-body"><div class="acc-body-inner">
+          Para se tornar revendedor autorizado, envie uma proposta para <a href="#">parceiros@nexvault.com.br</a> com: CNPJ ativo, ramo de atuação, volume mensal estimado e região de cobertura. Analisamos em até 5 dias úteis. Revendedores aprovados recebem: preços de atacado, materiais de marketing, suporte técnico dedicado, estoque consignado para revenda (sujeito a aprovação de crédito) e listagem no mapa de revendedores do site.
+        </div></div>
+      </div>
+
+      <div class="acc-item" data-q="A NexVault tem programa de afiliados?">
+        <button class="acc-btn" onclick="toggle(this)">
+          <span class="acc-num">81</span>
+          <span class="acc-q">Há um programa de afiliados ou indicação?</span>
+          <svg class="acc-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+        </button>
+        <div class="acc-body"><div class="acc-body-inner">
+          Sim! O programa <strong>NexVault Creators</strong> é voltado para criadores de conteúdo, youtubers, streamers e influenciadores tech. Você recebe um link personalizado e <strong>5% de comissão</strong> sobre cada venda gerada. Não há volume mínimo para aderir. Para conteúdos com mais de 10k de seguidores ou 50k views mensais, entre em contato para avaliarmos parcerias de review com envio de produtos. Cadastro em <a href="#">creators.nexvault.com.br</a>.
+        </div></div>
+      </div>
+
+      <div class="acc-item" data-q="A NexVault tem política de sustentabilidade?">
+        <button class="acc-btn" onclick="toggle(this)">
+          <span class="acc-num">82</span>
+          <span class="acc-q">A NexVault tem políticas de sustentabilidade ambiental?</span>
+          <svg class="acc-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+        </button>
+        <div class="acc-body"><div class="acc-body-inner">
+          Sim. Nossas práticas ativas:
+          <ul>
+            <li>100% das embalagens em papelão reciclado, sem isopor</li>
+            <li>Programa de recompra de SSDs e discos antigos (qualquer marca) com desconto na próxima compra</li>
+            <li>Destinação correta de resíduos eletrônicos via parceiro certificado ABNT NBR 16156</li>
+            <li>Compensação de carbono do frete para pedidos acima de R$500</li>
+            <li>Meta: emissão líquida zero no CD de Brasília até 2027 (energia solar em instalação)</li>
+          </ul>
+        </div></div>
+      </div>
+
+      <div class="acc-item" data-q="A NexVault patrocina eventos ou competições?">
+        <button class="acc-btn" onclick="toggle(this)">
+          <span class="acc-num">83</span>
+          <span class="acc-q">A NexVault patrocina eventos, hackathons ou competições?</span>
+          <svg class="acc-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+        </button>
+        <div class="acc-body"><div class="acc-body-inner">
+          Sim, ativamente. Já patrocinamos a Campus Party Brasil, Hackathon FGA-UnB, Baja SAE/Fórmula SAE (estudantes de engenharia) e campeonatos de e-sports regionais. Para solicitações de patrocínio, envie proposta completa para <a href="#">marketing@nexvault.com.br</a> com pelo menos 60 dias de antecedência. Priorizamos eventos com foco em tecnologia, educação e comunidades underrepresented em tech.
+        </div></div>
+      </div>
+
+      <div class="acc-item" data-q="Há vagas de emprego na NexVault?">
+        <button class="acc-btn" onclick="toggle(this)">
+          <span class="acc-num">84</span>
+          <span class="acc-q">Como se candidatar a vagas na NexVault?</span>
+          <svg class="acc-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+        </button>
+        <div class="acc-body"><div class="acc-body-inner">
+          Vagas abertas são publicadas em <a href="#">careers.nexvault.com.br</a> e no LinkedIn. Valorizamos candidatos com paixão genuína por hardware e tecnologia — não exigimos diploma para todas as posições (especialmente suporte técnico e logística). Candidaturas espontâneas podem ser enviadas para <a href="#">pessoas@nexvault.com.br</a>. Oferecemos: modelo híbrido (Brasília), plano de saúde, Vault Points mensais para compras internas e participação nos lançamentos de produtos antes do público.
+        </div></div>
+      </div>
+
+      <div class="acc-item" data-q="A NexVault vende produtos falsificados ou recondicionados sem aviso?">
+        <button class="acc-btn" onclick="toggle(this)">
+          <span class="acc-num">85</span>
+          <span class="acc-q">Os produtos NexVault são originais? Há risco de falsificação?</span>
+          <svg class="acc-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+        </button>
+        <div class="acc-body"><div class="acc-body-inner">
+          Todos os produtos vendidos no site oficial NexVault são <strong>100% novos e originais</strong>. Não vendemos recondicionados sem identificação clara. Cada produto tem um <strong>QR code de autenticidade</strong> na embalagem que pode ser verificado em nosso site. Produtos fora de garantia remanufaturados (quando aplicável) são claramente identificados como "Certified Renewed" com garantia própria diferenciada. Para garantir autenticidade, compre apenas pelo site oficial ou revendedores listados.
+        </div></div>
+      </div>
+
+      <div class="acc-item" data-q="Qual a política da NexVault sobre precificação?">
+        <button class="acc-btn" onclick="toggle(this)">
+          <span class="acc-num">86</span>
+          <span class="acc-q">Por que os preços na NexVault são mais baixos que concorrentes importados?</span>
+          <svg class="acc-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+        </button>
+        <div class="acc-body"><div class="acc-body-inner">
+          Três razões principais:
+          <ul>
+            <li><strong>Sem intermediários</strong>: importamos componentes diretamente do fabricante, sem distribuidor nacional</li>
+            <li><strong>Sem loja física</strong>: operamos digitalmente, eliminando custos de ponto comercial</li>
+            <li><strong>Ex-Tarifário CAMEX</strong>: como fabricante nacional, temos acesso a regimes especiais de importação de componentes com alíquota reduzida</li>
+          </ul>
+          Preço menor não significa qualidade menor — usamos os mesmos chips NAND das marcas premium internacionais. A diferença é na margem e na estrutura operacional.
+        </div></div>
+      </div>
+
+      <div class="acc-item" data-q="A NexVault tem CNPJ e é uma empresa regularizada?">
+        <button class="acc-btn" onclick="toggle(this)">
+          <span class="acc-num">87</span>
+          <span class="acc-q">A NexVault é uma empresa regularizada com CNPJ?</span>
+          <svg class="acc-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+        </button>
+        <div class="acc-body"><div class="acc-body-inner">
+          Sim. <strong>NexVault Technology Ltda.</strong>, inscrita no CNPJ sob o nº 38.XXX.XXX/0001-XX, com inscrição estadual ativa no DF. Emitimos NF-e para 100% das vendas, recolhemos todos os tributos federais e estaduais aplicáveis, e somos certificados pelo INMETRO e ANATEL. Nosso cadastro completo consta no rodapé de todas as notas fiscais emitidas.
+        </div></div>
+      </div>
+
+      <div class="acc-item" data-q="Como a NexVault lida com feedbacks negativos de clientes?">
+        <button class="acc-btn" onclick="toggle(this)">
+          <span class="acc-num">88</span>
+          <span class="acc-q">Como a NexVault trata feedbacks e reclamações de clientes?</span>
+          <svg class="acc-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+        </button>
+        <div class="acc-body"><div class="acc-body-inner">
+          Todas as avaliações negativas publicadas em nosso site são <strong>reais e não moderadas</strong> — não removemos reviews negativos. Respondemos publicamente a avaliações abaixo de 3 estrelas em até 48h. Reclamações no Reclame Aqui são atendidas com meta de "Ótimo" e respondidas em no máximo 3 dias úteis. Feedbacks técnicos negativos são encaminhados para a equipe de engenharia e podem gerar atualizações de firmware ou revisões de produto. Transparência é um dos nossos valores centrais.
+        </div></div>
+      </div>
+
+      <div class="acc-item" data-q="A NexVault exporta produtos para outros países?">
+        <button class="acc-btn" onclick="toggle(this)">
+          <span class="acc-num">89</span>
+          <span class="acc-q">A NexVault exporta para outros países da América Latina?</span>
+          <svg class="acc-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+        </button>
+        <div class="acc-body"><div class="acc-body-inner">
+          Atualmente exportamos para <strong>Argentina, Chile e Uruguai</strong> em fase piloto, via parceiros distribuidores locais. A venda direta pelo site para clientes internacionais está prevista para o segundo semestre de 2025, inicialmente para o Mercosul e depois para toda a América Latina. Se você está em outro país e tem interesse em revender NexVault, entre em contato com <a href="#">internacional@nexvault.com.br</a>.
+        </div></div>
+      </div>
+
+    </div><!-- /empresa -->
+
+    <!-- ═══════════════════════════ PLATAFORMA ═══════════════════════════ -->
+    <div class="faq-group fi d4" data-cat="plataforma" id="cat-plataforma">
+      <div class="group-header">
+        <div class="group-icon-box">🌐</div>
+        <div><div class="group-title">Plataforma &amp; App</div><div class="group-desc">Site, app mobile, acessibilidade e funcionalidades</div></div>
+        <span class="group-badge">11 perguntas</span>
+      </div>
+
+      <div class="acc-item" data-q="A NexVault tem aplicativo para celular?">
+        <button class="acc-btn" onclick="toggle(this)">
+          <span class="acc-num">90</span>
+          <span class="acc-q">A NexVault tem aplicativo para Android e iOS?</span>
+          <svg class="acc-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+        </button>
+        <div class="acc-body"><div class="acc-body-inner">
+          Sim! O app NexVault está disponível na <strong>Google Play</strong> (Android 8.0+) e na <strong>Apple App Store</strong> (iOS 15+). Funcionalidades exclusivas do app: notificações push de rastreamento em tempo real, scanner de QR code para verificação de autenticidade, lista de desejos sincronizada, e acesso ao NexVault Dashboard Lite para monitoramento de SSDs. O app usa ~45MB de armazenamento e não exige permissões desnecessárias.
+        </div></div>
+      </div>
+
+      <div class="acc-item" data-q="Como funciona a busca no site?">
+        <button class="acc-btn" onclick="toggle(this)">
+          <span class="acc-num">91</span>
+          <span class="acc-q">Como funciona a busca e os filtros do site?</span>
+          <svg class="acc-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+        </button>
+        <div class="acc-body"><div class="acc-body-inner">
+          A busca do site pesquisa em nome do produto, especificações técnicas, modelo, categoria e tags. Filtros disponíveis: categoria, faixa de preço, capacidade de armazenamento, velocidade mínima de leitura, protocolo (NVMe/SATA/USB), interface (M.2/USB-C/TB4), avaliação mínima e disponibilidade em estoque. Os filtros são combinados com lógica AND — você pode, por exemplo, buscar "SSDs NVMe com mais de 6.000 MB/s entre R$400 e R$800 com avaliação acima de 4,5".
+        </div></div>
+      </div>
+
+      <div class="acc-item" data-q="O site funciona corretamente no Safari?">
+        <button class="acc-btn" onclick="toggle(this)">
+          <span class="acc-num">92</span>
+          <span class="acc-q">O site NexVault é compatível com Safari e navegadores menos comuns?</span>
+          <svg class="acc-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+        </button>
+        <div class="acc-body"><div class="acc-body-inner">
+          Suporte oficial: <strong>Chrome 100+, Firefox 100+, Safari 15+, Edge 100+</strong>. O site é responsivo para desktop, tablet e mobile. Navegadores muito antigos podem ter problemas com as animações Canvas (degradam graciosamente — o site funciona, mas sem efeitos 3D). Opera e Brave funcionam normalmente. Para Internet Explorer: não há suporte — é um navegador descontinuado desde 2022.
+        </div></div>
+      </div>
+
+      <div class="acc-item" data-q="O site tem acessibilidade para pessoas com deficiência visual?">
+        <button class="acc-btn" onclick="toggle(this)">
+          <span class="acc-num">93</span>
+          <span class="acc-q">O site NexVault é acessível para pessoas com deficiência visual?</span>
+          <svg class="acc-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+        </button>
+        <div class="acc-body"><div class="acc-body-inner">
+          Trabalhamos para conformidade com <strong>WCAG 2.1 Nível AA</strong>. Medidas implementadas: todas as imagens têm alt text descritivo, a navegação funciona completamente por teclado, leitores de tela (NVDA, VoiceOver, TalkBack) são suportados, o contraste de cores atende os requisitos mínimos, e os formulários têm labels acessíveis. Encontrou um problema de acessibilidade? Reporte em <a href="#">acessibilidade@nexvault.com.br</a> — tratamos com prioridade máxima.
+        </div></div>
+      </div>
+
+      <div class="acc-item" data-q="Como funciona a comparação de produtos?">
+        <button class="acc-btn" onclick="toggle(this)">
+          <span class="acc-num">94</span>
+          <span class="acc-q">Como usar a função de comparação de produtos?</span>
+          <svg class="acc-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+        </button>
+        <div class="acc-body"><div class="acc-body-inner">
+          Na listagem de produtos, clique em "Comparar" em até <strong>4 produtos</strong> da mesma categoria. Uma barra fixa aparece no rodapé com os produtos selecionados. Clique em "Ver comparação" para abrir a tabela lado a lado com todas as especificações técnicas, preço, avaliação e disponibilidade. A comparação pode ser compartilhada via link. A função é mais útil ao comparar SSDs de capacidades diferentes ou comparar discos externos vs. pen drives.
+        </div></div>
+      </div>
+
+      <div class="acc-item" data-q="Posso salvar produtos na lista de desejos sem criar conta?">
+        <button class="acc-btn" onclick="toggle(this)">
+          <span class="acc-num">95</span>
+          <span class="acc-q">Posso salvar produtos na lista de desejos sem criar conta?</span>
+          <svg class="acc-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+        </button>
+        <div class="acc-body"><div class="acc-body-inner">
+          Sim, mas de forma temporária. Sem conta logada, os produtos salvos ficam no <strong>armazenamento local do navegador</strong> — acessíveis enquanto você não limpar os cookies. Se criar conta e logar, os itens são sincronizados permanentemente e ficam disponíveis em todos os dispositivos. Também é possível compartilhar sua lista de desejos via link (pública ou privada) com contas cadastradas.
+        </div></div>
+      </div>
+
+      <div class="acc-item" data-q="Como funciona o alerta de queda de preço?">
+        <button class="acc-btn" onclick="toggle(this)">
+          <span class="acc-num">96</span>
+          <span class="acc-q">Como ativar alertas de queda de preço?</span>
+          <svg class="acc-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+        </button>
+        <div class="acc-body"><div class="acc-body-inner">
+          Na página de qualquer produto, clique em "🔔 Alertar quando o preço baixar". Você pode definir o <strong>preço-alvo</strong> desejado (ex: "me avise se cair abaixo de R$750"). O alerta é enviado por e-mail e notificação push (app). Disponível para qualquer produto, incluindo os fora de estoque (você também pode ativar alerta de "volta ao estoque"). Gerencie todos os alertas em "Minha Conta → Alertas de Preço".
+        </div></div>
+      </div>
+
+      <div class="acc-item" data-q="O site guarda meu histórico de visualizações?">
+        <button class="acc-btn" onclick="toggle(this)">
+          <span class="acc-num">97</span>
+          <span class="acc-q">O site guarda meu histórico de visualizações e usa para publicidade?</span>
+          <svg class="acc-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+        </button>
+        <div class="acc-body"><div class="acc-body-inner">
+          O histórico de navegação é usado para melhorar suas <strong>recomendações personalizadas</strong> dentro do site (seção "Vistos recentemente" e "Você pode gostar"). <strong>Não repassamos dados de navegação para redes de publicidade de terceiros</strong> nem usamos para anúncios externos. Você pode limpar o histórico de navegação em "Minha Conta → Privacidade → Limpar histórico" e desativar a personalização de recomendações.
+        </div></div>
+      </div>
+
+      <div class="acc-item" data-q="Como funciona a avaliação de produtos no site?">
+        <button class="acc-btn" onclick="toggle(this)">
+          <span class="acc-num">98</span>
+          <span class="acc-q">Como deixar uma avaliação de produto? Elas são verificadas?</span>
+          <svg class="acc-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+        </button>
+        <div class="acc-body"><div class="acc-body-inner">
+          Após receber o produto, você recebe um e-mail convidando para avaliar. Avaliações exigem <strong>compra verificada</strong> — não aceitamos reviews de quem não comprou o produto. A nota vai de 1 a 5 estrelas, com campo de título e texto e opção de enviar fotos/vídeo. Não moderamos o conteúdo (exceto spam e linguagem ofensiva). Avaliações de usuários verificados aparecem com o badge "Compra verificada". O score médio é calculado sem manipulação — incluímos todas as notas.
+        </div></div>
+      </div>
+
+      <div class="acc-item" data-q="O site tem versão em inglês ou espanhol?">
+        <button class="acc-btn" onclick="toggle(this)">
+          <span class="acc-num">99</span>
+          <span class="acc-q">O site NexVault tem versão em inglês ou espanhol?</span>
+          <svg class="acc-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+        </button>
+        <div class="acc-body"><div class="acc-body-inner">
+          Atualmente o site está disponível apenas em <strong>português (pt-BR)</strong>. A versão em espanhol está em desenvolvimento para suportar a expansão para Argentina, Chile e Uruguai, com lançamento previsto para o 2º semestre de 2025. A versão em inglês está no roadmap para 2026. Se precisar de suporte em inglês ou espanhol, nosso time de atendimento responde nessas línguas via e-mail em até 24h.
+        </div></div>
+      </div>
+
+      <div class="acc-item" data-q="Como entrar em contato com o suporte da NexVault?">
+        <button class="acc-btn" onclick="toggle(this)">
+          <span class="acc-num">100</span>
+          <span class="acc-q">Quais são os canais de contato com o suporte NexVault?</span>
+          <svg class="acc-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+        </button>
+        <div class="acc-body"><div class="acc-body-inner">
+          Nossos canais de atendimento:
+          <ul>
+            <li>💬 <strong>Chat ao vivo</strong>: seg–sex 8h–22h, sáb 9h–18h (tempo médio de resposta: 4 minutos)</li>
+            <li>📧 <strong>E-mail</strong>: <a href="#">suporte@nexvault.com.br</a> — resposta em até 4h úteis</li>
+            <li>📞 <strong>Telefone</strong>: (61) XXXX-XXXX — seg–sex 9h–18h</li>
+            <li>📱 <strong>WhatsApp Business</strong>: (61) 9XXXX-XXXX — suporte técnico e rastreamento</li>
+            <li>🐦 <strong>Twitter/X</strong>: @nexvault_br — para questões públicas e atualizações</li>
+          </ul>
+          Para RMA e garantia, sempre use o painel "Meus Pedidos" — é mais rápido que o e-mail.
+          <span class="acc-tag">Contato</span>
+        </div></div>
+      </div>
+
+    </div><!-- /plataforma -->
+
+    <div class="no-results" id="noResults">
+      <div class="no-results-title">Nenhuma pergunta encontrada</div>
+      <div class="no-results-sub">Tente outros termos ou navegue pelas categorias ao lado.</div>
+    </div>
+
+  </main>
+</div>
+
+<!-- FOOTER -->
+<footer style="border-top:1px solid rgba(255,255,255,0.06);">
+  <div class="faq-footer">
+    <div class="footer-logo">NEX<span style="color:var(--accent)">VAULT</span></div>
+    <div class="footer-copy">© 2025 NexVault Technology. Todos os direitos reservados.</div>
+    <div class="footer-cta">Ainda com dúvidas? <a href="#">Fale conosco</a></div>
+  </div>
+</footer>
+
+<script>
+/* CURSOR */
+const cur=document.getElementById('cur'),curR=document.getElementById('curR');
+let mx=0,my=0,rx=0,ry=0;
+document.addEventListener('mousemove',e=>{mx=e.clientX;my=e.clientY;});
+(function animC(){rx+=(mx-rx)*.12;ry+=(my-ry)*.12;
+cur.style.left=mx+'px';cur.style.top=my+'px';
+curR.style.left=rx+'px';curR.style.top=ry+'px';
+requestAnimationFrame(animC);})();
+document.addEventListener('mouseover',e=>{
+  const h=e.target.closest('a,button,.acc-item,.cat-btn,.value-item');
+  cur.classList.toggle('h',!!h);curR.classList.toggle('h',!!h);
+});
+
+/* ACCORDION */
+function toggle(btn){
+  const item=btn.closest('.acc-item');
+  const body=item.querySelector('.acc-body');
+  const isOpen=item.classList.contains('open');
+  // close all in same group
+  item.closest('.faq-group').querySelectorAll('.acc-item.open').forEach(o=>{
+    o.classList.remove('open');
+    o.querySelector('.acc-body').style.maxHeight='0';
+  });
+  if(!isOpen){
+    item.classList.add('open');
+    body.style.maxHeight=body.scrollHeight+'px';
+  }
+}
+
+/* CATEGORY FILTER */
+function filterCat(btn,cat){
+  document.querySelectorAll('.cat-btn').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  document.querySelectorAll('.faq-group').forEach(g=>{
+    if(cat==='all'||g.dataset.cat===cat){
+      g.style.display='';
+    } else {
+      g.style.display='none';
+    }
+  });
+  updateCount();
+}
+
+/* SEARCH */
+const searchInput=document.getElementById('searchInput');
+const visibleCountEl=document.getElementById('visibleCount');
+
+searchInput.addEventListener('input',()=>{
+  const q=searchInput.value.trim().toLowerCase();
+  let vis=0;
+  document.querySelectorAll('.acc-item').forEach(item=>{
+    const text=(item.dataset.q||'').toLowerCase()+(item.querySelector('.acc-body-inner')||{}).textContent?.toLowerCase()||'';
+    const match=!q||text.includes(q);
+    item.style.display=match?'':'none';
+    if(match) vis++;
+  });
+  // show/hide groups based on visible items
+  document.querySelectorAll('.faq-group').forEach(g=>{
+    const anyVisible=[...g.querySelectorAll('.acc-item')].some(i=>i.style.display!=='none');
+    g.style.display=anyVisible?'':'none';
+  });
+  // reset cat buttons
+  if(q){
+    document.querySelectorAll('.cat-btn').forEach(b=>b.classList.remove('active'));
+    document.querySelector('.cat-btn[data-cat="all"]').classList.add('active');
+  }
+  visibleCountEl.textContent=vis;
+  document.getElementById('noResults').classList.toggle('show', vis===0);
+  updateCount();
+});
+
+function updateCount(){
+  const vis=[...document.querySelectorAll('.acc-item')].filter(i=>i.style.display!=='none').length;
+  visibleCountEl.textContent=vis;
+}
+
+/* INTERSECTION OBSERVER */
+const io=new IntersectionObserver(entries=>{
+  entries.forEach(e=>{ if(e.isIntersecting) e.target.classList.add('v'); });
+},{threshold:.05});
+document.querySelectorAll('.fi').forEach(el=>io.observe(el));
+</script>
+</body>
+</html>

@@ -1,0 +1,874 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NEXVAULT — Editar Perfil</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700;800&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;1,9..40,300&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #080808;
+    --surface: #0f0f0f;
+    --surface2: #141414;
+    --surface3: #1a1a1a;
+    --border: rgba(255,255,255,0.07);
+    --border-hover: rgba(200,169,110,0.35);
+    --accent: #c8a96e;
+    --accent2: #e8c97e;
+    --accent-dim: rgba(200,169,110,0.12);
+    --accent-dim2: rgba(200,169,110,0.06);
+    --text: #f0ece4;
+    --text-muted: #6b6560;
+    --text-sub: #9d9590;
+    --success: #5ec87a;
+    --danger: #e05858;
+    --danger-dim: rgba(224,88,88,0.1);
+    --radius: 14px;
+    --transition: 0.25s cubic-bezier(0.4,0,0.2,1);
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    overflow-x: hidden;
+    cursor: none;
+  }
+
+  /* ── CURSOR */
+  #cursor {
+    position: fixed; top: 0; left: 0;
+    width: 6px; height: 6px;
+    background: var(--accent);
+    border-radius: 50%;
+    pointer-events: none;
+    z-index: 9999;
+    transform: translate(-50%,-50%);
+    transition: width 0.2s, height 0.2s;
+  }
+  #cursorRing {
+    position: fixed; top: 0; left: 0;
+    width: 28px; height: 28px;
+    border: 1px solid rgba(200,169,110,0.4);
+    border-radius: 50%;
+    pointer-events: none;
+    z-index: 9998;
+    transform: translate(-50%,-50%);
+    transition: width 0.25s, height 0.25s, border-color 0.2s;
+  }
+
+  /* ── BG */
+  .bg-orb {
+    position: fixed; border-radius: 50%;
+    filter: blur(120px); pointer-events: none; z-index: 0;
+  }
+  .orb-1 {
+    width: 500px; height: 500px;
+    background: radial-gradient(circle, rgba(200,169,110,0.07) 0%, transparent 70%);
+    top: -150px; right: -100px;
+    animation: drift1 14s ease-in-out infinite alternate;
+  }
+  .orb-2 {
+    width: 350px; height: 350px;
+    background: radial-gradient(circle, rgba(100,80,180,0.05) 0%, transparent 70%);
+    bottom: 80px; left: -80px;
+    animation: drift2 18s ease-in-out infinite alternate;
+  }
+  @keyframes drift1 { from{transform:translate(0,0)} to{transform:translate(-30px,50px)} }
+  @keyframes drift2 { from{transform:translate(0,0)} to{transform:translate(40px,-30px)} }
+
+  .bg-grid {
+    position: fixed; inset: 0; z-index: 0;
+    background-image:
+      linear-gradient(rgba(255,255,255,0.016) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(255,255,255,0.016) 1px, transparent 1px);
+    background-size: 64px 64px;
+    pointer-events: none;
+    mask-image: radial-gradient(ellipse 80% 70% at 50% 40%, black 0%, transparent 100%);
+  }
+
+  /* ── NAV */
+  nav {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 20px 48px;
+    background: linear-gradient(to bottom, rgba(8,8,8,0.95) 0%, transparent 100%);
+  }
+  .nav-logo {
+    font-family: 'Syne', sans-serif;
+    font-size: 18px; font-weight: 800; letter-spacing: 0.15em;
+    color: var(--text); text-decoration: none;
+  }
+  .nav-logo span { color: var(--accent); }
+  .nav-back {
+    font-size: 13px; color: var(--text-sub); text-decoration: none;
+    display: flex; align-items: center; gap: 6px;
+    transition: color var(--transition);
+  }
+  .nav-back:hover { color: var(--accent); }
+
+  /* ── LAYOUT */
+  .page {
+    position: relative; z-index: 1;
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 120px 48px 80px;
+  }
+
+  .page-eyebrow {
+    font-family: 'Syne', sans-serif;
+    font-size: 11px; font-weight: 600;
+    letter-spacing: 0.2em; color: var(--accent);
+    text-transform: uppercase;
+    display: flex; align-items: center; gap: 10px;
+    margin-bottom: 40px;
+    opacity: 0; animation: fadeUp 0.6s 0.1s forwards;
+  }
+  .page-eyebrow::before {
+    content: ''; width: 24px; height: 1px; background: var(--accent);
+  }
+
+  /* ── EDIT CARD */
+  .edit-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    overflow: hidden;
+    opacity: 0; animation: fadeUp 0.6s 0.2s forwards;
+  }
+
+  .edit-card-header {
+    padding: 28px 36px 24px;
+    border-bottom: 1px solid var(--border);
+    display: flex; align-items: center; justify-content: space-between;
+    background: linear-gradient(90deg, rgba(200,169,110,0.04) 0%, transparent 50%);
+  }
+  .edit-header-left {}
+  .edit-eyebrow {
+    font-size: 10px; font-weight: 600; letter-spacing: 0.18em;
+    text-transform: uppercase; color: var(--accent); margin-bottom: 6px;
+  }
+  .edit-title {
+    font-family: 'Syne', sans-serif;
+    font-size: 20px; font-weight: 700;
+  }
+  .edit-header-icon {
+    width: 44px; height: 44px;
+    background: var(--accent-dim);
+    border: 1px solid rgba(200,169,110,0.2);
+    border-radius: 12px;
+    display: flex; align-items: center; justify-content: center;
+    color: var(--accent);
+  }
+
+  /* ── FORM BODY */
+  .edit-body {
+    display: grid;
+    grid-template-columns: 260px 1fr;
+    gap: 0;
+  }
+
+  /* LEFT — avatar upload */
+  .edit-left {
+    padding: 36px 28px;
+    border-right: 1px solid var(--border);
+    display: flex; flex-direction: column; align-items: center;
+    gap: 20px;
+    background: linear-gradient(160deg, rgba(200,169,110,0.04) 0%, transparent 60%);
+  }
+
+  .avatar-upload-wrap { position: relative; }
+  .avatar-upload-img {
+    width: 120px; height: 120px;
+    border-radius: 50%;
+    object-fit: cover;
+    border: 2px solid rgba(200,169,110,0.3);
+    display: block;
+    transition: all var(--transition);
+  }
+  .avatar-upload-overlay {
+    position: absolute; inset: 0;
+    border-radius: 50%;
+    background: rgba(8,8,8,0.7);
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    gap: 4px;
+    opacity: 0;
+    transition: opacity var(--transition);
+    cursor: pointer;
+  }
+  .avatar-upload-overlay span {
+    font-size: 10px; font-weight: 600; letter-spacing: 0.1em;
+    text-transform: uppercase; color: var(--accent);
+  }
+  .avatar-upload-wrap:hover .avatar-upload-overlay { opacity: 1; }
+  .avatar-upload-wrap:hover .avatar-upload-img { border-color: var(--accent); }
+
+  /* input file oculto */
+  #fotoInput { display: none; }
+
+  .foto-info {
+    width: 100%;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 12px 14px;
+  }
+  .foto-info-title {
+    font-size: 9px; font-weight: 600;
+    letter-spacing: 0.15em; text-transform: uppercase;
+    color: var(--text-muted); margin-bottom: 10px;
+  }
+  .foto-info-rows { display: flex; flex-direction: column; gap: 6px; }
+  .foto-info-row { display: flex; justify-content: space-between; align-items: center; }
+  .foto-info-label { font-size: 11px; color: var(--text-muted); }
+  .foto-info-val {
+    font-size: 11px; font-weight: 500;
+    color: var(--text-sub);
+    font-family: 'Syne', monospace;
+  }
+
+  .btn-upload {
+    width: 100%;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 12px; font-weight: 500;
+    color: var(--text-sub);
+    background: transparent;
+    border: 1px solid var(--border);
+    border-radius: 8px; padding: 9px 14px;
+    cursor: pointer;
+    transition: all var(--transition);
+    display: flex; align-items: center; justify-content: center; gap: 6px;
+  }
+  .btn-upload:hover { border-color: var(--accent); color: var(--accent); }
+
+  /* RIGHT — campos */
+  .edit-right {
+    padding: 36px 40px;
+    display: flex; flex-direction: column; gap: 28px;
+  }
+
+  /* Field group */
+  .field-section-title {
+    font-family: 'Syne', sans-serif;
+    font-size: 11px; font-weight: 700;
+    letter-spacing: 0.18em; text-transform: uppercase;
+    color: var(--text-muted);
+    display: flex; align-items: center; gap: 10px;
+    margin-bottom: 4px;
+  }
+  .field-section-title::after {
+    content: ''; flex: 1; height: 1px; background: var(--border);
+  }
+
+  .fields-group { display: flex; flex-direction: column; gap: 18px; }
+
+  .field { display: flex; flex-direction: column; gap: 7px; }
+  .field-label {
+    font-size: 11px; font-weight: 600;
+    letter-spacing: 0.1em; text-transform: uppercase;
+    color: var(--text-sub);
+    display: flex; align-items: center; gap: 8px;
+  }
+  .field-label-icon {
+    width: 16px; height: 16px;
+    background: var(--accent-dim);
+    border-radius: 4px;
+    display: flex; align-items: center; justify-content: center;
+    color: var(--accent); flex-shrink: 0;
+  }
+
+  .field-input-wrap { position: relative; }
+  .field-input {
+    width: 100%;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 14px; font-weight: 400;
+    color: var(--text);
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 13px 42px 13px 16px;
+    outline: none;
+    transition: all var(--transition);
+    caret-color: var(--accent);
+  }
+  .field-input::placeholder { color: var(--text-muted); }
+  .field-input:hover { border-color: rgba(255,255,255,0.12); }
+  .field-input:focus {
+    border-color: var(--accent);
+    background: rgba(200,169,110,0.04);
+    box-shadow: 0 0 0 3px rgba(200,169,110,0.08);
+  }
+  .field-input.valid { border-color: rgba(94,200,122,0.4); }
+  .field-input.invalid { border-color: rgba(224,88,88,0.4); }
+
+  .field-input-icon {
+    position: absolute; right: 14px; top: 50%;
+    transform: translateY(-50%);
+    color: var(--text-muted);
+    pointer-events: none;
+    transition: color var(--transition);
+  }
+  .field-input:focus ~ .field-input-icon { color: var(--accent); }
+
+  /* toggle senha visível */
+  .toggle-pwd {
+    position: absolute; right: 14px; top: 50%;
+    transform: translateY(-50%);
+    color: var(--text-muted);
+    cursor: pointer;
+    background: none; border: none; padding: 0;
+    display: flex; align-items: center;
+    transition: color var(--transition);
+  }
+  .toggle-pwd:hover { color: var(--accent); }
+
+  .field-hint {
+    font-size: 11px; color: var(--text-muted);
+    padding-left: 2px;
+  }
+
+  /* força da senha */
+  .pwd-strength { margin-top: 2px; }
+  .pwd-strength-bar {
+    height: 3px;
+    background: var(--border);
+    border-radius: 2px;
+    overflow: hidden;
+    margin-bottom: 5px;
+  }
+  .pwd-strength-fill {
+    height: 100%; width: 0%;
+    border-radius: 2px;
+    transition: width 0.4s, background 0.4s;
+  }
+  .pwd-strength-label {
+    font-size: 10px; font-weight: 600;
+    letter-spacing: 0.08em; text-transform: uppercase;
+    color: var(--text-muted);
+    transition: color 0.3s;
+  }
+
+  /* dois campos lado a lado */
+  .fields-row { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+
+  /* divider */
+  .edit-divider { height: 1px; background: var(--border); }
+
+  /* ── FOOTER ACTIONS */
+  .edit-footer {
+    padding: 24px 36px;
+    border-top: 1px solid var(--border);
+    display: flex; align-items: center; justify-content: space-between;
+    gap: 16px;
+    background: linear-gradient(to right, rgba(200,169,110,0.02) 0%, transparent 50%);
+  }
+  .edit-footer-left { display: flex; gap: 10px; }
+  .edit-footer-right { display: flex; align-items: center; gap: 10px; }
+
+  .btn-outline {
+    font-family: 'DM Sans', sans-serif;
+    font-size: 13px; font-weight: 500;
+    color: var(--text-sub);
+    background: transparent;
+    border: 1px solid var(--border);
+    border-radius: 8px; padding: 9px 18px;
+    cursor: pointer;
+    transition: all var(--transition);
+    text-decoration: none;
+    display: inline-flex; align-items: center; gap: 6px;
+  }
+  .btn-outline:hover { border-color: var(--accent); color: var(--accent); }
+
+  .btn-danger {
+    font-family: 'DM Sans', sans-serif;
+    font-size: 13px; font-weight: 500;
+    color: var(--danger);
+    background: transparent;
+    border: 1px solid rgba(224,88,88,0.25);
+    border-radius: 8px; padding: 9px 18px;
+    cursor: pointer;
+    transition: all var(--transition);
+    display: inline-flex; align-items: center; gap: 6px;
+  }
+  .btn-danger:hover { border-color: var(--danger); background: var(--danger-dim); }
+
+  .btn-accent {
+    font-family: 'Syne', sans-serif;
+    font-size: 13px; font-weight: 700;
+    letter-spacing: 0.08em; text-transform: uppercase;
+    color: #0a0805;
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    border: none; border-radius: 8px;
+    padding: 10px 24px;
+    cursor: pointer;
+    transition: all var(--transition);
+    display: inline-flex; align-items: center; gap: 8px;
+    position: relative; overflow: hidden;
+  }
+  .btn-accent::before {
+    content: ''; position: absolute; inset: 0;
+    background: linear-gradient(135deg, rgba(255,255,255,0.15), transparent);
+    opacity: 0; transition: opacity var(--transition);
+  }
+  .btn-accent:hover::before { opacity: 1; }
+  .btn-accent:hover { transform: translateY(-1px); box-shadow: 0 6px 24px rgba(200,169,110,0.3); }
+
+  /* ── TOAST */
+  #toast {
+    position: fixed; bottom: 32px; left: 50%; transform: translateX(-50%) translateY(20px);
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 12px 20px;
+    font-size: 13px; color: var(--text);
+    display: flex; align-items: center; gap: 10px;
+    opacity: 0; pointer-events: none;
+    transition: all 0.35s cubic-bezier(0.4,0,0.2,1);
+    z-index: 200;
+    white-space: nowrap;
+  }
+  #toast.show {
+    opacity: 1; transform: translateX(-50%) translateY(0);
+  }
+  #toast.success { border-color: rgba(94,200,122,0.3); }
+  #toast.error   { border-color: rgba(224,88,88,0.3); }
+  .toast-dot { width: 6px; height: 6px; border-radius: 50%; flex-shrink: 0; }
+  .toast-dot.success { background: var(--success); }
+  .toast-dot.error   { background: var(--danger); }
+
+  /* Animations */
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(20px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  ::-webkit-scrollbar { width: 4px; }
+  ::-webkit-scrollbar-track { background: var(--bg); }
+  ::-webkit-scrollbar-thumb { background: rgba(200,169,110,0.2); border-radius: 2px; }
+
+  @media (max-width: 900px) {
+    .page { padding: 100px 24px 60px; }
+    nav { padding: 20px 24px; }
+    .edit-body { grid-template-columns: 1fr; }
+    .edit-left { border-right: none; border-bottom: 1px solid var(--border); flex-direction: row; flex-wrap: wrap; justify-content: center; }
+    .fields-row { grid-template-columns: 1fr; }
+    .edit-footer { flex-direction: column; align-items: stretch; }
+    .edit-footer-left, .edit-footer-right { justify-content: stretch; }
+    .edit-footer-left button, .edit-footer-right button, .edit-footer-right a { flex: 1; justify-content: center; }
+  }
+</style>
+</head>
+<body>
+
+<div id="cursor"></div>
+<div id="cursorRing"></div>
+<div class="orb-1 bg-orb"></div>
+<div class="orb-2 bg-orb"></div>
+<div class="bg-grid"></div>
+
+<!-- TOAST -->
+<div id="toast">
+  <div class="toast-dot" id="toastDot"></div>
+  <span id="toastMsg"></span>
+</div>
+
+<nav>
+  <a th:href="@{view}" class="nav-logo">NEX<span>VAULT</span></a>
+  <a th:href="@{view}" class="nav-back">
+    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>
+    Voltar ao perfil
+  </a>
+</nav>
+
+<div class="page">
+
+  <p class="page-eyebrow">Painel do Usuário</p>
+
+  <form
+    th:action="@{editar}"
+    method="post"
+    enctype="multipart/form-data"
+    id="editForm"
+  >
+
+    <div class="edit-card">
+
+      <!-- HEADER -->
+      <div class="edit-card-header">
+        <div class="edit-header-left">
+          <div class="edit-eyebrow">Configurações da Conta</div>
+          <div class="edit-title">Editar Perfil</div>
+        </div>
+        <div class="edit-header-icon">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+        </div>
+      </div>
+
+      <!-- BODY -->
+      <div class="edit-body">
+
+        <!-- ESQUERDA: foto -->
+        <div class="edit-left">
+          <div class="avatar-upload-wrap" onclick="document.getElementById('fotoInput').click()">
+            <img
+              id="avatarPreview"
+              class="avatar-upload-img"
+              th:src="'data:image/jpeg;base64,' + ${foto}"
+              alt="Foto do usuário"
+            >
+            <div class="avatar-upload-overlay">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+              <span>Alterar</span>
+            </div>
+          </div>
+
+          <!-- Input file real -->
+          <input type="file" id="fotoInput" name="foto" accept="image/*">
+
+          <!-- Info da foto selecionada -->
+          <div class="foto-info">
+            <div class="foto-info-title">Foto selecionada</div>
+            <div class="foto-info-rows">
+              <div class="foto-info-row">
+                <span class="foto-info-label">Nome</span>
+                <span class="foto-info-val" id="infoNome">—</span>
+              </div>
+              <div class="foto-info-row">
+                <span class="foto-info-label">Tipo</span>
+                <span class="foto-info-val" id="infoTipo">—</span>
+              </div>
+              <div class="foto-info-row">
+                <span class="foto-info-label">Tamanho</span>
+                <span class="foto-info-val" id="infoTamanho">—</span>
+              </div>
+            </div>
+          </div>
+
+          <button type="button" class="btn-upload" onclick="document.getElementById('fotoInput').click()">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+            Selecionar foto
+          </button>
+        </div>
+
+        <!-- DIREITA: campos -->
+        <div class="edit-right">
+
+          <!-- Informações pessoais -->
+          <div>
+            <div class="field-section-title">Informações pessoais</div>
+          </div>
+
+          <div class="fields-group">
+            <!-- Nome -->
+            <div class="field">
+              <label class="field-label" for="nomeInput">
+                <div class="field-label-icon">
+                  <svg width="9" height="9" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+                </div>
+                Nome completo
+              </label>
+              <div class="field-input-wrap">
+                <input
+                  type="text"
+                  id="nomeInput"
+                  name="nome"
+                  class="field-input"
+                  th:value="${nome}"
+                  placeholder="Seu nome completo"
+                  autocomplete="name"
+                >
+                <span class="field-input-icon">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+                </span>
+              </div>
+            </div>
+
+            <!-- Email -->
+            <div class="field">
+              <label class="field-label" for="emailInput">
+                <div class="field-label-icon">
+                  <svg width="9" height="9" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
+                </div>
+                Endereço de e-mail
+              </label>
+              <div class="field-input-wrap">
+                <input
+                  type="email"
+                  id="emailInput"
+                  name="email"
+                  class="field-input"
+                  th:value="${email}"
+                  placeholder="seu@email.com"
+                  autocomplete="email"
+                >
+                <span class="field-input-icon">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
+                </span>
+              </div>
+              <span class="field-hint">Usado para login e notificações da conta.</span>
+            </div>
+          </div>
+
+          <div class="edit-divider"></div>
+
+          <!-- Segurança -->
+          <div>
+            <div class="field-section-title">Segurança</div>
+          </div>
+
+          <div class="fields-group">
+            <!-- Nova senha -->
+            <div class="field">
+              <label class="field-label" for="senhaInput">
+                <div class="field-label-icon">
+                  <svg width="9" height="9" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0110 0v4"/></svg>
+                </div>
+                Nova senha
+              </label>
+              <div class="field-input-wrap">
+                <input
+                  type="password"
+                  id="senhaInput"
+                  name="senha"
+                  class="field-input"
+                  placeholder="Nova senha"
+                  autocomplete="new-password"
+                  style="padding-right: 42px;"
+                >
+                <button type="button" class="toggle-pwd" id="toggleSenha" tabindex="-1">
+                  <svg id="eyeIcon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+                </button>
+              </div>
+              <!-- Barra de força -->
+              <div class="pwd-strength" id="pwdStrength" style="display:none;">
+                <div class="pwd-strength-bar"><div class="pwd-strength-fill" id="pwdFill"></div></div>
+                <span class="pwd-strength-label" id="pwdLabel">—</span>
+              </div>
+              <span class="field-hint">Deixe em branco para manter a senha atual.</span>
+            </div>
+
+            <!-- Confirmar senha -->
+            <div class="field">
+              <label class="field-label" for="confirmarSenhaInput">
+                <div class="field-label-icon">
+                  <svg width="9" height="9" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="20 6 9 17 4 12"/></svg>
+                </div>
+                Confirmar nova senha
+              </label>
+              <div class="field-input-wrap">
+                <input
+                  type="password"
+                  id="confirmarSenhaInput"
+                  name="confirmarSenha"
+                  class="field-input"
+                  placeholder="Repita a nova senha"
+                  autocomplete="new-password"
+                  style="padding-right: 42px;"
+                >
+                <button type="button" class="toggle-pwd" id="toggleConfirmar" tabindex="-1">
+                  <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+                </button>
+              </div>
+              <span class="field-hint" id="matchHint" style="display:none;"></span>
+            </div>
+          </div>
+
+        </div>
+      </div>
+
+      <!-- FOOTER -->
+      <div class="edit-footer">
+        <div class="edit-footer-left">
+          <a th:href="@{excluir}">
+            <button type="button" class="btn-danger" id="btnExcluir">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 01-2 2H8a2 2 0 01-2-2L5 6"/><path d="M10 11v6M14 11v6"/><path d="M9 6V4a1 1 0 011-1h4a1 1 0 011 1v2"/></svg>
+              Excluir conta
+            </button>
+          </a>
+        </div>
+        <div class="edit-footer-right">
+          <a href="/view" class="btn-outline">Cancelar</a>
+          <button type="submit" class="btn-accent" id="btnSalvar">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 21H5a2 2 0 01-2-2V5a2 2 0 012-2h11l5 5v11a2 2 0 01-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>
+            Salvar alterações
+          </button>
+        </div>
+      </div>
+    </div>
+
+  </form>
+</div>
+
+<script>
+// ── CURSOR
+const cursor = document.getElementById('cursor');
+const ring = document.getElementById('cursorRing');
+let mx=0,my=0,rx=0,ry=0;
+document.addEventListener('mousemove', e => { mx=e.clientX; my=e.clientY; });
+(function loop(){
+  cursor.style.left=mx+'px'; cursor.style.top=my+'px';
+  rx+=(mx-rx)*0.13; ry+=(my-ry)*0.13;
+  ring.style.left=rx+'px'; ring.style.top=ry+'px';
+  requestAnimationFrame(loop);
+})();
+document.querySelectorAll('a,button,.field-input,.avatar-upload-wrap').forEach(el=>{
+  el.addEventListener('mouseenter',()=>{
+    cursor.style.width='10px'; cursor.style.height='10px';
+    ring.style.width='40px'; ring.style.height='40px';
+    ring.style.borderColor='var(--accent)';
+  });
+  el.addEventListener('mouseleave',()=>{
+    cursor.style.width='6px'; cursor.style.height='6px';
+    ring.style.width='28px'; ring.style.height='28px';
+    ring.style.borderColor='rgba(200,169,110,0.4)';
+  });
+});
+
+// ── TOAST
+function showToast(msg, type='success'){
+  const t = document.getElementById('toast');
+  const d = document.getElementById('toastDot');
+  const m = document.getElementById('toastMsg');
+  t.className = 'show ' + type;
+  d.className = 'toast-dot ' + type;
+  m.textContent = msg;
+  clearTimeout(t._timer);
+  t._timer = setTimeout(()=>{ t.className = ''; }, 3200);
+}
+
+// ── PREVIEW FOTO
+document.getElementById('fotoInput').addEventListener('change', function(){
+  const file = this.files[0];
+  if(!file) return;
+
+  const reader = new FileReader();
+  reader.onload = e => {
+    document.getElementById('avatarPreview').src = e.target.result;
+  };
+  reader.readAsDataURL(file);
+
+  // info
+  document.getElementById('infoNome').textContent = file.name.length > 14
+    ? file.name.slice(0,12)+'…'
+    : file.name;
+  document.getElementById('infoTipo').textContent = file.type || '—';
+
+  const kb = file.size / 1024;
+  const mb = kb / 1024;
+  document.getElementById('infoTamanho').textContent =
+    mb >= 1 ? mb.toFixed(2)+' MB' : kb.toFixed(1)+' KB';
+});
+
+// ── TOGGLE SENHA
+function makeToggle(btnId, inputId){
+  const btn = document.getElementById(btnId);
+  const inp = document.getElementById(inputId);
+  btn.addEventListener('click', ()=>{
+    const visible = inp.type === 'text';
+    inp.type = visible ? 'password' : 'text';
+    btn.innerHTML = visible
+      ? `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>`
+      : `<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17.94 17.94A10.07 10.07 0 0112 20c-7 0-11-8-11-8a18.45 18.45 0 015.06-5.94"/><path d="M9.9 4.24A9.12 9.12 0 0112 4c7 0 11 8 11 8a18.5 18.5 0 01-2.16 3.19"/><line x1="1" y1="1" x2="23" y2="23"/></svg>`;
+  });
+}
+makeToggle('toggleSenha', 'senhaInput');
+makeToggle('toggleConfirmar', 'confirmarSenhaInput');
+
+// ── FORÇA DA SENHA
+const senhaInput = document.getElementById('senhaInput');
+const pwdStrength = document.getElementById('pwdStrength');
+const pwdFill = document.getElementById('pwdFill');
+const pwdLabel = document.getElementById('pwdLabel');
+
+function checkStrength(pwd){
+  let score = 0;
+  if(pwd.length >= 8)  score++;
+  if(pwd.length >= 12) score++;
+  if(/[A-Z]/.test(pwd)) score++;
+  if(/[0-9]/.test(pwd)) score++;
+  if(/[^A-Za-z0-9]/.test(pwd)) score++;
+  return score;
+}
+
+senhaInput.addEventListener('input', function(){
+  const v = this.value;
+  if(!v){ pwdStrength.style.display='none'; return; }
+  pwdStrength.style.display='block';
+  const s = checkStrength(v);
+  const pct = (s/5)*100;
+  pwdFill.style.width = pct+'%';
+  if(s<=1){ pwdFill.style.background='#e05858'; pwdLabel.textContent='Fraca'; pwdLabel.style.color='#e05858'; }
+  else if(s<=3){ pwdFill.style.background='var(--accent)'; pwdLabel.textContent='Razoável'; pwdLabel.style.color='var(--accent)'; }
+  else { pwdFill.style.background='var(--success)'; pwdLabel.textContent='Forte'; pwdLabel.style.color='var(--success)'; }
+  checkMatch();
+});
+
+// ── CONFIRMAÇÃO SENHA
+const confirmarInput = document.getElementById('confirmarSenhaInput');
+const matchHint = document.getElementById('matchHint');
+
+function checkMatch(){
+  const s = senhaInput.value;
+  const c = confirmarInput.value;
+  if(!c) { matchHint.style.display='none'; confirmarInput.className='field-input'; return; }
+  matchHint.style.display='block';
+  if(s===c){
+    matchHint.textContent='✓ As senhas coincidem.';
+    matchHint.style.color='var(--success)';
+    confirmarInput.classList.add('valid');
+    confirmarInput.classList.remove('invalid');
+  } else {
+    matchHint.textContent='✗ As senhas não coincidem.';
+    matchHint.style.color='var(--danger)';
+    confirmarInput.classList.add('invalid');
+    confirmarInput.classList.remove('valid');
+  }
+}
+confirmarInput.addEventListener('input', checkMatch);
+
+// ── VALIDAÇÃO LIVE — Email
+document.getElementById('emailInput').addEventListener('input', function(){
+  const v = this.value;
+  if(!v){ this.className='field-input'; return; }
+  const ok = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v);
+  this.classList.toggle('valid', ok);
+  this.classList.toggle('invalid', !ok);
+});
+
+// ── SUBMIT
+document.getElementById('editForm').addEventListener('submit', function(e){
+  const senha = senhaInput.value;
+  const confirmar = confirmarInput.value;
+  if(senha && senha !== confirmar){
+    e.preventDefault();
+    showToast('As senhas não coincidem.', 'error');
+    confirmarInput.focus();
+    return;
+  }
+  // feedback visual no botão
+  const btn = document.getElementById('btnSalvar');
+  btn.innerHTML = `
+    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" style="animation:spin 0.8s linear infinite"><path d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z" stroke-opacity="0.3"/><path d="M21 12a9 9 0 00-9-9"/></svg>
+    Salvando…
+  `;
+  btn.disabled = true;
+});
+
+// ── EXCLUIR CONTA
+document.getElementById('btnExcluir').addEventListener('click', ()=>{
+  const confirma = confirm('Tem certeza que deseja excluir sua conta? Esta ação não pode ser desfeita.');
+  if(confirma) window.location.href = '/perfil/excluir';
+});
+
+// spin animation
+const style = document.createElement('style');
+style.textContent = '@keyframes spin { from{transform:rotate(0deg)} to{transform:rotate(360deg)} }';
+document.head.appendChild(style);
+</script>
+</body>
+</html>

@@ -1,0 +1,438 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NEXVAULT — Experiências</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700;800&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;1,9..40,300&display=swap" rel="stylesheet">
+<link rel="stylesheet" th:href="@{/experiencias.css}">
+</head>
+<body>
+
+<!-- CURSOR -->
+<div class="cursor" id="cursor"></div>
+<div class="cursor-ring" id="cursorRing"></div>
+
+<!-- NAV -->
+<nav id="mainNav">
+  <a href="#" class="nav-logo">NEX<span>VAULT</span></a>
+  <ul class="nav-links">
+    <li><a href="/">Home</a></li>
+    <li><a href="produtos">Produtos</a></li>
+    <li><a href="destaques">Destaques</a></li>
+    <li><a href="experiencias" class="active">Experiências</a></li>
+    <li><a href="sobre">Sobre</a></li>
+    <li><a href="FAQ">FAQ</a></li>
+  </ul>
+  <a th:href="@{/singin}" class="nav-login">Login</a>
+</nav>
+
+<!-- ─── HERO ─── -->
+<section class="exp-hero">
+  <div class="exp-grid-bg"></div>
+
+  <div class="section-eyebrow">Experiências Reais</div>
+  <h1>O que nossos<br><em>clientes</em> dizem</h1>
+  <p>Histórias reais de pessoas que escolheram NexVault para armazenar o que importa. Performance comprovada no mundo real.</p>
+
+  <div class="stats-bar reveal">
+    <div class="stat-item">
+      <span class="stat-num">4.9<sup>★</sup></span>
+      <span class="stat-label">Avaliação média</span>
+    </div>
+    <div class="stat-item">
+      <span class="stat-num">12<sup>k</sup></span>
+      <span class="stat-label">Avaliações verificadas</span>
+    </div>
+    <div class="stat-item">
+      <span class="stat-num">98<sup>%</sup></span>
+      <span class="stat-label">Recomendam</span>
+    </div>
+    <div class="stat-item">
+      <span class="stat-num">5<sup>★</sup></span>
+      <span class="stat-label">67% das avaliações</span>
+    </div>
+  </div>
+</section>
+
+<!-- FILTER -->
+<div class="filter-wrap reveal">
+  <span class="filter-label">Filtrar por:</span>
+  <div class="filter-pills">
+    <button class="pill active">Todos</button>
+    <button class="pill">SSD NVMe</button>
+    <button class="pill">HD Externo</button>
+    <button class="pill">Pen Drive</button>
+    <button class="pill">5 Estrelas</button>
+    <button class="pill">Com Fotos</button>
+    <button class="pill">Vídeo</button>
+  </div>
+  <select class="sort-select">
+    <option>Mais recentes</option>
+    <option>Mais úteis</option>
+    <option>Maior avaliação</option>
+  </select>
+</div>
+
+<!-- FEATURED REVIEW -->
+<div class="featured-wrap reveal">
+  <div class="featured-card">
+    <div class="featured-text">
+      <div class="featured-badge">
+        <svg viewBox="0 0 10 10" fill="currentColor" width="8" height="8"><circle cx="5" cy="5" r="5"/></svg>
+        Avaliação em Destaque
+      </div>
+      <div class="stars">
+        <svg class="star" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+        <svg class="star" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+        <svg class="star" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+        <svg class="star" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+        <svg class="star" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+      </div>
+      <p class="featured-quote">
+        "Trabalho com edição de vídeo profissional há 12 anos. Já usei de tudo. O <em>NX-9 Ultra</em> é o único SSD que nunca me fez esperar — 7.4 GB/s na prática, não só no papel."
+      </p>
+      <div class="reviewer">
+        <div class="reviewer-avatar">
+          <canvas class="avatar" id="avatar-feat" width="48" height="48"></canvas>
+        </div>
+        <div>
+          <div class="reviewer-name">
+            Rafael Drummond
+            <span class="verified-badge">
+              <svg viewBox="0 0 12 12" fill="currentColor" width="8" height="8"><path d="M6 1l1.5 3 3.5.5-2.5 2.5.5 3.5L6 9l-3 1.5.5-3.5L1 4.5 4.5 4z"/></svg>
+              Verificado
+            </span>
+          </div>
+          <div class="reviewer-meta">Colorista & Motion Designer · São Paulo, SP</div>
+          <div class="reviewer-meta" style="margin-top:4px; color: var(--accent); font-size:11px;">Compra verificada · SSD NX-9 Ultra 2TB</div>
+        </div>
+      </div>
+    </div>
+    <div class="featured-product">
+      <div class="fp-visual">
+        <div class="fp-img">
+          <div class="ssd-3d"></div>
+        </div>
+      </div>
+      <div class="fp-name">SSD NX-9 Ultra 2TB</div>
+      <div class="fp-price">R$ 1.849<span>,90</span></div>
+      <div class="fp-tag">✓ Compra Verificada</div>
+    </div>
+  </div>
+</div>
+
+<!-- MARQUEE -->
+<div class="marquee-section">
+  <div class="marquee-track" id="marqueeTrack">
+    <span class="marquee-item">NX-9 Ultra 7.4 GB/s</span>
+    <span class="marquee-item">Criptografia AES 256-bit</span>
+    <span class="marquee-item">Garantia 5 Anos</span>
+    <span class="marquee-item">12.483 Avaliações</span>
+    <span class="marquee-item">HD Externo NX-Shuttle</span>
+    <span class="marquee-item">PCIe Gen 5</span>
+    <span class="marquee-item">Avaliação 4.9★</span>
+    <span class="marquee-item">Design Exclusivo</span>
+    <span class="marquee-item">NX-9 Ultra 7.4 GB/s</span>
+    <span class="marquee-item">Criptografia AES 256-bit</span>
+    <span class="marquee-item">Garantia 5 Anos</span>
+    <span class="marquee-item">12.483 Avaliações</span>
+    <span class="marquee-item">HD Externo NX-Shuttle</span>
+    <span class="marquee-item">PCIe Gen 5</span>
+    <span class="marquee-item">Avaliação 4.9★</span>
+    <span class="marquee-item">Design Exclusivo</span>
+  </div>
+</div>
+
+<!-- MASONRY REVIEWS -->
+<div class="reviews-wrap">
+  <div class="reviews-header reveal">
+    <h2>Todas as avaliações</h2>
+    <span class="reviews-count">12.483 avaliações verificadas</span>
+  </div>
+
+  <div class="masonry" id="masonryGrid">
+
+    <!-- Card 1 — com foto -->
+    <div class="review-card has-photo highlight reveal">
+      <canvas id="photo-1" style="width:100%;height:200px;border-radius:12px 12px 0 0;display:block;"></canvas>
+      <div class="card-body">
+        <div class="card-product-tag">
+          <svg viewBox="0 0 24 24" fill="currentColor"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg>
+          SSD NX-9 Ultra 1TB
+        </div>
+        <div class="card-stars">
+          <svg class="card-star" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+          <svg class="card-star" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+          <svg class="card-star" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+          <svg class="card-star" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+          <svg class="card-star" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+        </div>
+        <p class="card-text">Setup novo com o NX-9. A diferença na hora de carregar os projetos do Premiere foi absurda. <strong>Nunca mais voltou para SATA.</strong></p>
+        <div class="card-footer">
+          <div class="card-user">
+            <div class="card-avatar"><canvas class="avatar" id="av1" width="36" height="36"></canvas></div>
+            <div>
+              <div class="card-name">Gustavo Alves</div>
+              <div class="card-location">Curitiba, PR</div>
+            </div>
+          </div>
+          <span class="card-date">Jan 2025</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Card 2 — quote grande -->
+    <div class="review-card type-quote reveal">
+      <div class="card-product-tag">
+        <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+        HD Externo NX-Shuttle 2TB
+      </div>
+      <div class="card-stars">
+        <svg class="card-star" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+        <svg class="card-star" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+        <svg class="card-star" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+        <svg class="card-star" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+        <svg class="card-star" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+      </div>
+      <div class="big-quote">
+        <span class="quote-mark">"</span>
+        Levei para uma expedição de 3 semanas na Amazônia. Quedas, umidade, poeira. <em>Todos os arquivos intactos.</em>
+      </div>
+      <div class="card-footer">
+        <div class="card-user">
+          <div class="card-avatar"><canvas class="avatar" id="av2" width="36" height="36"></canvas></div>
+          <div>
+            <div class="card-name">Beatriz Neves</div>
+            <div class="card-location">Fotógrafa documental · Manaus, AM</div>
+          </div>
+        </div>
+        <span class="card-date">Fev 2025</span>
+      </div>
+    </div>
+
+    <!-- Card 3 — normal -->
+    <div class="review-card reveal">
+      <div class="card-product-tag">
+        <svg viewBox="0 0 24 24" fill="currentColor" width="8" height="8"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg>
+        SSD NX-9 Ultra 4TB
+      </div>
+      <div class="card-stars">
+        <svg class="card-star" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+        <svg class="card-star" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+        <svg class="card-star" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+        <svg class="card-star" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+        <svg class="card-star" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+      </div>
+      <p class="card-text">Servidor NAS doméstico com 4 unidades NX-9 4TB em RAID. <strong>Dois anos de operação contínua</strong> sem um único erro de leitura. Benchmark real: 6.8 GB/s de leitura sequencial. Simplesmente inacreditável.</p>
+      <div class="card-footer">
+        <div class="card-user">
+          <div class="card-avatar"><canvas class="avatar" id="av3" width="36" height="36"></canvas></div>
+          <div>
+            <div class="card-name">Lucas Mendes</div>
+            <div class="card-location">Sysadmin · Porto Alegre, RS</div>
+          </div>
+        </div>
+        <span class="card-date">Mar 2025</span>
+      </div>
+    </div>
+
+    <!-- Card 4 — com foto do produto -->
+    <div class="review-card has-photo reveal">
+      <canvas id="photo-2" style="width:100%;height:180px;border-radius:12px 12px 0 0;display:block;"></canvas>
+      <div class="card-body">
+        <div class="card-product-tag">Pen Drive NX-Flash 256GB</div>
+        <div class="card-stars">
+          <svg class="card-star" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+          <svg class="card-star" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+          <svg class="card-star" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+          <svg class="card-star" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+          <svg class="card-star empty" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+        </div>
+        <p class="card-text">Design pequeno e resistente. Transferi 200GB em menos de 3 minutos. <strong>Perfeito para apresentações na faculdade.</strong></p>
+        <div class="card-footer">
+          <div class="card-user">
+            <div class="card-avatar"><canvas class="avatar" id="av4" width="36" height="36"></canvas></div>
+            <div>
+              <div class="card-name">Ana Júlia Costa</div>
+              <div class="card-location">Florianópolis, SC</div>
+            </div>
+          </div>
+          <span class="card-date">Dez 2024</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Card 5 — vídeo -->
+    <div class="review-card has-photo reveal" style="padding:0;">
+      <div class="video-thumb">
+        <div class="video-thumb-bg"></div>
+        <canvas id="video-av" style="position:absolute;top:16px;left:16px;border-radius:50%;border:2px solid rgba(200,169,110,0.4);" width="44" height="44"></canvas>
+        <div style="position:absolute;top:18px;left:68px;">
+          <div style="font-family:'Syne',sans-serif;font-size:13px;font-weight:600;color:#f0ece4;">Thiago Ramos</div>
+          <div style="font-size:11px;color:rgba(240,236,228,0.5);">Unboxing NX-9 Ultra</div>
+        </div>
+        <div class="play-btn">
+          <svg viewBox="0 0 24 24" fill="currentColor" width="20" height="20"><path d="M8 5v14l11-7z"/></svg>
+        </div>
+        <div class="video-label">
+          <div class="video-label-dot"></div>
+          Vídeo de avaliação · 4 min 22s
+        </div>
+      </div>
+      <div class="card-body" style="padding:18px;">
+        <div class="card-product-tag">SSD NX-9 Ultra 2TB</div>
+        <div class="card-stars">
+          <svg class="card-star" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+          <svg class="card-star" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+          <svg class="card-star" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+          <svg class="card-star" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+          <svg class="card-star" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+        </div>
+        <p class="card-text">"Fiz um benchmark completo no vídeo. Os números falam por si — isso aqui é outra categoria."</p>
+        <div class="card-footer">
+          <div class="card-user">
+            <div class="card-avatar"><canvas class="avatar" id="av5" width="36" height="36"></canvas></div>
+            <div>
+              <div class="card-name">Thiago Ramos</div>
+              <div class="card-location">Youtuber de Tech · Rio de Janeiro, RJ</div>
+            </div>
+          </div>
+          <button class="card-like">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="14" height="14"><path d="M14 9V5a3 3 0 0 0-3-3l-4 9v11h11.28a2 2 0 0 0 2-1.7l1.38-9a2 2 0 0 0-2-2.3H14z"/><path d="M7 22H4a2 2 0 0 1-2-2v-7a2 2 0 0 1 2-2h3"/></svg>
+            847
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Card 6 -->
+    <div class="review-card reveal">
+      <div class="card-product-tag">HD Externo NX-Shuttle 4TB</div>
+      <div class="card-stars">
+        <svg class="card-star" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+        <svg class="card-star" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+        <svg class="card-star" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+        <svg class="card-star" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+        <svg class="card-star" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+      </div>
+      <p class="card-text">Uso como backup principal do estúdio. <strong>4TB num corpo menor que um celular.</strong> A velocidade via USB 3.2 surpreendeu — 1 GB/s consistente. Recomendo sem hesitar.</p>
+      <div class="card-footer">
+        <div class="card-user">
+          <div class="card-avatar"><canvas class="avatar" id="av6" width="36" height="36"></canvas></div>
+          <div>
+            <div class="card-name">Camila Fonseca</div>
+            <div class="card-location">Fotógrafa · Belo Horizonte, MG</div>
+          </div>
+        </div>
+        <button class="card-like">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="14" height="14"><path d="M14 9V5a3 3 0 0 0-3-3l-4 9v11h11.28a2 2 0 0 0 2-1.7l1.38-9a2 2 0 0 0-2-2.3H14z"/><path d="M7 22H4a2 2 0 0 1-2-2v-7a2 2 0 0 1 2-2h3"/></svg>
+          312
+        </button>
+      </div>
+    </div>
+
+    <!-- Card 7 — foto setup gamer -->
+    <div class="review-card has-photo reveal">
+      <canvas id="photo-3" style="width:100%;height:220px;border-radius:12px 12px 0 0;display:block;"></canvas>
+      <div class="card-body">
+        <div class="card-product-tag">SSD NX-9 Ultra 2TB</div>
+        <div class="card-stars">
+          <svg class="card-star" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+          <svg class="card-star" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+          <svg class="card-star" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+          <svg class="card-star" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+          <svg class="card-star" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+        </div>
+        <p class="card-text">Setup Gamer completo. Carregamento do Cyberpunk: <strong>4 segundos</strong>. Do zero. Nunca mais olhei para HDD.</p>
+        <div class="card-footer">
+          <div class="card-user">
+            <div class="card-avatar"><canvas class="avatar" id="av7" width="36" height="36"></canvas></div>
+            <div>
+              <div class="card-name">Pedro Vasconcelos</div>
+              <div class="card-location">Streamer · Recife, PE</div>
+            </div>
+          </div>
+          <span class="card-date">Jan 2025</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Card 8 — quote profissional -->
+    <div class="review-card type-quote highlight reveal">
+      <div class="card-product-tag">SSD NX-9 Ultra 4TB</div>
+      <div class="card-stars">
+        <svg class="card-star" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+        <svg class="card-star" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+        <svg class="card-star" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+        <svg class="card-star" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+        <svg class="card-star" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+      </div>
+      <div class="big-quote">
+        "Nossa workstation de renderização 3D reduziu o tempo de I/O em <em>73%</em> depois do upgrade. Decisão mais inteligente do estúdio esse ano."
+      </div>
+      <div class="card-footer">
+        <div class="card-user">
+          <div class="card-avatar"><canvas class="avatar" id="av8" width="36" height="36"></canvas></div>
+          <div>
+            <div class="card-name">Mariana Luz</div>
+            <div class="card-location">Arquiteta de Visualização · São Paulo, SP</div>
+          </div>
+        </div>
+        <button class="card-like">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="14" height="14"><path d="M14 9V5a3 3 0 0 0-3-3l-4 9v11h11.28a2 2 0 0 0 2-1.7l1.38-9a2 2 0 0 0-2-2.3H14z"/><path d="M7 22H4a2 2 0 0 1-2-2v-7a2 2 0 0 1 2-2h3"/></svg>
+          518
+        </button>
+      </div>
+    </div>
+
+    <!-- Card 9 -->
+    <div class="review-card reveal">
+      <div class="card-product-tag">Pen Drive NX-Flash 128GB</div>
+      <div class="card-stars">
+        <svg class="card-star" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+        <svg class="card-star" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+        <svg class="card-star" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+        <svg class="card-star" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+        <svg class="card-star empty" viewBox="0 0 24 24" fill="currentColor" style="color:rgba(240,236,228,0.2)"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+      </div>
+      <p class="card-text">Comprei para levar documentos de trabalho. O acabamento é premium demais para um pen drive. <strong>Parece um produto de luxo.</strong> E é rápido pra caramba.</p>
+      <div class="card-footer">
+        <div class="card-user">
+          <div class="card-avatar"><canvas class="avatar" id="av9" width="36" height="36"></canvas></div>
+          <div>
+            <div class="card-name">Fernando Carvalho</div>
+            <div class="card-location">Advogado · Brasília, DF</div>
+          </div>
+        </div>
+        <span class="card-date">Fev 2025</span>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- CTA BOTTOM -->
+<section class="cta-section reveal">
+  <p class="section-eyebrow" style="justify-content:center;">Sua vez</p>
+  <h2>Pronto para<br><em>experimentar?</em></h2>
+  <p>Junte-se a mais de 12 mil clientes que escolheram performance de verdade.</p>
+  <div>
+    <a href="#" class="btn-primary">
+      Ver Todos os Produtos
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" width="16" height="16"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+    </a>
+    <a href="#" class="btn-ghost">Deixar Avaliação</a>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-logo">NEX<span>VAULT</span></div>
+  <div class="footer-copy">© 2025 NexVault Technology. Todos os direitos reservados.</div>
+</footer>
+
+<script th:src="@{/experiencias.js}"></script>
+</body>
+</html>

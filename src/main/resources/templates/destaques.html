@@ -1,0 +1,454 @@
+<!DOCTYPE html>
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NEXVAULT — Destaques</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --black:#0d0c0b; --charcoal:#1a1816; --card-bg:#111009;
+    --border:rgba(255,255,255,0.06); --white:#ffffff;
+    --gray-200:#d0cdc8; --gray-300:#b0ada8; --gray-500:#78746f; --gray-700:#3a3835;
+    --accent:#c8a96e; --accent-l:#e8d5a8; --accent-d:#a07840;
+    --glow:rgba(200,169,110,.18); --glow-strong:rgba(200,169,110,.35);
+    --nav-h:68px; --font-d:'Syne',sans-serif; --font-b:'DM Sans',sans-serif;
+    --green:#4ade80; --red:#f87171; --blue:#93c5fd;
+  }
+  html { scroll-behavior: smooth; }
+  body { font-family:var(--font-b); background:var(--black); color:var(--white); overflow-x:hidden; cursor:none; }
+
+  .cur  { position:fixed; width:9px; height:9px; background:var(--accent); border-radius:50%; pointer-events:none; z-index:9999; transform:translate(-50%,-50%); mix-blend-mode:screen; transition:width .25s,height .25s,opacity .25s; }
+  .curR { position:fixed; width:36px; height:36px; border:1px solid rgba(200,169,110,.45); border-radius:50%; pointer-events:none; z-index:9998; transform:translate(-50%,-50%); transition:width .35s cubic-bezier(.23,1,.32,1),height .35s,border-color .3s; }
+  .cur.h { width:5px; height:5px; } .curR.h { width:56px; height:56px; border-color:var(--accent); }
+  ::-webkit-scrollbar { width:3px; } ::-webkit-scrollbar-track { background:var(--black); } ::-webkit-scrollbar-thumb { background:var(--accent); border-radius:2px; }
+
+  nav { position:fixed; top:0; left:0; right:0; height:var(--nav-h); z-index:1000; display:flex; align-items:center; padding:0 48px; background:rgba(13,12,11,.9); backdrop-filter:blur(24px); border-bottom:1px solid var(--border); }
+  .nav-logo { font-family:var(--font-d); font-size:19px; font-weight:800; letter-spacing:.12em; text-transform:uppercase; text-decoration:none; color:var(--white); }
+  .nav-logo span { color:var(--accent); }
+  .nav-links { display:flex; gap:32px; list-style:none; margin:0 auto; }
+  .nav-links a { font-size:12px; font-weight:400; letter-spacing:.08em; text-transform:uppercase; color:var(--gray-300); text-decoration:none; position:relative; transition:color .3s; }
+  .nav-links a::after { content:''; position:absolute; bottom:-3px; left:0; width:0; height:1px; background:var(--accent); transition:width .35s cubic-bezier(.23,1,.32,1); }
+  .nav-links a:hover { color:var(--white); } .nav-links a:hover::after { width:100%; }
+  .nav-login { font-size:12px; font-weight:500; letter-spacing:.08em; text-transform:uppercase; color:var(--charcoal); background:var(--accent); padding:8px 22px; border-radius:100px; text-decoration:none; transition:background .3s,box-shadow .3s,transform .2s; }
+  .nav-login:hover { background:var(--accent-l); box-shadow:0 0 24px var(--glow); transform:translateY(-1px); }
+
+  .page-header { padding-top:calc(var(--nav-h) + 72px); padding-bottom:64px; text-align:center; position:relative; overflow:hidden; }
+  .page-header::before { content:''; position:absolute; inset:0; background:radial-gradient(ellipse 80% 60% at 50% 0%,rgba(200,169,110,.09) 0%,transparent 70%); pointer-events:none; }
+  .page-header::after  { content:'DESTAQUES'; position:absolute; bottom:-20px; left:50%; transform:translateX(-50%); font-family:var(--font-d); font-size:clamp(80px,14vw,180px); font-weight:800; color:rgba(200,169,110,.03); letter-spacing:-.04em; white-space:nowrap; pointer-events:none; }
+  .page-eyebrow { font-size:11px; font-weight:500; letter-spacing:.3em; color:var(--accent); text-transform:uppercase; margin-bottom:16px; display:flex; align-items:center; justify-content:center; gap:14px; }
+  .page-eyebrow::before,.page-eyebrow::after { content:''; display:block; width:32px; height:1px; background:var(--accent); opacity:.5; }
+  .page-title { font-family:var(--font-d); font-size:clamp(40px,5.5vw,68px); font-weight:800; letter-spacing:-.03em; line-height:1.05; }
+  .page-title em { font-style:normal; background:linear-gradient(135deg,var(--accent-d),var(--accent),var(--accent-l)); -webkit-background-clip:text; background-clip:text; -webkit-text-fill-color:transparent; }
+  .page-sub { margin-top:18px; font-size:15px; font-weight:300; color:var(--gray-500); max-width:420px; margin-inline:auto; line-height:1.7; }
+
+  .stats-bar { max-width:900px; margin:48px auto 0; display:flex; align-items:center; justify-content:center; gap:0; border:1px solid var(--border); border-radius:14px; overflow:hidden; background:rgba(255,255,255,.015); }
+  .stat-item { flex:1; padding:20px 24px; text-align:center; border-right:1px solid var(--border); }
+  .stat-item:last-child { border-right:none; }
+  .stat-num { font-family:var(--font-d); font-size:26px; font-weight:800; color:var(--accent); display:block; }
+  .stat-lbl { font-size:10px; font-weight:400; letter-spacing:.18em; text-transform:uppercase; color:var(--gray-500); margin-top:4px; display:block; }
+
+  .dest-wrap { max-width:1440px; margin:0 auto; padding:0 40px 100px; }
+
+  .dest-card { display:grid; grid-template-columns:1fr 1.1fr; background:var(--card-bg); border:1px solid var(--border); border-radius:20px; overflow:hidden; position:relative; margin-bottom:3px; transition:border-color .5s, box-shadow .5s; }
+  .dest-card:hover { border-color:rgba(200,169,110,.28); box-shadow:0 32px 100px rgba(0,0,0,.7), 0 0 0 1px rgba(200,169,110,.1); }
+  .dest-card::before { content:''; position:absolute; top:0; left:0; right:0; height:1px; background:linear-gradient(90deg,transparent,var(--accent),transparent); opacity:0; transition:opacity .5s; z-index:2; }
+  .dest-card:hover::before { opacity:1; }
+  .dest-card:nth-child(even) { grid-template-columns:1.1fr 1fr; }
+  .dest-card:nth-child(even) .card-visual { order:2; }
+  .dest-card:nth-child(even) .card-info   { order:1; }
+
+  .card-visual { position:relative; min-height:480px; overflow:hidden; background:radial-gradient(ellipse 90% 80% at 50% 60%, rgba(200,169,110,.07) 0%, transparent 70%); display:flex; flex-direction:column; align-items:center; justify-content:center; }
+  .card-visual-img { width:100%; height:100%; object-fit:cover; display:block; transition:transform .8s cubic-bezier(.23,1,.32,1), filter .5s; filter:brightness(.85) contrast(1.05); }
+  .dest-card:hover .card-visual-img { transform:scale(1.04); filter:brightness(.95) contrast(1.05); }
+
+  .card-no-img { width:100%; height:100%; min-height:480px; display:flex; align-items:center; justify-content:center; background:linear-gradient(135deg,rgba(200,169,110,.04) 0%,rgba(255,255,255,.01) 100%); }
+  .card-no-img svg { opacity:.1; }
+
+  .thumb-strip { position:absolute; bottom:20px; left:50%; transform:translateX(-50%); display:flex; gap:6px; z-index:4; }
+  .thumb { width:42px; height:42px; border-radius:8px; object-fit:cover; border:1.5px solid rgba(255,255,255,.12); cursor:none; transition:border-color .3s,transform .3s; }
+  .thumb:hover, .thumb.active { border-color:var(--accent); transform:translateY(-3px); }
+  .card-visual::after { content:''; position:absolute; bottom:0; left:0; right:0; height:180px; background:linear-gradient(to top,rgba(13,12,11,.9),transparent); pointer-events:none; z-index:3; }
+
+  .card-badges { position:absolute; top:20px; left:20px; display:flex; gap:7px; z-index:5; }
+  .badge { font-size:9px; font-weight:700; letter-spacing:.15em; text-transform:uppercase; padding:5px 12px; border-radius:100px; backdrop-filter:blur(8px); }
+  .badge-destaque { background:rgba(200,169,110,.18); color:var(--accent); border:1px solid rgba(200,169,110,.35); }
+  .badge-new  { background:rgba(130,160,255,.14); color:var(--blue); border:1px solid rgba(130,160,255,.3); }
+  .badge-hot  { background:rgba(248,113,113,.14); color:var(--red); border:1px solid rgba(248,113,113,.3); }
+  .card-rank { position:absolute; top:20px; right:20px; width:40px; height:40px; border-radius:50%; background:rgba(13,12,11,.7); border:1px solid rgba(200,169,110,.3); display:flex; align-items:center; justify-content:center; font-family:var(--font-d); font-size:15px; font-weight:800; color:var(--accent); backdrop-filter:blur(8px); z-index:5; }
+
+  .card-info { padding:52px 56px; display:flex; flex-direction:column; gap:28px; justify-content:center; }
+  .info-top { display:flex; flex-direction:column; gap:10px; }
+  .info-cat { font-size:10px; font-weight:600; letter-spacing:.28em; text-transform:uppercase; color:var(--accent); opacity:.8; }
+  .info-name { font-family:var(--font-d); font-size:clamp(22px,2.5vw,32px); font-weight:800; letter-spacing:-.02em; line-height:1.15; color:var(--white); }
+  .info-desc { font-size:13px; font-weight:300; line-height:1.75; color:var(--gray-500); }
+
+  .spec-grid { display:grid; grid-template-columns:1fr 1fr; gap:1px; background:var(--border); border:1px solid var(--border); border-radius:12px; overflow:hidden; }
+  .spec-cell { background:var(--card-bg); padding:13px 16px; transition:background .25s; }
+  .spec-cell:hover { background:rgba(200,169,110,.05); }
+  .spec-k { font-size:9px; font-weight:500; letter-spacing:.2em; text-transform:uppercase; color:var(--gray-700); margin-bottom:5px; }
+  .spec-v { font-family:var(--font-d); font-size:13px; font-weight:700; color:var(--white); }
+  .spec-v.accent { color:var(--accent); }
+  .spec-v.green  { color:var(--green); }
+
+  .aval-block { display:flex; flex-direction:column; gap:10px; }
+  .aval-title { font-size:10px; font-weight:500; letter-spacing:.2em; text-transform:uppercase; color:var(--gray-700); }
+  .aval-row { display:flex; align-items:center; gap:10px; }
+  .aval-label { font-size:11px; color:var(--gray-500); width:60px; }
+  .aval-bar-wrap { flex:1; height:4px; background:rgba(255,255,255,.06); border-radius:2px; overflow:hidden; }
+  .aval-bar { height:100%; border-radius:2px; transition:width 1.2s cubic-bezier(.23,1,.32,1); }
+  .aval-bar.green { background:var(--green); }
+  .aval-bar.red   { background:var(--red); }
+  .aval-count { font-family:var(--font-d); font-size:11px; font-weight:700; color:var(--gray-300); width:24px; text-align:right; }
+
+  .comment-block { background:rgba(255,255,255,.025); border:1px solid var(--border); border-radius:12px; padding:18px 20px; position:relative; }
+  .comment-block::before { content:'"'; position:absolute; top:-2px; left:16px; font-family:var(--font-d); font-size:48px; color:var(--accent); opacity:.25; line-height:1; }
+  .comment-text { font-size:13px; font-weight:300; line-height:1.75; color:var(--gray-300); padding-top:14px; font-style:italic; }
+  .comment-meta { display:flex; align-items:center; gap:10px; margin-top:14px; padding-top:14px; border-top:1px solid var(--border); }
+  .comment-avatar { width:30px; height:30px; border-radius:50%; background:rgba(200,169,110,.15); border:1px solid rgba(200,169,110,.3); overflow:hidden; display:flex; align-items:center; justify-content:center; font-family:var(--font-d); font-size:12px; font-weight:700; color:var(--accent); flex-shrink:0; }
+  .comment-avatar img { width:100%; height:100%; object-fit:cover; }
+  .comment-who { display:flex; flex-direction:column; gap:1px; }
+  .comment-name { font-size:12px; font-weight:500; color:var(--white); }
+  .comment-role { font-size:10px; letter-spacing:.1em; text-transform:uppercase; color:var(--gray-700); }
+  .comment-curtidas { margin-left:auto; font-size:10px; color:var(--gray-700); }
+
+  .price-cta { display:flex; align-items:center; justify-content:space-between; gap:16px; flex-wrap:wrap; }
+  .price-main { font-family:var(--font-d); font-size:36px; font-weight:800; color:var(--white); letter-spacing:-.03em; line-height:1; }
+  .price-main small { font-size:14px; font-weight:400; color:var(--gray-500); margin-left:2px; }
+  .price-install { font-size:11px; color:var(--gray-500); margin-top:4px; }
+
+  .cta-group { display:flex; gap:10px; align-items:center; }
+  .btn-buy { font-size:12px; font-weight:600; letter-spacing:.1em; text-transform:uppercase; color:var(--charcoal); background:var(--accent); border:none; padding:14px 28px; border-radius:100px; cursor:none; text-decoration:none; display:inline-flex; align-items:center; gap:8px; transition:background .3s, box-shadow .3s, transform .25s; }
+  .btn-buy:hover { background:var(--accent-l); box-shadow:0 8px 32px var(--glow-strong); transform:translateY(-2px); }
+  .btn-buy svg { width:12px; height:12px; transition:transform .3s; }
+  .btn-buy:hover svg { transform:translateX(4px); }
+  .btn-wish { width:44px; height:44px; border-radius:50%; border:1px solid var(--border); background:transparent; color:var(--gray-700); display:flex; align-items:center; justify-content:center; cursor:none; transition:border-color .3s,color .3s,box-shadow .3s; }
+  .btn-wish:hover { border-color:rgba(200,169,110,.5); color:var(--accent); box-shadow:0 0 20px var(--glow); }
+
+  .publicante-strip { display:flex; align-items:center; gap:12px; padding:16px 20px; background:rgba(255,255,255,.02); border:1px solid var(--border); border-radius:12px; }
+  .pub-avatar { width:38px; height:38px; border-radius:50%; overflow:hidden; border:1.5px solid rgba(200,169,110,.3); display:flex; align-items:center; justify-content:center; background:rgba(200,169,110,.12); font-family:var(--font-d); font-size:14px; font-weight:800; color:var(--accent); flex-shrink:0; }
+  .pub-avatar img { width:100%; height:100%; object-fit:cover; }
+  .pub-info { flex:1; }
+  .pub-label { font-size:9px; font-weight:500; letter-spacing:.2em; text-transform:uppercase; color:var(--gray-700); }
+  .pub-name  { font-size:13px; font-weight:500; color:var(--white); margin-top:1px; }
+  .pub-role  { font-size:10px; letter-spacing:.1em; text-transform:uppercase; background:rgba(200,169,110,.12); color:var(--accent); padding:3px 9px; border-radius:100px; border:1px solid rgba(200,169,110,.25); }
+
+  .section-divider { max-width:1440px; margin:0 auto 52px; padding:0 40px; display:flex; align-items:center; gap:20px; }
+  .divider-line { flex:1; height:1px; background:var(--border); }
+  .divider-label { font-size:10px; font-weight:500; letter-spacing:.25em; text-transform:uppercase; color:var(--gray-700); }
+
+  .empty { text-align:center; padding:120px 40px; }
+  .empty-icon { font-size:64px; margin-bottom:24px; opacity:.3; }
+  .empty-title { font-family:var(--font-d); font-size:24px; font-weight:700; color:var(--gray-500); }
+
+  .fade-in { opacity:0; transform:translateY(32px); transition:opacity .7s cubic-bezier(.23,1,.32,1), transform .7s cubic-bezier(.23,1,.32,1); }
+  .fade-in.visible { opacity:1; transform:translateY(0); }
+
+  footer { border-top:1px solid var(--border); padding:40px 48px; display:flex; align-items:center; justify-content:space-between; }
+  .footer-logo { font-family:var(--font-d); font-size:17px; font-weight:800; letter-spacing:.12em; text-transform:uppercase; }
+  .footer-logo span { color:var(--accent); }
+  .footer-copy { font-size:12px; color:var(--gray-700); }
+
+  @media(max-width:1100px){
+    .dest-card, .dest-card:nth-child(even) { grid-template-columns:1fr; }
+    .dest-card:nth-child(even) .card-visual { order:0; }
+    .dest-card:nth-child(even) .card-info   { order:0; }
+    .card-visual { min-height:340px; }
+    .card-info { padding:36px 32px; }
+  }
+  @media(max-width:680px){
+    nav { padding:0 20px; }
+    .nav-links { display:none; }
+    .dest-wrap { padding:0 12px 80px; }
+    .card-info { padding:28px 20px; gap:20px; }
+    footer { flex-direction:column; gap:12px; text-align:center; padding:28px 20px; }
+    .stats-bar { flex-direction:column; }
+    .stat-item { border-right:none; border-bottom:1px solid var(--border); }
+    .stat-item:last-child { border-bottom:none; }
+  }
+</style>
+</head>
+<body>
+
+<div class="cur" id="cur"></div>
+<div class="curR" id="curR"></div>
+
+<nav>
+  <a href="/" class="nav-logo">NEX<span>VAULT</span></a>
+  <ul class="nav-links">
+    <li><a href="/">Home</a></li>
+    <li><a href="/produtos">Produtos</a></li>
+    <li><a href="/destaques">Destaques</a></li>
+    <li><a href="/experiencias">Experiências</a></li>
+    <li><a href="/sobre">Sobre</a></li>
+    <li><a href="/FAQ">FAQ</a></li>
+  </ul>
+  <a th:href="@{/singin}" class="nav-login">Login</a>
+</nav>
+
+<div class="page-header">
+  <p class="page-eyebrow">Selecionados pela comunidade</p>
+  <h1 class="page-title">Produtos em <em>Destaque</em></h1>
+  <p class="page-sub">Os produtos mais comentados e avaliados pela nossa comunidade. Experiências reais, dados reais.</p>
+  <div class="stats-bar">
+    <div class="stat-item">
+      <span class="stat-num" th:text="${#maps.size(session.destaques)}">0</span>
+      <span class="stat-lbl">Destaques</span>
+    </div>
+    <div class="stat-item">
+      <span class="stat-num">★ 4.8</span>
+      <span class="stat-lbl">Avaliação Média</span>
+    </div>
+    <div class="stat-item">
+      <span class="stat-num">100%</span>
+      <span class="stat-lbl">Verificados</span>
+    </div>
+    <div class="stat-item">
+      <span class="stat-num">24h</span>
+      <span class="stat-lbl">Atualizados</span>
+    </div>
+  </div>
+</div>
+
+<main class="dest-wrap">
+
+  <div class="empty" th:if="${#maps.isEmpty(session.destaques)}">
+    <div class="empty-icon">✦</div>
+    <div class="empty-title">Nenhum destaque disponível no momento.</div>
+  </div>
+
+  <!--
+    A chave do HashMap É curtidas (Long).
+    Iteramos as entradas em ordem decrescente de chave (maior curtidas primeiro)
+    usando th:each sobre uma lista ordenada criada no próprio template.
+    Thymeleaf suporta #lists.sort() e podemos usar o entrySet ordenado.
+    Estratégia: criar uma TreeMap reversa via comparador ou ordenar as entradas.
+    Como o Thymeleaf 3 não permite T(), usamos a abordagem mais simples:
+    colocamos no controller um LinkedHashMap já ordenado (ver nota abaixo).
+    
+    NOTA IMPORTANTE: Para garantir a ordenação, substitua no controller:
+      HashMap<Long, List<Object>> DESTAQUES = new HashMap<>();
+    por:
+      java.util.TreeMap<Long, List<Object>> DESTAQUES =
+          new java.util.TreeMap<>(java.util.Comparator.reverseOrder());
+    
+    Assim a iteração th:each já vem na ordem decrescente de curtidas automaticamente,
+    sem precisar de nenhuma lógica no HTML.
+  -->
+  <div th:each="pub, iterStat : ${session.destaques}"
+       class="fade-in"
+       th:with="
+         publicante     = ${pub.value[0]},
+         fotoPublicante = ${pub.value[1]},
+         usuario        = ${pub.value[2]},
+         fotoUsuario    = ${pub.value[3]},
+         produto        = ${pub.value[4]},
+         imagens        = ${pub.value[5]},
+         acesso         = ${pub.value[6]},
+         comentario     = ${pub.value[7]},
+         curtidas       = ${pub.value[8]},
+         descurtidas    = ${pub.value[9]},
+         totalAval      = ${pub.value[8] + pub.value[9]},
+         pctBom         = ${(pub.value[8] + pub.value[9]) > 0 ? (pub.value[8] * 100 / (pub.value[8] + pub.value[9])) : 0}
+       ">
+
+    <div class="section-divider" th:if="${!iterStat.first}">
+      <div class="divider-line"></div>
+      <div class="divider-label">Destaque #<span th:text="${iterStat.count}">N</span></div>
+      <div class="divider-line"></div>
+    </div>
+
+    <article class="dest-card">
+
+      <div class="card-visual">
+        <div class="card-badges">
+          <span class="badge badge-destaque">✦ Destaque</span>
+          <span class="badge badge-new" th:if="${iterStat.first}">Top #1</span>
+          <span class="badge badge-hot" th:if="${curtidas > 5}">🔥 Hot</span>
+        </div>
+        <div class="card-rank" th:text="${iterStat.count}">#</div>
+
+        <img class="card-visual-img"
+             th:if="${!imagens.isEmpty()}"
+             th:src="'data:image/jpeg;base64,' + ${imagens[0]}"
+             th:alt="${produto.nome}" />
+
+        <div class="card-no-img" th:if="${imagens.isEmpty()}">
+          <svg width="80" height="80" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1" color="white">
+            <rect x="3" y="3" width="18" height="18" rx="2"/><path d="m21 15-5-5L5 21"/><circle cx="8.5" cy="8.5" r="1.5"/>
+          </svg>
+        </div>
+
+        <div class="thumb-strip" th:if="${imagens.size() > 1}">
+          <img class="thumb active"
+               th:each="img, i : ${imagens}"
+               th:if="${i.index < 5}"
+               th:src="'data:image/jpeg;base64,' + ${img}"
+               th:alt="'Imagem ' + ${i.count}" />
+        </div>
+      </div>
+
+      <div class="card-info">
+
+        <div class="info-top">
+          <div class="info-cat" th:text="${produto.categoria}">Categoria</div>
+          <div class="info-name" th:text="${produto.nome}">Nome do Produto</div>
+          <div class="info-desc" th:text="${produto.descricao}">Descrição do produto.</div>
+        </div>
+
+        <div class="publicante-strip">
+          <div class="pub-avatar">
+            <img th:if="${fotoPublicante != null}"
+                 th:src="'data:image/jpeg;base64,' + ${fotoPublicante}"
+                 th:alt="${publicante.nome}" />
+            <span th:unless="${fotoPublicante != null}"
+                  th:text="${publicante.nome != null ? publicante.nome.substring(0,1).toUpperCase() : '?'}">P</span>
+          </div>
+          <div class="pub-info">
+            <div class="pub-label">Publicado por</div>
+            <div class="pub-name" th:text="${publicante.nome}">Nome</div>
+          </div>
+          <span class="pub-role" th:text="${publicante.acesso}">ADMIN</span>
+        </div>
+
+        <div class="spec-grid">
+          <div class="spec-cell">
+            <div class="spec-k">Marca</div>
+            <div class="spec-v" th:text="${produto.marca}">—</div>
+          </div>
+          <div class="spec-cell">
+            <div class="spec-k">Modelo</div>
+            <div class="spec-v" th:text="${produto.modelo}">—</div>
+          </div>
+          <div class="spec-cell">
+            <div class="spec-k">Interface</div>
+            <div class="spec-v" th:text="${produto.nomeDaInterface}">—</div>
+          </div>
+          <div class="spec-cell">
+            <div class="spec-k">Garantia</div>
+            <div class="spec-v accent" th:text="${produto.garantia}">—</div>
+          </div>
+          <div class="spec-cell">
+            <div class="spec-k">Estoque</div>
+            <div class="spec-v green" th:text="${produto.estoque} + ' un.'">—</div>
+          </div>
+          <div class="spec-cell">
+            <div class="spec-k">SKU</div>
+            <div class="spec-v" th:text="${produto.sku}">—</div>
+          </div>
+        </div>
+
+        <div class="aval-block">
+          <div class="aval-title">Avaliações da Comunidade</div>
+          <div class="aval-row">
+            <span class="aval-label">Curtiu</span>
+            <div class="aval-bar-wrap">
+              <div class="aval-bar green" th:style="'width:' + ${pctBom} + '%'"></div>
+            </div>
+            <span class="aval-count" th:text="${curtidas}">0</span>
+          </div>
+          <div class="aval-row">
+            <span class="aval-label">Não curtiu</span>
+            <div class="aval-bar-wrap">
+              <div class="aval-bar red" th:style="'width:' + ${100 - pctBom} + '%'"></div>
+            </div>
+            <span class="aval-count" th:text="${descurtidas}">0</span>
+          </div>
+        </div>
+
+        <div class="comment-block">
+          <p class="comment-text" th:text="${comentario}">Comentário aqui.</p>
+          <div class="comment-meta">
+            <div class="comment-avatar">
+              <img th:if="${fotoUsuario != null}"
+                   th:src="'data:image/jpeg;base64,' + ${fotoUsuario}"
+                   th:alt="${usuario.nome}" />
+              <span th:unless="${fotoUsuario != null}"
+                    th:text="${usuario.nome != null ? usuario.nome.substring(0,1).toUpperCase() : '?'}">U</span>
+            </div>
+            <div class="comment-who">
+              <div class="comment-name" th:text="${usuario.nome}">Usuário</div>
+              <div class="comment-role" th:text="${acesso}">USUARIO</div>
+            </div>
+            <div class="comment-curtidas">
+              <span th:text="${curtidas}">0</span> curtidas
+            </div>
+          </div>
+        </div>
+
+        <div class="price-cta">
+          <div class="price-block">
+            <div class="price-main">
+              R$&nbsp;<span th:text="${#numbers.formatDecimal(produto.preco, 1, 'POINT', 2, 'COMMA')}">0,00</span>
+              <small>/un.</small>
+            </div>
+            <div class="price-install">
+              ou 12× de R$&nbsp;<span th:text="${#numbers.formatDecimal(produto.preco / 12, 1, 'POINT', 2, 'COMMA')}">0,00</span> sem juros
+            </div>
+          </div>
+          <div class="cta-group">
+            <button class="btn-wish" title="Favoritar">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
+            </button>
+            <a href="#" class="btn-buy">
+              Ver Produto
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+            </a>
+          </div>
+        </div>
+
+      </div>
+    </article>
+
+  </div>
+
+</main>
+
+<footer>
+  <div class="footer-logo">NEX<span>VAULT</span></div>
+  <div class="footer-copy">© 2025 NexVault Technology. Todos os direitos reservados.</div>
+</footer>
+
+<script>
+  const cur = document.getElementById('cur');
+  const curR = document.getElementById('curR');
+  let mx = 0, my = 0, rx = 0, ry = 0;
+  document.addEventListener('mousemove', e => { mx = e.clientX; my = e.clientY; cur.style.left = mx+'px'; cur.style.top = my+'px'; });
+  (function raf(){ rx += (mx-rx)*.12; ry += (my-ry)*.12; curR.style.left = rx+'px'; curR.style.top = ry+'px'; requestAnimationFrame(raf); })();
+  document.querySelectorAll('a,button,.thumb').forEach(el => {
+    el.addEventListener('mouseenter', ()=>{ cur.classList.add('h'); curR.classList.add('h'); });
+    el.addEventListener('mouseleave', ()=>{ cur.classList.remove('h'); curR.classList.remove('h'); });
+  });
+
+  const obs = new IntersectionObserver(entries => {
+    entries.forEach((e,i) => { if(e.isIntersecting){ setTimeout(()=>e.target.classList.add('visible'), i*80); obs.unobserve(e.target); } });
+  }, { threshold: 0.08 });
+  document.querySelectorAll('.fade-in').forEach(el => obs.observe(el));
+
+  document.querySelectorAll('.card-visual').forEach(visual => {
+    const mainImg = visual.querySelector('.card-visual-img');
+    const thumbs  = visual.querySelectorAll('.thumb');
+    if(!mainImg || !thumbs.length) return;
+    thumbs.forEach(th => {
+      th.addEventListener('click', () => {
+        mainImg.src = th.src;
+        thumbs.forEach(t => t.classList.remove('active'));
+        th.classList.add('active');
+      });
+    });
+  });
+
+  const barObs = new IntersectionObserver(entries => {
+    entries.forEach(e => { if(e.isIntersecting){ e.target.style.width = e.target.dataset.w; barObs.unobserve(e.target); } });
+  }, { threshold: 0.5 });
+  document.querySelectorAll('.aval-bar').forEach(bar => {
+    const w = bar.style.width;
+    bar.dataset.w = w;
+    bar.style.width = '0';
+    barObs.observe(bar);
+  });
+</script>
+</body>
+</html>
